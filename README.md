@@ -16,10 +16,29 @@ In April 2026, more than 1,000 tonnes of farmed fish died in Wasit, Iraq. Report
 ## What it does not do
 It does not predict fish deaths, measure toxicity or oxygen, or replace water testing. Only one documented event is available for evaluation.
 
+## Setup and commands
+Requires Python 3.11+.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+```
+
+Quality checks:
+
+```bash
+ruff check .
+pytest -q
+```
+
 ## Documents
 - [Product requirements](PRD.md)
 - [Tasks](tasks.md)
 - [Agent rules](AGENTS.md)
+- [Progress](progress.md)
+- [Architecture decisions](docs/decisions.md)
 
 ## Branches
 `develop` (work) → `main` (reviewed) → `release` (deployed).
