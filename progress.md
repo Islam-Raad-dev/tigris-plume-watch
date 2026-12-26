@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T1.3  | Status: READY
-- Last done step: Completed T1.2 (`src/tpw/ingest/{http,sentinel2}.py`, `scripts/ingest_sentinel2.py`, offline GeoTIFF + STAC pagination/retry/idempotency tests, plus live Earth Search metadata smoke check).
-- Next exact step (with command): Verify Open-Meteo Forecast API `past_days` parameters, write failing tests in `tests/test_rain_ingest.py` (TDD RED), then implement `src/tpw/ingest/rain.py` and `scripts/ingest_rain.py` with gap reporting.
-- Uncommitted or running: T1.2 files ready to commit
-- Waiting on owner: Nothing
+- Task: T1.4  | Status: BLOCKED (WAITING FOR MERGE: PR #2)
+- Last done step: Completed PR2 tasks T1.1–T1.3 (DB schema + Alembic `0001_initial_schema`, idempotent Sentinel-2 STAC + cached COG reader, and Open-Meteo Hamrin rain history + recent `past_days` ingest with gap reporting).
+- Next exact step (with command): After owner merges PR #2, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.4 (reproduce baseline B0: 890 valid and 80 alerts, or explain every difference).
+- Uncommitted or running: None
+- Waiting on owner: WAITING FOR MERGE: PR #2 (`develop` -> `main`, tasks T1.1–T1.3).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -14,8 +14,10 @@
 | T0.3 | DONE | 2026-12-26 | `30d5f44` | PR1 |
 | T0.4 | DONE | 2026-12-26 | `37117ff` | PR1 |
 | T1.1 | DONE | 2026-12-26 | `d832b41` | PR2 |
-| T1.2 | DONE | 2026-12-26 | pending | PR2 |
-| T1.3 | TODO | - | - | PR2 |
+| T1.2 | DONE | 2026-12-26 | `be2a22f` | PR2 |
+| T1.3 | DONE | 2026-12-26 | PR2 head | PR2 |
+| T1.4 | TODO | - | - | PR3 |
+| T1.5 | TODO | - | - | PR3 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -40,6 +42,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T1.3 Rain history and recent rain with gap reporting (2026-12-26)
+- Done: Verified Open-Meteo Forecast `past_days` parameters live, implemented `rain.py` + `scripts/ingest_rain.py` with ERA5 archive-over-forecast precedence, future-date guard, missing/null gap analysis, and ADR-004.
+- Files: `src/tpw/ingest/{__init__,rain}.py`, `scripts/ingest_rain.py`, `tests/test_rain_ingest.py`, `docs/decisions.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `27 passed`; live `scripts/ingest_rain.py --start 2018-01-01 --end 2026-12-26 --past-days 14` -> `expected=3282 present=3282 archive_valid=3282 total_gaps=0` (run 2 `skipped=3297`).
+- Problems / open: Waiting for owner to review and merge PR #2 before starting T1.4.
+
 ### T1.2 Sentinel-2 catalog search and cached windowed download (2026-12-26)
 - Done: Added HTTP retry helper (`http.py`), STAC search with POST/GET pagination, orbit extraction (`R092`/`R135`), atomic local COG window cache (`nearest` for `scl`, `bilinear` for reflectance), idempotent DB ingest with failure recording & recovery, and CLI script.
 - Files: `src/tpw/ingest/{__init__,http,sentinel2}.py`, `scripts/ingest_sentinel2.py`, `tests/test_sentinel2_ingest.py`, `progress.md`
