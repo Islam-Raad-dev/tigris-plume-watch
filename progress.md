@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T1.1  | Status: BLOCKED (WAITING FOR MERGE: PR #1)
-- Last done step: Completed M0 setup tasks T0.1–T0.4 (`docs/decisions.md`, `progress.md`, green GitHub Actions CI run `51958522752` on Python 3.11 and 3.12).
-- Next exact step (with command): After owner merges PR #1, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.1 (database schema and first Alembic migration).
-- Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #1 (`develop` -> `main`, tasks T0.1–T0.4).
+- Task: T1.2  | Status: READY
+- Last done step: Completed T1.1 (SQLAlchemy PRD P8 schema, `UTCDateTime`, SQLite FK pragma, Alembic config and `0001_initial_schema` migration).
+- Next exact step (with command): Write failing tests in `tests/test_sentinel2_ingest.py` (TDD RED) for Sentinel-2 STAC catalog search, orbit parsing, windowed COG download caching, idempotent DB upsert, and failure recording, then implement `src/tpw/ingest/sentinel2.py`.
+- Uncommitted or running: T1.1 files ready to commit
+- Waiting on owner: Nothing
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -12,7 +12,10 @@
 | T0.1 | DONE | 2026-12-26 | `8cc8265` | PR1 |
 | T0.2 | DONE | 2026-12-26 | `b8bbb4c` | PR1 |
 | T0.3 | DONE | 2026-12-26 | `30d5f44` | PR1 |
-| T0.4 | DONE | 2026-12-26 | PR1 head | PR1 |
+| T0.4 | DONE | 2026-12-26 | `37117ff` | PR1 |
+| T1.1 | DONE | 2026-12-26 | pending | PR2 |
+| T1.2 | TODO | - | - | PR2 |
+| T1.3 | TODO | - | - | PR2 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -37,6 +40,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T1.1 Database schema and first migration (2026-12-26)
+- Done: Implemented all 8 PRD P8 SQLAlchemy tables (`scene`, `feature`, `label`, `rain_day`, `model_run`, `assessment`, `subscriber`, `alert`) with `UTCDateTime`, SQLite `PRAGMA foreign_keys=ON`, and Alembic migration `0001_initial_schema`.
+- Files: `alembic.ini`, `src/tpw/db/{__init__,models,session}.py`, `src/tpw/db/migrations/**`, `tests/test_db.py`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `16 passed`; `alembic upgrade head` on empty SQLite -> `0001_initial_schema (head)`.
+- Problems / open: None.
+
 ### T0.4 Progress tracker and decisions log (2026-12-26)
 - Done: Created `docs/decisions.md` (ADR-001 to ADR-003 plus verified licence table for all 17 direct/build deps) and finalized `progress.md` per AGENTS.md template with `WAITING FOR MERGE: PR #1`.
 - Files: `docs/decisions.md`, `progress.md`
