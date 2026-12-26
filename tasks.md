@@ -18,7 +18,7 @@ Day 1 = 2026-12-27. Status lives in `progress.md`, not here. Do tasks in order u
 | T1.3 | Rain history and recent rain (D2, D3) | T1.1 | Gaps reported | PR2 |
 | T1.4 | **Reproduce baseline** by porting the feasibility script into tested modules | T1.2 | 890 valid and 80 alerts, or every difference explained | PR3 |
 | T1.5 | Label pack: image chips plus a `labels.csv` template, sample per P5, shuffled, without model scores | T1.4 | `OWNER` can label offline | PR3 |
-| T1.6 | `OWNER` labels; agent imports and reports class counts and relabel agreement | T1.5 | Count of `wide` events known | PR4 |
+| T1.6 | Import labels (currently provisional AI consensus `labels_ai.csv` per ADR-005, recorded as AI source; not owner manual labels yet) and report class counts, relabel agreement, and `wide` date spread | T1.5 | Count and date spread of `wide` events known | PR4 |
 
 ## M2 Detection (days 3-7)
 | ID | Task | Depends | Done when | PR |
