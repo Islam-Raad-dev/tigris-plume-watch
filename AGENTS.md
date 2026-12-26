@@ -15,12 +15,12 @@ If `progress.md` does not exist, create it from section 8 and start at T0.1.
 ## 2. Checkpoints (sessions can die at any moment)
 - **Before** a task: set it `IN PROGRESS` in `progress.md` with the first step.
 - **After each meaningful step** (a passing test, a finished file, a long download): update "Resume here". Do not wait for the task to finish.
-- **After** a task: run checks, fill the log entry, commit (section 9), push `develop`.
+- **After** a task: run checks, fill the `progress.md` log entry, update `docs/journal.md`, commit (section 9), push `develop`.
 - Never leave uncommitted work when waiting for the owner; use a `wip:` commit on `develop` (not while a PR is open).
 - Long jobs must be resumable: skip finished items, save results in batches.
 
 ## 3. Definition of done
-Acceptance in `tasks.md` met, tests added and passing, `ruff check` clean, no secrets or large data committed, `progress.md` updated, commit made. Show the command and its real output. If something fails or was not run, say exactly that.
+Acceptance in `tasks.md` met, tests added and passing, `ruff check` clean, no secrets or large data committed, `progress.md` and `docs/journal.md` updated, commit made. Show the command and its real output. If something fails or was not run, say exactly that.
 
 ## 4. Hard rules
 - Never invent data, results, sources or links. Never report a target as a result.
@@ -51,6 +51,7 @@ Acceptance in `tasks.md` met, tests added and passing, `ruff check` clean, no se
 - Network code: timeouts, retries, cache. Tests never hit the network; use small fixtures.
 - Times stored in UTC; shown in Asia/Baghdad.
 - Non-obvious choices go in `docs/decisions.md`: date, decision, reason, rejected option.
+- Task journal in `docs/journal.md`: update with every task, recording (1) what was done, (2) problems/errors and how they were solved, (3) anomalies or unusual findings, and (4) decisions and their reasons. Record only verified facts that actually occurred; never invent entries or retroactively add things that did not happen (write `None recorded.` if nothing occurred).
 - Commands (keep current): `pip install -e ".[dev]"`, `ruff check .`, `pytest -q`.
 
 ## 8. `progress.md` template

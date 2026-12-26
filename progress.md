@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T2.2  | Status: BLOCKED (WAITING FOR MERGE: PR #4)
-- Last done step: Completed PR4 tasks T1.6 (imported 220 provisional AI consensus labels from `labels_ai.csv` with `source=ai_consensus_5round`, migration `0002_add_label_source`, `PRD.md`/`tasks.md` updated, `reports/labels_summary.md`) and T2.1 (PRD P10 evaluation harness `src/tpw/model/eval.py` + `scripts/run_eval.py`, `reports/eval.md` comparing B0 vs B1 with dual `wide` metrics and `wide` date spread, ADR-006).
-- Next exact step (with command): After owner merges PR #4, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR5: T2.2 (water polygon and SCL screening), T2.3 (glint correction experiment), and T2.4 (plume width F4).
+- Task: T2.2  | Status: IN PROGRESS
+- Last done step: Synced `develop` with merged PR #4 (`9add9e0`), completed pre-PR5 investigation of 2018 & 2019 `wide` scenes (`reports/wide_2018_2019_investigation.md`, commit `1370f00`, local review boards under `data/review/`, labels untouched), and created `docs/journal.md` plus updated `AGENTS.md` to require updating `docs/journal.md` with every task.
+- Next exact step (with command): Cache `scl` and `swir16` windows for 999 scenes, inspect SCL/water-channel statistics on labeled scenes, then implement TDD water-polygon + SCL screening module (`src/tpw/process/screening.py`) and report effect on valid scenes (`reports/screening_t22.md`).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #4 (`develop` -> `main`, ADR-005 `0d966e0` + tasks T1.6 & T2.1).
+- Waiting on owner: None
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -19,8 +19,8 @@
 | T1.4 | DONE | 2026-12-26 | `3bd8f81` | PR3 |
 | T1.5 | DONE | 2026-12-26 | `8ac55bb` | PR3 |
 | T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
-| T2.1 | DONE | 2026-12-26 | PR4 head | PR4 |
-| T2.2 | TODO | - | - | PR5 |
+| T2.1 | DONE | 2026-12-26 | `8293e2c` | PR4 |
+| T2.2 | IN PROGRESS | 2026-12-26 | - | PR5 |
 | T2.3 | TODO | - | - | PR5 |
 | T2.4 | TODO | - | - | PR5 |
 
