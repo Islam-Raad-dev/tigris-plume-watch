@@ -1,17 +1,17 @@
 # Progress
 ## Resume here
-- Task: T0.3  | Status: READY
-- Last done step: Completed T0.2 (repo layout, pinned `pyproject.toml`, `.gitignore`, `.env.example`, `README.md`, `src/tpw/config.py`, and smoke tests).
-- Next exact step (with command): Add `.github/workflows/ci.yml` for `ruff check .` and `pytest -q` on pushes to `develop` and PRs to `main`, push `develop`, and verify green run with `gh run list`.
-- Uncommitted or running: T0.2 files ready to commit
+- Task: T0.3  | Status: IN PROGRESS
+- Last done step: Committed and pushed T0.2 (`b8bbb4c`).
+- Next exact step (with command): Add `.github/workflows/ci.yml`, push `develop`, and verify a green CI run with `gh run list` / `gh run watch`.
+- Uncommitted or running: `.github/workflows/ci.yml`, `progress.md`
 - Waiting on owner: Nothing
 
 ## Board
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
 | T0.1 | DONE | 2026-12-26 | `8cc8265` | PR1 |
-| T0.2 | DONE | 2026-12-26 | pending | PR1 |
-| T0.3 | TODO | - | - | PR1 |
+| T0.2 | DONE | 2026-12-26 | `b8bbb4c` | PR1 |
+| T0.3 | IN PROGRESS | 2026-12-26 | - | PR1 |
 | T0.4 | TODO | - | - | PR1 |
 
 ## Available tools, skills & MCP servers (M0)
