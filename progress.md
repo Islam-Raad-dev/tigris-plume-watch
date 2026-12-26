@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T1.5  | Status: READY
-- Last done step: Completed T1.4 — reproduced frozen B0 baseline across all 1,001 scenes (`890` valid, `80` alerts, `1001/1001` status matches, `max_abs_diff=0.0` across all metrics, report written to `reports/baseline_reproduction.md`).
-- Next exact step (with command): Write failing tests in `tests/test_label_pack.py` (TDD RED) for PRD P5 stratified sampling (all 80 alerts + 120 non-alerts + 20 blind relabel duplicates, shuffled, zero model scores), implement `src/tpw/process/label_pack.py` + `scripts/build_label_pack.py`, and generate the offline label pack in `data/label_pack/`.
-- Uncommitted or running: T1.4 files ready to commit
-- Waiting on owner: Nothing
+- Task: T1.6  | Status: BLOCKED (WAITING FOR MERGE: PR #3 + OWNER labels)
+- Last done step: Completed PR3 tasks T1.4 (1001/1001 exact B0 baseline parity: 890 valid, 80 alerts, 0 diffs) and T1.5 (generated offline blind label pack in `data/label_pack/`: 220 PNG chips = 80 alerts + 120 stratified non-alerts + 20 blind relabels, blank `labels.csv` with zero scores/dates).
+- Next exact step (with command): After owner merges PR #3 and fills `data/label_pack/labels.csv` offline, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.6 (import owner labels and report class counts & 20-scene blind relabel agreement) and T2.1 (evaluation harness).
+- Uncommitted or running: None
+- Waiting on owner: WAITING FOR MERGE: PR #3 (`develop` -> `main`, tasks T1.4–T1.5); also OWNER offline labeling of `data/label_pack/labels.csv` for T1.6.
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -16,8 +16,10 @@
 | T1.1 | DONE | 2026-12-26 | `d832b41` | PR2 |
 | T1.2 | DONE | 2026-12-26 | `be2a22f` | PR2 |
 | T1.3 | DONE | 2026-12-26 | `687daac` | PR2 |
-| T1.4 | DONE | 2026-12-26 | pending | PR3 |
-| T1.5 | TODO | - | - | PR3 |
+| T1.4 | DONE | 2026-12-26 | `3bd8f81` | PR3 |
+| T1.5 | DONE | 2026-12-26 | PR3 head | PR3 |
+| T1.6 | TODO | - | - | PR4 |
+| T2.1 | TODO | - | - | PR4 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -42,6 +44,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T1.5 Blind offline label pack generator (2026-12-26)
+- Done: Implemented stratified PRD P5 sampler (`label_pack.py`, `scripts/build_label_pack.py`), incrementally cached `blue` band for 200 unique scenes, and generated `data/label_pack/` (220 side-by-side RGB + water-contrast PNG chips: 80 alerts + 120 year/month-stratified non-alerts + 20 blind relabels, blank `labels.csv`, separate `_blind_key.json`, `README_LABELING.md`).
+- Files: `src/tpw/process/{__init__,label_pack}.py`, `scripts/build_label_pack.py`, `tests/test_label_pack.py`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `38 passed`; audit script confirmed 220 chips, all 9 years (12–16/yr), all 12 months (9–12/mo), 0 leaks, 0 prefilled labels; visually checked `chip_001.png`.
+- Problems / open: Waiting on owner to merge PR #3 and complete offline labeling in `data/label_pack/labels.csv` for T1.6.
+
 ### T1.4 Reproduce frozen baseline B0 (2026-12-26)
 - Done: Fixed `GDAL_CURL_CA_BUNDLE` strict TLS and incremental band caching in `sentinel2.py`, ported frozen B0 baseline into `src/tpw/process/baseline.py` and `scripts/reproduce_baseline.py`, and cached + processed all 1,001 scenes (`2018-01-02`..`2026-12-23`) in `data/sentinel2_cache` (434M) and `data/tpw.db`.
 - Files: `src/tpw/config.py`, `src/tpw/ingest/{__init__,sentinel2}.py`, `src/tpw/process/{__init__,baseline}.py`, `scripts/reproduce_baseline.py`, `tests/test_baseline.py`, `tests/test_sentinel2_ingest.py`, `reports/baseline_reproduction.md`, `progress.md`
