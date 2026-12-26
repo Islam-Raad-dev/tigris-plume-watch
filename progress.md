@@ -1,0 +1,48 @@
+# Progress
+## Resume here
+- Task: T0.2  | Status: READY
+- Last done step: Completed T0.1 workspace inventory of `feasibility/`, `frozen_backtest_2018_2026.csv`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md`.
+- Next exact step (with command): Create `src/tpw/` package layout (PRD P9), `pyproject.toml`, `.env.example`, extend `.gitignore`, update `README.md`, create `.venv`, and run `ruff check . && pytest -q`.
+- Uncommitted or running: None (about to commit T0.1)
+- Waiting on owner: Nothing
+
+## Board
+| Task | Status | Date | Commit | PR |
+|---|---|---|---|---|
+| T0.1 | DONE | 2026-12-26 | pending | PR1 |
+| T0.2 | TODO | - | - | PR1 |
+| T0.3 | TODO | - | - | PR1 |
+| T0.4 | TODO | - | - | PR1 |
+
+## Available tools, skills & MCP servers (M0)
+- **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
+- **MCP servers available (relevant)**: `context7_context7` (library docs for rasterio/FastAPI/scikit-learn), `parallel_parallel-search` (web docs/free-tier checks). No GitHub MCP server attached (use `git` + `gh`).
+- **Skills available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `context7-mcp`, `code-review`, `requesting-code-review`.
+
+## Workspace inventory (T0.1)
+All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` are gitignored private research; **never commit or publish them**.
+
+### Reusable (logic, schemas, constants, local reference caches)
+- `feasibility/test_frozen_backtest_2018_2026.py`: Exact frozen B0 baseline parameters (`BBOX=(44.475, 33.190, 44.540, 33.255)`, `OUT_SHAPE=(300,300)`, `NDWI > 0.02`, `UP_SLICE=[100:180, 0:110]`, `DN_SLICE=[210:298, 10:120]`, `MIN_PX=20`, `GLINT_MAX=2200.0`, `MED_C=0.985`, `MAD_C=0.105`, `THR_RZ=1.5`) and windowed COG read pattern. Needs clean port (config module, `logging`, proper TLS via `certifi` instead of `GDAL_HTTP_UNSAFESSL`, local caching, tests).
+- `feasibility/test_ind_i01_tigris.py`: Earth Search STAC query pattern, per-date lowest-cloud deduplication, confluence reference coordinates (`diyala_mouth`, `tigris_upstream`, `tigris_downstream`), and `NDTI = (red - green) / (red + green + 1e-6)`.
+- `feasibility/data/ind_i01/frozen_backtest_2018_2026.csv` (1,001 rows, `2018-01-02`..`2026-12-23`): Baseline reproduction oracle for T1.4 (`810 NORMAL`, `80 ALERT`, `99 SKIP_GLINT`, `10 SKIP_LOW_WATER`, `2 ERR`; `890` valid; first April 2026 alert on `2026-04-05` with `up_br=2192.2`, `dn_over_up=0.615`, `rz_dark=3.52`).
+- `feasibility/data/ind_i01/stac_confluence_all_2018_2026.json` (1,001 features, 23 MB): Local catalog reference confirming assets (`blue`, `green`, `red`, `nir`, `swir16`, `swir22`, `scl`, `visual`), platforms (`sentinel-2a/b/c`), `view:sun_*`, `earthsearch:boa_offset_applied`, `s2:processing_baseline`. Note: `sat:relative_orbit` is absent in Earth Search v1 properties (extract orbit from `s2:datatake_id`/`s2:product_uri` if needed).
+- `feasibility/data/ind_i01/openmeteo_hamrin_2018_2026.json` & `openmeteo_confluence_2018_2026.json` (3,276 days each, `2018-01-01`..`2026-12-20`): Reference ERA5 archive schemas (`precipitation_sum`, `rain_sum`, `temperature_2m_mean`, `temperature_2m_max`).
+- `feasibility/data/ind_i01/*.png` (`confluence_strip_2026.png`, `scene_2026_04_05.png`, `summer2018_alerts_strip.png`): Visual reference only for verifying April 2026 vs summer 2018 behavior.
+- `COMPETITOR_REPORT.md` & `RESEARCH_LOG.md` (gitignored): License guardrails (do not copy code from unlicensed `JalNetra`, non-commercial `polymer` / `descubreplayas`, or GPL `acolite`; `OmniCloudMask` is MIT if needed later; Open-Meteo is CC BY 4.0 non-commercial and needs Forecast `past_days` to cover archive lag).
+
+### Not reusable / ignore
+- `feasibility/data/hlt_i01/`, `feasibility/test_hlt_i01_openfda.py`, `feasibility/data/nat_i05/`, `feasibility/test_nat_i05_hawizeh.py`: Dropped competing project ideas.
+- `feasibility/posters/`, `feasibility/render_pdf.py`, `feasibility/ideas_report_rtl.html`, `feasibility/pdf_page-*.png`, `feasibility/phase0-4*.md`: Early competition ideation artifacts.
+- `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
+
+## Log (newest first, max 6 lines per task)
+### T0.1 Workspace inventory (2026-12-26)
+- Done: Inspected `feasibility/`, `frozen_backtest_2018_2026.csv`, STAC/Open-Meteo JSON schemas, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md`; documented reusable items, caveats, and available tools/MCPs.
+- Files: `progress.md`
+- Verified by: `python3` summary script -> 1,001 CSV rows (890 valid, 80 alerts, 99 glint, 10 low-water, 2 err); `git check-ignore -v` confirms `feasibility/`, `COMPETITOR_REPORT.md`, `RESEARCH_LOG.md` are ignored.
+- Problems / open: `sat:relative_orbit` is `None` in Earth Search v1 STAC items (note for T1.2/T2.5); `feasibility/test_frozen_backtest_2018_2026.py` sets `GDAL_HTTP_UNSAFESSL=YES` (fix on port).
+
+## Gates
+| Gate | Decision | Date |
+|---|---|---|
