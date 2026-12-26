@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T1.4  | Status: BLOCKED (WAITING FOR MERGE: PR #2)
-- Last done step: Completed PR2 tasks T1.1–T1.3 (DB schema + Alembic `0001_initial_schema`, idempotent Sentinel-2 STAC + cached COG reader, and Open-Meteo Hamrin rain history + recent `past_days` ingest with gap reporting).
-- Next exact step (with command): After owner merges PR #2, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.4 (reproduce baseline B0: 890 valid and 80 alerts, or explain every difference).
-- Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #2 (`develop` -> `main`, tasks T1.1–T1.3).
+- Task: T1.5  | Status: READY
+- Last done step: Completed T1.4 — reproduced frozen B0 baseline across all 1,001 scenes (`890` valid, `80` alerts, `1001/1001` status matches, `max_abs_diff=0.0` across all metrics, report written to `reports/baseline_reproduction.md`).
+- Next exact step (with command): Write failing tests in `tests/test_label_pack.py` (TDD RED) for PRD P5 stratified sampling (all 80 alerts + 120 non-alerts + 20 blind relabel duplicates, shuffled, zero model scores), implement `src/tpw/process/label_pack.py` + `scripts/build_label_pack.py`, and generate the offline label pack in `data/label_pack/`.
+- Uncommitted or running: T1.4 files ready to commit
+- Waiting on owner: Nothing
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -15,8 +15,8 @@
 | T0.4 | DONE | 2026-12-26 | `37117ff` | PR1 |
 | T1.1 | DONE | 2026-12-26 | `d832b41` | PR2 |
 | T1.2 | DONE | 2026-12-26 | `be2a22f` | PR2 |
-| T1.3 | DONE | 2026-12-26 | PR2 head | PR2 |
-| T1.4 | TODO | - | - | PR3 |
+| T1.3 | DONE | 2026-12-26 | `687daac` | PR2 |
+| T1.4 | DONE | 2026-12-26 | pending | PR3 |
 | T1.5 | TODO | - | - | PR3 |
 
 ## Available tools, skills & MCP servers (M0)
@@ -42,6 +42,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T1.4 Reproduce frozen baseline B0 (2026-12-26)
+- Done: Fixed `GDAL_CURL_CA_BUNDLE` strict TLS and incremental band caching in `sentinel2.py`, ported frozen B0 baseline into `src/tpw/process/baseline.py` and `scripts/reproduce_baseline.py`, and cached + processed all 1,001 scenes (`2018-01-02`..`2026-12-23`) in `data/sentinel2_cache` (434M) and `data/tpw.db`.
+- Files: `src/tpw/config.py`, `src/tpw/ingest/{__init__,sentinel2}.py`, `src/tpw/process/{__init__,baseline}.py`, `scripts/reproduce_baseline.py`, `tests/test_baseline.py`, `tests/test_sentinel2_ingest.py`, `reports/baseline_reproduction.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `35 passed`; `scripts/reproduce_baseline.py` -> `ref_valid=890 ref_alerts=80 | rep_valid=890 rep_alerts=80 | status_matches=1001/1001 diffs=0` (`max_abs_diff=0.0` across all 6 numeric columns).
+- Problems / open: None. (2 `ERR` rows are 2018 requester-pays `.jp2` paths matching reference CSV.)
+
 ### T1.3 Rain history and recent rain with gap reporting (2026-12-26)
 - Done: Verified Open-Meteo Forecast `past_days` parameters live, implemented `rain.py` + `scripts/ingest_rain.py` with ERA5 archive-over-forecast precedence, future-date guard, missing/null gap analysis, and ADR-004.
 - Files: `src/tpw/ingest/{__init__,rain}.py`, `scripts/ingest_rain.py`, `tests/test_rain_ingest.py`, `docs/decisions.md`, `progress.md`
