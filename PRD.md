@@ -35,10 +35,10 @@ Source: `frozen_backtest_2018_2026.csv` and `feasibility/` scripts.
 | D1 | Sentinel-2 L2A COG windows, 2018-now | `https://earth-search.aws.element84.com/v1/search` | Windowed reads only; attribute Copernicus |
 | D2 | Daily rain history (ERA5) at Hamrin 34.12N, 44.97E | `https://archive-api.open-meteo.com/v1/archive` | CC BY 4.0, non-commercial free tier |
 | D3 | Recent daily rain | Open-Meteo Forecast API with `past_days` | Verify parameters in docs; archive lags days |
-| D4 | Image labels | Created by the human owner | Agent never labels |
+| D4 | Image labels | Currently AI 5-round consensus (`data/label_pack/labels_ai.csv`, provisional per ADR-005); target: human owner labels | Provisional AI labels only (not ground truth); agent never labels on any other task |
 
 Label classes: `invalid` (cloud, dust, glint), `normal`, `narrow` (dark ribbon on one bank), `wide` (dark across most of the river), `uncertain`.
-Label set: all 80 baseline alerts plus 120 non-alerts sampled across years and months. Owner relabels 20 blind to check consistency. Labels are visual, not laboratory truth.
+Label set: all 80 baseline alerts plus 120 non-alerts sampled across years and months, plus 20 blind duplicates to check consistency. Currently populated by owner-authorised one-time AI 5-round visual consensus (`labels_ai.csv`, ADR-005; not human-verified ground truth; temporary until owner manual review/replacement). Labels are visual, not laboratory truth.
 
 ## P6. Functional requirements
 | ID | Requirement | Accepted when |
@@ -61,7 +61,7 @@ Label set: all 80 baseline alerts plus 120 non-alerts sampled across years and m
 JSON, ISO-8601 UTC timestamps, Arabic text fields suffixed `_ar`. OpenAPI is the contract for the future frontend.
 
 ## P8. Data model
-`scene(id, acquired_at, platform, cloud, valid, reject_reason)`, `feature(scene_id, version, values)`, `label(scene_id, cls, labeled_at, pass)`, `rain_day(date, mm, source)`, `model_run(id, params, train_range, created_at)`, `assessment(date, state, scene_id, model_run_id, reasons)`, `subscriber(chat_id, active)`, `alert(id, assessment_date, approved_at, sent_at)`.
+`scene(id, acquired_at, platform, cloud, valid, reject_reason)`, `feature(scene_id, version, values)`, `label(scene_id, cls, labeled_at, pass, source, notes)`, `rain_day(date, mm, source)`, `model_run(id, params, train_range, created_at)`, `assessment(date, state, scene_id, model_run_id, reasons)`, `subscriber(chat_id, active)`, `alert(id, assessment_date, approved_at, sent_at)`.
 
 ## P9. Architecture and stack
 Python 3.11+, rasterio, NumPy, pandas, scikit-learn, FastAPI, Pydantic, SQLAlchemy, Alembic, SQLite, pytest, ruff, GitHub Actions, Docker.

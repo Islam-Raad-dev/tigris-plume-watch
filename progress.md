@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T1.6  | Status: BLOCKED (WAITING FOR MERGE: PR #3 + OWNER labels)
-- Last done step: Completed PR3 tasks T1.4 (1001/1001 exact B0 baseline parity: 890 valid, 80 alerts, 0 diffs) and T1.5 (generated offline blind label pack in `data/label_pack/`: 220 PNG chips = 80 alerts + 120 stratified non-alerts + 20 blind relabels, blank `labels.csv` with zero scores/dates).
-- Next exact step (with command): After owner merges PR #3 and fills `data/label_pack/labels.csv` offline, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.6 (import owner labels and report class counts & 20-scene blind relabel agreement) and T2.1 (evaluation harness).
+- Task: T2.2  | Status: BLOCKED (WAITING FOR MERGE: PR #4)
+- Last done step: Completed PR4 tasks T1.6 (imported 220 provisional AI consensus labels from `labels_ai.csv` with `source=ai_consensus_5round`, migration `0002_add_label_source`, `PRD.md`/`tasks.md` updated, `reports/labels_summary.md`) and T2.1 (PRD P10 evaluation harness `src/tpw/model/eval.py` + `scripts/run_eval.py`, `reports/eval.md` comparing B0 vs B1 with dual `wide` metrics and `wide` date spread, ADR-006).
+- Next exact step (with command): After owner merges PR #4, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR5: T2.2 (water polygon and SCL screening), T2.3 (glint correction experiment), and T2.4 (plume width F4).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #3 (`develop` -> `main`, tasks T1.4–T1.5); also OWNER offline labeling of `data/label_pack/labels.csv` for T1.6.
+- Waiting on owner: WAITING FOR MERGE: PR #4 (`develop` -> `main`, ADR-005 `0d966e0` + tasks T1.6 & T2.1).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -17,9 +17,12 @@
 | T1.2 | DONE | 2026-12-26 | `be2a22f` | PR2 |
 | T1.3 | DONE | 2026-12-26 | `687daac` | PR2 |
 | T1.4 | DONE | 2026-12-26 | `3bd8f81` | PR3 |
-| T1.5 | DONE | 2026-12-26 | PR3 head | PR3 |
-| T1.6 | TODO | - | - | PR4 |
-| T2.1 | TODO | - | - | PR4 |
+| T1.5 | DONE | 2026-12-26 | `8ac55bb` | PR3 |
+| T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
+| T2.1 | DONE | 2026-12-26 | PR4 head | PR4 |
+| T2.2 | TODO | - | - | PR5 |
+| T2.3 | TODO | - | - | PR5 |
+| T2.4 | TODO | - | - | PR5 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -44,6 +47,18 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.1 PRD P10 evaluation harness for B0 and B1 (2026-12-26)
+- Done: Populated 3,282 Hamrin rain days (`total_gaps=0`) in `data/tpw.db`, built reusable PRD P10 evaluation harness (`eval.py` + `scripts/run_eval.py`, LOYO + past-only splits, dual `wide` metrics, `wide` date spread), logged ADR-006, and generated `reports/eval.md`.
+- Files: `src/tpw/config.py`, `src/tpw/model/{__init__,eval}.py`, `scripts/run_eval.py`, `tests/test_eval.py`, `reports/eval.md`, `docs/decisions.md`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `46 passed`; `scripts/run_eval.py` -> B0: `43` non-event ep (`4.78/yr`), `wide` P/R `0.346/0.947` (excl. `uncertain`) & `0.225/0.947` (`uncertain` non-`wide`), Apr 2026 first alert `2026-04-05`; B1: `4` non-event ep (`0.44/yr`), `wide` P/R `0.273/0.158`, event start `2026-03-22`.
+- Problems / open: Provisional AI labels only (ADR-005) & single documented event (PRD P10). Waiting on owner to merge PR #4.
+
+### T1.6 Import provisional AI labels, relabel agreement, and wide date spread (2026-12-26)
+- Done: Added migration `0002_add_label_source` (`label.source`, `label.notes`), updated `PRD.md` & `tasks.md` for provisional ADR-005 AI labels, implemented `labels.py` + `scripts/import_labels.py`, and imported 220 rows from `data/label_pack/labels_ai.csv` (`source=ai_consensus_5round`) into `data/tpw.db`.
+- Files: `PRD.md`, `tasks.md`, `src/tpw/db/models.py`, `src/tpw/db/migrations/versions/0002_add_label_source.py`, `src/tpw/process/{__init__,labels}.py`, `scripts/import_labels.py`, `tests/test_{db,labels_import}.py`, `reports/labels_summary.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `41 passed`; `scripts/import_labels.py` -> run 1 `inserted=220`, run 2 `inserted=0 updated=0`; pass-1 counts `invalid=21, normal=90, narrow=20, wide=19, uncertain=50`; cross-round duplicate match `278/400 (69.5%)`; `wide` split: `6` in April 2026, `13` outside (`2018: 4`, `2019: 9`).
+- Problems / open: Provisional AI labels only (not human ground truth; 57/220 disputed; `2026-04-04` `SKIP_LOW_WATER` haze chip marked `wide` by AI — flagged for owner review).
+
 ### T1.5 Blind offline label pack generator (2026-12-26)
 - Done: Implemented stratified PRD P5 sampler (`label_pack.py`, `scripts/build_label_pack.py`), incrementally cached `blue` band for 200 unique scenes, and generated `data/label_pack/` (220 side-by-side RGB + water-contrast PNG chips: 80 alerts + 120 year/month-stratified non-alerts + 20 blind relabels, blank `labels.csv`, separate `_blind_key.json`, `README_LABELING.md`).
 - Files: `src/tpw/process/{__init__,label_pack}.py`, `scripts/build_label_pack.py`, `tests/test_label_pack.py`, `progress.md`

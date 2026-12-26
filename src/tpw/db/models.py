@@ -95,7 +95,7 @@ class Feature(Base):
 
 
 class Label(Base):
-    """Human-created visual labels per scene and pass number (PRD P5, P8)."""
+    """Visual labels per scene and pass number with provenance (PRD P5, P8, ADR-005)."""
 
     __tablename__ = "label"
 
@@ -107,6 +107,13 @@ class Label(Base):
     pass_num: Mapped[int] = mapped_column("pass", Integer, primary_key=True, default=1)
     cls: Mapped[str] = mapped_column(String(32), nullable=False)
     labeled_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    source: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+        default="owner_manual",
+        server_default="owner_manual",
+    )
+    notes: Mapped[str | None] = mapped_column(String(512), nullable=True)
 
 
 class RainDay(Base):

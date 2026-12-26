@@ -27,11 +27,12 @@ cp .env.example .env
 alembic upgrade head
 ```
 
-Quality checks:
+Quality checks and evaluation:
 
 ```bash
 ruff check .
 pytest -q
+python scripts/run_eval.py
 ```
 
 ## Documents

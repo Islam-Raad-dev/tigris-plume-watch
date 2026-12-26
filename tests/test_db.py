@@ -57,7 +57,7 @@ def test_upgrade_from_empty_creates_all_prd_p8_tables(tmp_path: Path) -> None:
         assert {"scene_id", "version", "values"}.issubset(
             {c["name"] for c in inspector.get_columns("feature")}
         )
-        assert {"scene_id", "cls", "labeled_at", "pass"}.issubset(
+        assert {"scene_id", "cls", "labeled_at", "pass", "source", "notes"}.issubset(
             {c["name"] for c in inspector.get_columns("label")}
         )
         assert {"date", "mm", "source"}.issubset(
