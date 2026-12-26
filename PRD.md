@@ -1,0 +1,81 @@
+# Tigris Plume Watch: Product Requirements (v1, backend + data + AI)
+
+Read by section ID. Do not load the whole file for a single task.
+
+## P1. Problem and users
+In April 2026, sewage-carrying Diyala water entered the Tigris after Hamrin Dam releases; over 1,000 t of farmed fish died in Wasit. No public laboratory result settling the cause was found, so write "linked by reports to", not "caused by".
+- Primary user: fish-cage farmer downstream (Suwaira to Kut). Needs a short Arabic advisory and what to check.
+- Secondary user: local water or environment specialist. Needs the evidence behind each alert.
+
+## P2. Submitted commitments (do not break)
+1. Software-only web application, free satellite and weather data.
+2. Combines upstream rainfall with Sentinel-2 images of the Diyala-Tigris confluence.
+3. Machine-learning anomaly detection separating unusual wide plumes from normal dry-season dark water.
+4. Clear Arabic risk advisories encouraging field checks and protective action.
+5. Reduce false alarms and measure detection delay.
+6. Never predicts fish deaths. Never replaces water testing.
+
+## P3. Scope
+| In v1 | Later | Never claimed |
+|---|---|---|
+| Data pipeline, labels, detector, plume width, rain flag, API, Telegram, daily job, evaluation | Web UI/PWA (next phase), Flutter, GloFAS discharge, transport model, other rivers | Fish-death probability, dissolved oxygen, toxicity, "first in the world" |
+
+## P4. Known baseline (must be reproduced first)
+Source: `frozen_backtest_2018_2026.csv` and `feasibility/` scripts.
+- BBOX `(44.475, 33.190, 44.540, 33.255)`, read at 300x300, water NDWI > 0.02, min_px 20.
+- Skip as glint if upstream brightness > 2200.
+- `rz_dark = (0.985 - dn_over_up) / 0.105`; alert if `rz_dark >= 1.5`.
+- Result: 1,001 dates, 890 valid, 80 alerts. April 2026 first alert: 5 April.
+- Caveats: constants were chosen looking at 2024-2026 data, including the event. 5 April passed the glint limit by only 7.8 units.
+- CSV columns: `date,year,id,cloud,up_px,dn_px,up_br,dn_br,dn_over_up,darkening_pct,rz_dark,status,alert,err`.
+
+## P5. Data
+| ID | Data | Source | Notes |
+|---|---|---|---|
+| D1 | Sentinel-2 L2A COG windows, 2018-now | `https://earth-search.aws.element84.com/v1/search` | Windowed reads only; attribute Copernicus |
+| D2 | Daily rain history (ERA5) at Hamrin 34.12N, 44.97E | `https://archive-api.open-meteo.com/v1/archive` | CC BY 4.0, non-commercial free tier |
+| D3 | Recent daily rain | Open-Meteo Forecast API with `past_days` | Verify parameters in docs; archive lags days |
+| D4 | Image labels | Created by the human owner | Agent never labels |
+
+Label classes: `invalid` (cloud, dust, glint), `normal`, `narrow` (dark ribbon on one bank), `wide` (dark across most of the river), `uncertain`.
+Label set: all 80 baseline alerts plus 120 non-alerts sampled across years and months. Owner relabels 20 blind to check consistency. Labels are visual, not laboratory truth.
+
+## P6. Functional requirements
+| ID | Requirement | Accepted when |
+|---|---|---|
+| F1 | Ingest scenes idempotently | Re-run adds no duplicates; failures recorded with reason |
+| F2 | Quality screening: SCL cloud mask, glint | Each rejected scene has a reason |
+| F3 | Features per scene: dn_over_up, turbidity index shift, brightness, valid pixels, plume width fraction, month, platform/orbit | Stored and reproducible from scene ID |
+| F4 | Plume width: transects across the downstream Tigris; fraction of water width darker than the upstream reference | Unit tests on synthetic rasters for narrow and wide cases |
+| F5 | Anomaly model (start with IsolationForest), versioned | Saved with features, training range, seed |
+| F6 | Rain flag: 17-day rolling sum; threshold 100 mm in the prior 14 days (provisional) | Configurable; tested on history |
+| F7 | State: `NORMAL`, `WATCH` (rain), `CHECK_NOW` (anomalous and wide), `STALE` (no valid image for 7 days) | Table-driven tests; `STALE` never shown as safe |
+| F8 | Arabic advisory: state, reason, last valid image date, suggested field check, disclaimer | Templates reviewed by owner; no free-text LLM generation |
+| F9 | Travel-time range table (approximate, uncalibrated): Suwaira 17.5-29.2 h, Aziziyah 26.1-43.5, Zubaydiyah 33.7-56.2, Numaniyah 46.9-78.1, Kut 60.7-101.1 | Always shown as estimate |
+| F10 | April 2026 replay: day-by-day using only data available that day | No future data; tested |
+| F11 | Telegram: `/start`, `/stop`, `/status`; alerts go to the operator first and are broadcast after approval | Test message delivered; no duplicates |
+| F12 | Daily scheduled run with a run log | Three consecutive unattended successes |
+
+## P7. API (read-only, `/api/v1`)
+`GET /health`, `/status`, `/observations?from&to&limit`, `/observations/{id}`, `/rain?from&to`, `/replay/april-2026`, `/eta`.
+JSON, ISO-8601 UTC timestamps, Arabic text fields suffixed `_ar`. OpenAPI is the contract for the future frontend.
+
+## P8. Data model
+`scene(id, acquired_at, platform, cloud, valid, reject_reason)`, `feature(scene_id, version, values)`, `label(scene_id, cls, labeled_at, pass)`, `rain_day(date, mm, source)`, `model_run(id, params, train_range, created_at)`, `assessment(date, state, scene_id, model_run_id, reasons)`, `subscriber(chat_id, active)`, `alert(id, assessment_date, approved_at, sent_at)`.
+
+## P9. Architecture and stack
+Python 3.11+, rasterio, NumPy, pandas, scikit-learn, FastAPI, Pydantic, SQLAlchemy, Alembic, SQLite, pytest, ruff, GitHub Actions, Docker.
+Flow: ingest -> screen -> features -> model -> rules -> database -> API and Telegram.
+Layout: `src/tpw/{ingest,process,model,rules,api,bot,db}`, `tests/`, `scripts/`, `data/` (ignored), `reports/`, `docs/decisions.md`.
+Hosting is decided at task T3.3, after checking current free-tier limits; a CI runner does not keep its disk between runs.
+
+## P10. Evaluation (fix before experiments)
+- Compare: B0 frozen rule; B1 rain only; M1 model; M2 model + width; M3 M2 + rain.
+- Primary split: leave one year out. Secondary: past-only replay for detection delay. Scenes of one event never split across train and test.
+- Metrics: non-event alert episodes per year (alerts 7 days apart are one episode); April 2026 first alert date; precision and recall of `wide` against labels; share of invalid scenes.
+- Target (not a result): at least 50% fewer non-event episodes than B0 while still alerting on 5 April 2026.
+- Report every run, including failures. One documented event cannot prove detection ability; say so.
+- If M1-M3 do not beat B0 by the decision gate G1, report it and ask the owner how to proceed.
+
+## P11. Non-functional
+Free services only; reproducible from a clean clone; secrets in environment variables; store only Telegram chat IDs; external calls have timeouts and retries; no code copied from unlicensed or non-commercial repos (JalNetra has no licence).

@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.*
+!.env.example
+.agents/mcp_config.json
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# data and large files
+data/
+*.tif
+*.tiff
+*.sqlite
+*.db
+
+# private research and notes: never publish
+feasibility/
+*BRIEF*.md
+*REPORT*.md
+*REPORT*.pdf
+*RESEARCH*.md
+*SEARCH_LOG*.md
+*SUBMISSION*.md
+*VERIFICATION*.md
+*.pdf
