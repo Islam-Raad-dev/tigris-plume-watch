@@ -235,20 +235,48 @@ def _resolve_ca_bundle() -> str:
     )
 
 
+def build_gdal_env_options(
+    *,
+    timeout_seconds: float = DEFAULT_HTTP_TIMEOUT_SECONDS,
+    max_retries: int = DEFAULT_HTTP_MAX_RETRIES,
+) -> dict[str, str]:
+    """Build strict-TLS GDAL/rasterio environment options for windowed COG reads."""
+    ca_bundle = _resolve_ca_bundle()
+    return {
+        "GDAL_CURL_CA_BUNDLE": ca_bundle,
+        "CURL_CA_BUNDLE": ca_bundle,
+        "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+        "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif,.tiff",
+        "GDAL_HTTP_TIMEOUT": str(int(timeout_seconds)),
+        "GDAL_HTTP_MAX_RETRY": str(int(max_retries)),
+    }
+
+
+def _read_matching_manifest(
+    scene_dir: Path,
+    bbox: tuple[float, float, float, float],
+    out_shape: tuple[int, int],
+) -> dict[str, Any] | None:
+    manifest_path = scene_dir / "manifest.json"
+    if not manifest_path.exists():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if manifest.get("bbox") != list(bbox) or manifest.get("out_shape") != list(out_shape):
+        return None
+    return manifest
+
+
 def _manifest_matches(
     scene_dir: Path,
     bands: Sequence[str],
     bbox: tuple[float, float, float, float],
     out_shape: tuple[int, int],
 ) -> bool:
-    manifest_path = scene_dir / "manifest.json"
-    if not manifest_path.exists():
-        return False
-    try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return False
-    if manifest.get("bbox") != list(bbox) or manifest.get("out_shape") != list(out_shape):
+    manifest = _read_matching_manifest(scene_dir, bbox, out_shape)
+    if manifest is None:
         return False
     cached_bands = set(manifest.get("bands") or [])
     if not set(bands).issubset(cached_bands):
@@ -272,7 +300,16 @@ def download_scene_window(
     scene_dir = cache_dir / scene_id
     band_paths = {band: scene_dir / f"{band}.tif" for band in bands}
 
-    if not force and _manifest_matches(scene_dir, bands, bbox, out_shape):
+    existing_manifest = None if force else _read_matching_manifest(scene_dir, bbox, out_shape)
+    already_cached: set[str] = set()
+    if existing_manifest is not None:
+        manifest_bands = set(existing_manifest.get("bands") or [])
+        already_cached = {
+            band for band in manifest_bands if (scene_dir / f"{band}.tif").is_file()
+        }
+
+    bands_to_fetch = list(bands) if force else [b for b in bands if b not in already_cached]
+    if not bands_to_fetch:
         return WindowCacheResult(
             scene_id=scene_id,
             scene_dir=scene_dir,
@@ -280,22 +317,19 @@ def download_scene_window(
             from_cache=True,
         )
 
-    missing = [band for band in bands if band not in assets]
+    missing = [band for band in bands_to_fetch if band not in assets]
     if missing:
         raise KeyError(f"Missing required assets for {scene_id}: {', '.join(missing)}")
 
     scene_dir.mkdir(parents=True, exist_ok=True)
     height, width = out_shape
-    env_options = {
-        "CURL_CA_BUNDLE": _resolve_ca_bundle(),
-        "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
-        "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif,.tiff",
-        "GDAL_HTTP_TIMEOUT": str(int(timeout_seconds)),
-        "GDAL_HTTP_MAX_RETRY": str(int(max_retries)),
-    }
+    env_options = build_gdal_env_options(
+        timeout_seconds=timeout_seconds,
+        max_retries=max_retries,
+    )
 
     with rasterio.Env(**env_options):
-        for band in bands:
+        for band in bands_to_fetch:
             href = assets[band]
             resampling = Resampling.nearest if band in CATEGORICAL_BANDS else Resampling.bilinear
             with rasterio.open(href) as src:
@@ -321,12 +355,24 @@ def download_scene_window(
                     dst.write(data, 1)
                 os.replace(tmp_path, band_paths[band])
 
+    merged_bands = sorted(already_cached | set(bands_to_fetch))
+    merged_hrefs: dict[str, str] = {}
+    if existing_manifest is not None and isinstance(existing_manifest.get("source_hrefs"), dict):
+        merged_hrefs.update(
+            {
+                k: str(v)
+                for k, v in existing_manifest["source_hrefs"].items()
+                if k in already_cached
+            }
+        )
+    merged_hrefs.update({band: assets[band] for band in bands_to_fetch})
+
     manifest = {
         "scene_id": scene_id,
         "bbox": list(bbox),
         "out_shape": list(out_shape),
-        "bands": list(bands),
-        "source_hrefs": {band: assets[band] for band in bands},
+        "bands": merged_bands,
+        "source_hrefs": merged_hrefs,
         "downloaded_at_utc": utc_now().isoformat(),
     }
     tmp_manifest = scene_dir / ".manifest.json.tmp"

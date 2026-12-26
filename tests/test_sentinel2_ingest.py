@@ -330,3 +330,50 @@ def test_load_catalog_json_deduplicates_local_stac_file(tmp_path: Path) -> None:
     loaded = load_catalog_json(catalog_path)
     assert [s.id for s in loaded] == ["S2B_CLEAR"]
 
+
+def test_gdal_env_options_sets_gdal_curl_ca_bundle_and_keeps_strict_tls(monkeypatch) -> None:
+    from tpw.ingest.sentinel2 import build_gdal_env_options
+
+    monkeypatch.setenv("CURL_CA_BUNDLE", "/custom/ca.pem")
+    monkeypatch.delenv("GDAL_CURL_CA_BUNDLE", raising=False)
+    opts = build_gdal_env_options(timeout_seconds=25, max_retries=4)
+    assert opts["CURL_CA_BUNDLE"] == "/custom/ca.pem"
+    assert opts["GDAL_CURL_CA_BUNDLE"] == "/custom/ca.pem"
+    assert "GDAL_HTTP_UNSAFESSL" not in opts
+
+
+def test_download_scene_window_fetches_only_missing_bands_incrementally(tmp_path: Path) -> None:
+    src_dir = tmp_path / "source_cogs"
+    src_dir.mkdir()
+    cache_dir = tmp_path / "cache"
+    arr = np.full((32, 32), 1100, dtype=np.uint16)
+    g_src = _write_synthetic_utm_geotiff(src_dir / "g.tif", arr, bbox_wgs84=CONFLUENCE_BBOX)
+    r_src = _write_synthetic_utm_geotiff(src_dir / "r.tif", arr, bbox_wgs84=CONFLUENCE_BBOX)
+    n_src = _write_synthetic_utm_geotiff(src_dir / "n.tif", arr, bbox_wgs84=CONFLUENCE_BBOX)
+    assets = {"green": str(g_src), "red": str(r_src), "nir": str(n_src)}
+
+    first = download_scene_window(
+        scene_id="S2A_INC_1",
+        assets=assets,
+        cache_dir=cache_dir,
+        bands=("green", "red"),
+        out_shape=(16, 16),
+    )
+    assert first.from_cache is False
+
+    # Delete original green/red sources to prove incremental fetch reuses cached bands
+    g_src.unlink()
+    r_src.unlink()
+
+    second = download_scene_window(
+        scene_id="S2A_INC_1",
+        assets=assets,
+        cache_dir=cache_dir,
+        bands=("green", "red", "nir"),
+        out_shape=(16, 16),
+    )
+    assert second.from_cache is False
+    assert set(second.band_paths.keys()) == {"green", "red", "nir"}
+    assert all(p.is_file() for p in second.band_paths.values())
+
+
