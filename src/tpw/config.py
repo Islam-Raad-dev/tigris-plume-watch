@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -52,6 +53,12 @@ RAIN_TRIGGER_THRESHOLD_MM: float = 100.0
 
 # Freshness threshold for STALE state (origin: PRD P6 F7)
 STALE_AFTER_DAYS: int = 7
+
+# Evaluation protocol constants (origin: PRD P4, P10)
+EVAL_EPISODE_GAP_DAYS: int = 7
+EVAL_EVENT_START_DATE: date = date(2026, 4, 1)
+EVAL_EVENT_END_DATE: date = date(2026, 4, 30)
+EVAL_TARGET_FIRST_ALERT_DATE: date = date(2026, 4, 5)
 
 # Default network safeguards (origin: AGENTS.md section 7, PRD P11)
 DEFAULT_HTTP_TIMEOUT_SECONDS: float = 30.0

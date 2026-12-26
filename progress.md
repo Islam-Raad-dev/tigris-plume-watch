@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T2.1  | Status: READY
-- Last done step: Completed T1.6 (added migration `0002_add_label_source`, updated `PRD.md`/`tasks.md` for provisional ADR-005 AI labels, imported all 220 rows of `data/label_pack/labels_ai.csv` into `data/tpw.db` with `source=ai_consensus_5round`, generated `reports/labels_summary.md`: 19 unique `wide` scenes = 6 in April 2026 + 13 outside April 2026).
-- Next exact step (with command): Populate `rain_day` in `data/tpw.db` via `scripts/ingest_rain.py`, write failing tests in `tests/test_eval.py` (TDD RED) for PRD P10 evaluation harness (LOYO splits, event episode clustering, B0 + B1 evaluation, dual `wide` metrics excl. `uncertain` vs `uncertain` as non-`wide`, `wide` date spread), implement `src/tpw/model/eval.py` + `scripts/run_eval.py`, and generate `reports/eval.md`.
-- Uncommitted or running: T1.6 files ready to commit
-- Waiting on owner: Nothing
+- Task: T2.2  | Status: BLOCKED (WAITING FOR MERGE: PR #4)
+- Last done step: Completed PR4 tasks T1.6 (imported 220 provisional AI consensus labels from `labels_ai.csv` with `source=ai_consensus_5round`, migration `0002_add_label_source`, `PRD.md`/`tasks.md` updated, `reports/labels_summary.md`) and T2.1 (PRD P10 evaluation harness `src/tpw/model/eval.py` + `scripts/run_eval.py`, `reports/eval.md` comparing B0 vs B1 with dual `wide` metrics and `wide` date spread, ADR-006).
+- Next exact step (with command): After owner merges PR #4, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR5: T2.2 (water polygon and SCL screening), T2.3 (glint correction experiment), and T2.4 (plume width F4).
+- Uncommitted or running: None
+- Waiting on owner: WAITING FOR MERGE: PR #4 (`develop` -> `main`, ADR-005 `0d966e0` + tasks T1.6 & T2.1).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -18,8 +18,11 @@
 | T1.3 | DONE | 2026-12-26 | `687daac` | PR2 |
 | T1.4 | DONE | 2026-12-26 | `3bd8f81` | PR3 |
 | T1.5 | DONE | 2026-12-26 | `8ac55bb` | PR3 |
-| T1.6 | DONE | 2026-12-26 | pending | PR4 |
-| T2.1 | TODO | - | - | PR4 |
+| T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
+| T2.1 | DONE | 2026-12-26 | PR4 head | PR4 |
+| T2.2 | TODO | - | - | PR5 |
+| T2.3 | TODO | - | - | PR5 |
+| T2.4 | TODO | - | - | PR5 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -44,6 +47,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.1 PRD P10 evaluation harness for B0 and B1 (2026-12-26)
+- Done: Populated 3,282 Hamrin rain days (`total_gaps=0`) in `data/tpw.db`, built reusable PRD P10 evaluation harness (`eval.py` + `scripts/run_eval.py`, LOYO + past-only splits, dual `wide` metrics, `wide` date spread), logged ADR-006, and generated `reports/eval.md`.
+- Files: `src/tpw/config.py`, `src/tpw/model/{__init__,eval}.py`, `scripts/run_eval.py`, `tests/test_eval.py`, `reports/eval.md`, `docs/decisions.md`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `46 passed`; `scripts/run_eval.py` -> B0: `43` non-event ep (`4.78/yr`), `wide` P/R `0.346/0.947` (excl. `uncertain`) & `0.225/0.947` (`uncertain` non-`wide`), Apr 2026 first alert `2026-04-05`; B1: `4` non-event ep (`0.44/yr`), `wide` P/R `0.273/0.158`, event start `2026-03-22`.
+- Problems / open: Provisional AI labels only (ADR-005) & single documented event (PRD P10). Waiting on owner to merge PR #4.
+
 ### T1.6 Import provisional AI labels, relabel agreement, and wide date spread (2026-12-26)
 - Done: Added migration `0002_add_label_source` (`label.source`, `label.notes`), updated `PRD.md` & `tasks.md` for provisional ADR-005 AI labels, implemented `labels.py` + `scripts/import_labels.py`, and imported 220 rows from `data/label_pack/labels_ai.csv` (`source=ai_consensus_5round`) into `data/tpw.db`.
 - Files: `PRD.md`, `tasks.md`, `src/tpw/db/models.py`, `src/tpw/db/migrations/versions/0002_add_label_source.py`, `src/tpw/process/{__init__,labels}.py`, `scripts/import_labels.py`, `tests/test_{db,labels_import}.py`, `reports/labels_summary.md`, `progress.md`
