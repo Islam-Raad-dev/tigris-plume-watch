@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T1.1  | Status: BLOCKED (WAITING FOR MERGE: PR #1)
-- Last done step: Completed M0 setup tasks T0.1–T0.4 (`docs/decisions.md`, `progress.md`, green GitHub Actions CI run `51958522752` on Python 3.11 and 3.12).
-- Next exact step (with command): After owner merges PR #1, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.1 (database schema and first Alembic migration).
+- Task: T1.4  | Status: BLOCKED (WAITING FOR MERGE: PR #2)
+- Last done step: Completed PR2 tasks T1.1–T1.3 (DB schema + Alembic `0001_initial_schema`, idempotent Sentinel-2 STAC + cached COG reader, and Open-Meteo Hamrin rain history + recent `past_days` ingest with gap reporting).
+- Next exact step (with command): After owner merges PR #2, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.4 (reproduce baseline B0: 890 valid and 80 alerts, or explain every difference).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #1 (`develop` -> `main`, tasks T0.1–T0.4).
+- Waiting on owner: WAITING FOR MERGE: PR #2 (`develop` -> `main`, tasks T1.1–T1.3).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -12,7 +12,12 @@
 | T0.1 | DONE | 2026-12-26 | `8cc8265` | PR1 |
 | T0.2 | DONE | 2026-12-26 | `b8bbb4c` | PR1 |
 | T0.3 | DONE | 2026-12-26 | `30d5f44` | PR1 |
-| T0.4 | DONE | 2026-12-26 | PR1 head | PR1 |
+| T0.4 | DONE | 2026-12-26 | `37117ff` | PR1 |
+| T1.1 | DONE | 2026-12-26 | `d832b41` | PR2 |
+| T1.2 | DONE | 2026-12-26 | `be2a22f` | PR2 |
+| T1.3 | DONE | 2026-12-26 | PR2 head | PR2 |
+| T1.4 | TODO | - | - | PR3 |
+| T1.5 | TODO | - | - | PR3 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -37,6 +42,24 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T1.3 Rain history and recent rain with gap reporting (2026-12-26)
+- Done: Verified Open-Meteo Forecast `past_days` parameters live, implemented `rain.py` + `scripts/ingest_rain.py` with ERA5 archive-over-forecast precedence, future-date guard, missing/null gap analysis, and ADR-004.
+- Files: `src/tpw/ingest/{__init__,rain}.py`, `scripts/ingest_rain.py`, `tests/test_rain_ingest.py`, `docs/decisions.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `27 passed`; live `scripts/ingest_rain.py --start 2018-01-01 --end 2026-12-26 --past-days 14` -> `expected=3282 present=3282 archive_valid=3282 total_gaps=0` (run 2 `skipped=3297`).
+- Problems / open: Waiting for owner to review and merge PR #2 before starting T1.4.
+
+### T1.2 Sentinel-2 catalog search and cached windowed download (2026-12-26)
+- Done: Added HTTP retry helper (`http.py`), STAC search with POST/GET pagination, orbit extraction (`R092`/`R135`), atomic local COG window cache (`nearest` for `scl`, `bilinear` for reflectance), idempotent DB ingest with failure recording & recovery, and CLI script.
+- Files: `src/tpw/ingest/{__init__,http,sentinel2}.py`, `scripts/ingest_sentinel2.py`, `tests/test_sentinel2_ingest.py`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `22 passed`; live `scripts/ingest_sentinel2.py --start 2026-04-04 --end 2026-04-08 --metadata-only` -> run 1 `inserted=3`, run 2 `skipped=3`.
+- Problems / open: In this local sandbox proxy (`CURL_CA_BUNDLE=/tmp/proxy_cert_*.pem`), GDAL's bundled libcurl fails TLS verification on remote S3 COGs (we do not set `GDAL_HTTP_UNSAFESSL=YES`); `httpx` verifies S3 over TLS cleanly (note for T1.4 if remote COG fetch is run inside this sandbox).
+
+### T1.1 Database schema and first migration (2026-12-26)
+- Done: Implemented all 8 PRD P8 SQLAlchemy tables (`scene`, `feature`, `label`, `rain_day`, `model_run`, `assessment`, `subscriber`, `alert`) with `UTCDateTime`, SQLite `PRAGMA foreign_keys=ON`, and Alembic migration `0001_initial_schema`.
+- Files: `alembic.ini`, `src/tpw/db/{__init__,models,session}.py`, `src/tpw/db/migrations/**`, `tests/test_db.py`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `16 passed`; `alembic upgrade head` on empty SQLite -> `0001_initial_schema (head)`.
+- Problems / open: None.
+
 ### T0.4 Progress tracker and decisions log (2026-12-26)
 - Done: Created `docs/decisions.md` (ADR-001 to ADR-003 plus verified licence table for all 17 direct/build deps) and finalized `progress.md` per AGENTS.md template with `WAITING FOR MERGE: PR #1`.
 - Files: `docs/decisions.md`, `progress.md`

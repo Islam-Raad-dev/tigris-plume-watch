@@ -40,3 +40,9 @@ Non-obvious choices are recorded here with date, decision, reason, and rejected 
 - **Decision:** Run `ruff check .` and `pytest -q` on `ubuntu-latest` for Python `3.11` and `3.12` on pushes to `develop`, pull requests to `main`, and `workflow_dispatch`, with `permissions: contents: read` and pip caching keyed on `pyproject.toml`.
 - **Reason:** Continuously verifies the declared `requires-python = ">=3.11"` contract while keeping CI fast and least-privilege.
 - **Rejected option:** Testing only a single Python version (could miss 3.11 incompatibilities when developing locally on 3.12).
+
+## ADR-004: Sentinel-2 window caching and Open-Meteo rain source precedence
+- **Date:** 2026-12-26
+- **Decision:** Cache Sentinel-2 confluence windows locally as atomic single-band GeoTIFFs plus `manifest.json` using `Resampling.bilinear` for reflectance bands and `Resampling.nearest` for discrete `scl` masks, extracting relative orbit (`R092`/`R135`) from `s2:product_uri` when `sat:relative_orbit` is absent, and keeping strict TLS enabled (no `GDAL_HTTP_UNSAFESSL`). For Hamrin rainfall, ingest Open-Meteo Archive (`open-meteo-archive`) with precedence over Forecast `past_days` (`open-meteo-forecast`), block dates beyond `as_of_date`, and report both missing calendar dates and `null` values.
+- **Reason:** Nearest-neighbor resampling prevents corrupting categorical SCL class codes; strict TLS avoids silently disabling certificate checks; archive precedence prevents operational forecast runs from overwriting ERA5 reanalysis while still bridging recent archive lag without future leakage.
+- **Rejected option:** Re-downloading COGs on every run, bilinearly resampling `scl`, setting `GDAL_HTTP_UNSAFESSL=YES`, or letting Forecast API overwrite historical ERA5 records.
