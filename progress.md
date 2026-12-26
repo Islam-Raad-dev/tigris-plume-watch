@@ -1,16 +1,16 @@
 # Progress
 ## Resume here
-- Task: T0.2  | Status: READY
-- Last done step: Completed T0.1 workspace inventory of `feasibility/`, `frozen_backtest_2018_2026.csv`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md`.
-- Next exact step (with command): Create `src/tpw/` package layout (PRD P9), `pyproject.toml`, `.env.example`, extend `.gitignore`, update `README.md`, create `.venv`, and run `ruff check . && pytest -q`.
-- Uncommitted or running: None (about to commit T0.1)
+- Task: T0.3  | Status: READY
+- Last done step: Completed T0.2 (repo layout, pinned `pyproject.toml`, `.gitignore`, `.env.example`, `README.md`, `src/tpw/config.py`, and smoke tests).
+- Next exact step (with command): Add `.github/workflows/ci.yml` for `ruff check .` and `pytest -q` on pushes to `develop` and PRs to `main`, push `develop`, and verify green run with `gh run list`.
+- Uncommitted or running: T0.2 files ready to commit
 - Waiting on owner: Nothing
 
 ## Board
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
-| T0.1 | DONE | 2026-12-26 | pending | PR1 |
-| T0.2 | TODO | - | - | PR1 |
+| T0.1 | DONE | 2026-12-26 | `8cc8265` | PR1 |
+| T0.2 | DONE | 2026-12-26 | pending | PR1 |
 | T0.3 | TODO | - | - | PR1 |
 | T0.4 | TODO | - | - | PR1 |
 
@@ -37,6 +37,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T0.2 Repo layout, pinned dependencies, lint, and tests (2026-12-26)
+- Done: Created PRD P9 package layout (`src/tpw/{ingest,process,model,rules,api,bot,db}`, `config.py`), pinned `pyproject.toml` (Python 3.11/3.12 compatible, licenses verified), extended `.gitignore`, added `.env.example`, `README.md` commands, and `tests/test_config.py`.
+- Files: `.gitignore`, `.env.example`, `pyproject.toml`, `README.md`, `src/tpw/**`, `tests/test_config.py`, `scripts/.gitkeep`, `reports/.gitkeep`, `progress.md`
+- Verified by: `.venv/bin/pip install -e ".[dev]"` -> exit 0; `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `12 passed`.
+- Problems / open: None.
+
 ### T0.1 Workspace inventory (2026-12-26)
 - Done: Inspected `feasibility/`, `frozen_backtest_2018_2026.csv`, STAC/Open-Meteo JSON schemas, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md`; documented reusable items, caveats, and available tools/MCPs.
 - Files: `progress.md`
