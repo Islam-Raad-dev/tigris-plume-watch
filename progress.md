@@ -1,18 +1,18 @@
 # Progress
 ## Resume here
-- Task: T0.3  | Status: IN PROGRESS
-- Last done step: Committed and pushed T0.2 (`b8bbb4c`).
-- Next exact step (with command): Add `.github/workflows/ci.yml`, push `develop`, and verify a green CI run with `gh run list` / `gh run watch`.
-- Uncommitted or running: `.github/workflows/ci.yml`, `progress.md`
-- Waiting on owner: Nothing
+- Task: T1.1  | Status: BLOCKED (WAITING FOR MERGE: PR #1)
+- Last done step: Completed M0 setup tasks T0.1–T0.4 (`docs/decisions.md`, `progress.md`, green GitHub Actions CI run `51958522752` on Python 3.11 and 3.12).
+- Next exact step (with command): After owner merges PR #1, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start T1.1 (database schema and first Alembic migration).
+- Uncommitted or running: None
+- Waiting on owner: WAITING FOR MERGE: PR #1 (`develop` -> `main`, tasks T0.1–T0.4).
 
 ## Board
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
 | T0.1 | DONE | 2026-12-26 | `8cc8265` | PR1 |
 | T0.2 | DONE | 2026-12-26 | `b8bbb4c` | PR1 |
-| T0.3 | IN PROGRESS | 2026-12-26 | - | PR1 |
-| T0.4 | TODO | - | - | PR1 |
+| T0.3 | DONE | 2026-12-26 | `30d5f44` | PR1 |
+| T0.4 | DONE | 2026-12-26 | PR1 head | PR1 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -37,8 +37,20 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T0.4 Progress tracker and decisions log (2026-12-26)
+- Done: Created `docs/decisions.md` (ADR-001 to ADR-003 plus verified licence table for all 17 direct/build deps) and finalized `progress.md` per AGENTS.md template with `WAITING FOR MERGE: PR #1`.
+- Files: `docs/decisions.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `12 passed`; `git diff main..HEAD` audited for secrets/data.
+- Problems / open: Waiting for owner to review and merge PR #1 before starting M1 (T1.1).
+
+### T0.3 GitHub Actions CI workflow (2026-12-26)
+- Done: Added `.github/workflows/ci.yml` running `ruff check .` and `pytest -q` on Python 3.11 and 3.12 for pushes to `develop`, PRs to `main`, and `workflow_dispatch`.
+- Files: `.github/workflows/ci.yml`, `progress.md`
+- Verified by: `gh run watch 51958522752 --exit-status` -> `completed` / `success` (both Python 3.11 and 3.12 jobs passed).
+- Problems / open: None.
+
 ### T0.2 Repo layout, pinned dependencies, lint, and tests (2026-12-26)
-- Done: Created PRD P9 package layout (`src/tpw/{ingest,process,model,rules,api,bot,db}`, `config.py`), pinned `pyproject.toml` (Python 3.11/3.12 compatible, licenses verified), extended `.gitignore`, added `.env.example`, `README.md` commands, and `tests/test_config.py`.
+- Done: Created PRD P9 package layout (`src/tpw/{ingest,process,model,rules,api,bot,db}`, `config.py`), pinned `pyproject.toml` (Python 3.11/3.12 compatible, licences verified), extended `.gitignore`, added `.env.example`, `README.md` commands, and `tests/test_config.py`.
 - Files: `.gitignore`, `.env.example`, `pyproject.toml`, `README.md`, `src/tpw/**`, `tests/test_config.py`, `scripts/.gitkeep`, `reports/.gitkeep`, `progress.md`
 - Verified by: `.venv/bin/pip install -e ".[dev]"` -> exit 0; `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `12 passed`.
 - Problems / open: None.
