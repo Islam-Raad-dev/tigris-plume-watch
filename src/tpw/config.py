@@ -217,8 +217,6 @@ class Settings(BaseSettings):
     log_level: str = Field(default="INFO")
     http_timeout_seconds: float = Field(default=DEFAULT_HTTP_TIMEOUT_SECONDS, gt=0)
     http_max_retries: int = Field(default=DEFAULT_HTTP_MAX_RETRIES, ge=0)
-    telegram_bot_token: str = Field(default="")
-    telegram_operator_chat_id: str = Field(default="")
 
 
 def get_settings() -> Settings:

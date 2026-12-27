@@ -10,14 +10,12 @@ from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 
 from tpw.db.models import (
-    Alert,
     Assessment,
     Feature,
     Label,
     ModelRun,
     RainDay,
     Scene,
-    Subscriber,
 )
 from tpw.db.session import (
     create_db_engine,
@@ -33,9 +31,8 @@ EXPECTED_TABLES = {
     "rain_day",
     "model_run",
     "assessment",
-    "subscriber",
-    "alert",
 }
+DROPPED_TELEGRAM_TABLES = {"subscriber", "alert"}
 
 
 def test_upgrade_from_empty_creates_all_prd_p8_tables(tmp_path: Path) -> None:
@@ -49,6 +46,7 @@ def test_upgrade_from_empty_creates_all_prd_p8_tables(tmp_path: Path) -> None:
         inspector = inspect(engine)
         tables = set(inspector.get_table_names())
         assert EXPECTED_TABLES.issubset(tables)
+        assert DROPPED_TELEGRAM_TABLES.isdisjoint(tables)
         assert "alembic_version" in tables
 
         assert {"id", "acquired_at", "platform", "cloud", "valid", "reject_reason"}.issubset(
@@ -69,12 +67,56 @@ def test_upgrade_from_empty_creates_all_prd_p8_tables(tmp_path: Path) -> None:
         assert {"date", "state", "scene_id", "model_run_id", "reasons"}.issubset(
             {c["name"] for c in inspector.get_columns("assessment")}
         )
-        assert {"chat_id", "active"}.issubset(
-            {c["name"] for c in inspector.get_columns("subscriber")}
-        )
-        assert {"id", "assessment_date", "approved_at", "sent_at"}.issubset(
-            {c["name"] for c in inspector.get_columns("alert")}
-        )
+    finally:
+        engine.dispose()
+
+
+def test_upgrade_from_0002_drops_telegram_tables_and_preserves_data(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'existing_0002.db'}"
+    upgrade_database(db_url, revision="0002_add_label_source")
+
+    engine = create_db_engine(db_url)
+    try:
+        before_tables = set(inspect(engine).get_table_names())
+        assert DROPPED_TELEGRAM_TABLES.issubset(before_tables)
+        session_factory = make_session_factory(engine)
+        with session_factory() as session:
+            scene = Scene(
+                id="S2C_38SMB_20260405_0_L2A",
+                acquired_at=datetime(2026, 4, 5, 8, 0, tzinfo=UTC),
+                platform="sentinel-2c",
+                cloud=0.5,
+                valid=True,
+                reject_reason=None,
+            )
+            session.add(scene)
+            session.flush()
+            session.add(
+                Assessment(
+                    date=date(2026, 4, 5),
+                    state="CHECK_NOW",
+                    scene_id=scene.id,
+                    model_run_id=None,
+                    reasons=["CHECK_NOW_ANOMALOUS_AND_WIDE"],
+                )
+            )
+            session.commit()
+    finally:
+        engine.dispose()
+
+    upgrade_database(db_url, revision="head")
+
+    engine = create_db_engine(db_url)
+    try:
+        after_tables = set(inspect(engine).get_table_names())
+        assert EXPECTED_TABLES.issubset(after_tables)
+        assert DROPPED_TELEGRAM_TABLES.isdisjoint(after_tables)
+        session_factory = make_session_factory(engine)
+        with session_factory() as session:
+            assert session.get(Scene, "S2C_38SMB_20260405_0_L2A") is not None
+            saved_assessment = session.get(Assessment, date(2026, 4, 5))
+            assert saved_assessment is not None
+            assert saved_assessment.state == "CHECK_NOW"
     finally:
         engine.dispose()
 
@@ -94,7 +136,9 @@ def test_downgrade_to_base_and_reupgrade_succeeds(tmp_path: Path) -> None:
     upgrade_database(db_url)
     engine = create_db_engine(db_url)
     try:
-        assert EXPECTED_TABLES.issubset(set(inspect(engine).get_table_names()))
+        tables_after_up = set(inspect(engine).get_table_names())
+        assert EXPECTED_TABLES.issubset(tables_after_up)
+        assert DROPPED_TELEGRAM_TABLES.isdisjoint(tables_after_up)
     finally:
         engine.dispose()
 
@@ -178,11 +222,8 @@ def test_utc_datetimes_and_full_model_roundtrip(tmp_path: Path) -> None:
                         model_run_id=run.id,
                         reasons=["wide_plume", "rz_dark_exceeded"],
                     ),
-                    Subscriber(chat_id="123456789", active=True),
                 ]
             )
-            session.flush()
-            session.add(Alert(assessment_date=date(2026, 4, 5)))
             session.commit()
 
         with session_factory() as session:
@@ -194,8 +235,8 @@ def test_utc_datetimes_and_full_model_roundtrip(tmp_path: Path) -> None:
             labels = session.query(Label).filter_by(scene_id=loaded_scene.id).all()
             assert sorted(lbl.pass_num for lbl in labels) == [1, 2]
 
-            session.add(Alert(assessment_date=date(2026, 4, 5)))
-            with pytest.raises(IntegrityError):
-                session.commit()
+            loaded_assessment = session.get(Assessment, date(2026, 4, 5))
+            assert loaded_assessment is not None
+            assert loaded_assessment.state == "CHECK_NOW"
     finally:
         engine.dispose()
