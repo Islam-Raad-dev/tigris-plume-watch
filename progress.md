@@ -1,7 +1,7 @@
 # Progress
 ## Resume here
 - Task: T3.2  | Status: READY (STOPPED AFTER T3.1 SIGN-OFF PER OWNER INSTRUCTION)
-- Last done step: Recorded owner approval of revised PRD F8 Arabic templates and the `>=80%` (both 30d & 17d windows) / `<=2d` rain-availability rule (`ADR-014`), logged known limitations (`missing rain days count as 0 mm`; `ETA expiry is date-level, not hour-level`), fixed `evaluate_rain_flag` `NaN` bug via TDD (1 failing test first -> `35` rules tests / `114` total passed) with zero changes to `M1`, thresholds, or labels, marked `T3.1` `DONE`, and pushed to `develop`.
+- Last done step: Documentation-only frontend-to-API audit completed: created `docs/frontend_api_needs.md` (full 22-screen field mapping, 9 operational/edge/replay API state specs, flagged no-data screen elements, 14 PRD P7/P8 gap proposals, and 9 open owner decisions including primary website reader), appended verified `"Frontend: missing screens and states"` (`FE-01`–`FE-13`) section to `tasks.md` without altering existing tasks/gates, logged in `docs/journal.md`, and pushed to `develop` (zero code/PRD/template edits; T3.2 not started; frontend still waits for Gate G3).
 - Next exact step (with command): Wait for owner instruction to start `T3.2` (read-only `/api/v1` endpoints per PRD P7, strictly causal April 2026 replay endpoint F10, contract tests, OpenAPI export, and PR #7 `develop` -> `main`).
 - Uncommitted or running: None
 - Waiting on owner: Owner confirmation to begin `T3.2` (T3.1 Gate G2, PRD F8 Arabic templates, and rain-availability rule are all approved).
@@ -51,6 +51,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### Pre-T3.2 Documentation Audit — Frontend API Needs & Missing Screens/States (2026-12-27)
+- Done: Audited all `22` Stitch screens (`design/screens/`, HTML + PNG) against `PRD.md` P6–P8, `src/tpw/rules/`, `models.py`, and `config.py`; created `docs/frontend_api_needs.md` (element-by-element source mapping, 9 state/edge/replay API specs, flagged no-data UI items, `14` gap proposals `GAP-01`..`GAP-14`, `9` open owner decisions incl. primary reader); added separate `"Frontend: missing screens and states"` (`FE-01`–`FE-13`) to `tasks.md` without modifying existing tasks/gates; logged in `docs/journal.md`.
+- Files: `docs/frontend_api_needs.md`, `tasks.md`, `docs/journal.md`, `progress.md`
+- Verified by: `git diff --stat` (docs-only, `0` code/test/PRD edits); `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `114 passed`.
+- Problems / open: `14` API/design gap proposals and `9` open owner decisions (incl. PRD P1 fish farmer vs website specialist audience, Home `بيانات الأمطار` map toggle with no spatial rain data, map imagery source, concise vs `advisory.py` copy, April 12/30 carried+rejected display) await owner direction before T3.2 / post-G3 frontend.
+
 ### Design Export (Stitch MCP) — Canonical `DESIGN.md` & 22 Chosen Screens (2026-12-27)
 - Done: Exported Stitch project `projects/14597383161076940138` canonical `"River map"` design system to `DESIGN.md` and all `22` chosen screens (`11` desktop `1280px` + `11` mobile `390px`) as verbatim HTML + verified PNG screenshots under `design/screens/` (plus verbatim `design/tailwind.config.js`), ignored discarded `field-bulletin` & `monitoring-room` directions, wrote zero frontend code (Gate G3 respected), logged in `docs/journal.md`, and audited missing screens/states.
 - Files: `DESIGN.md`, `design/tailwind.config.js`, `design/screens/*/*.{html,png}` (`22` HTML + `22` PNG), `docs/journal.md`, `progress.md`
