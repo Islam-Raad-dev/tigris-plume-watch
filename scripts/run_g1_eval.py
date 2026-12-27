@@ -130,6 +130,7 @@ def _format_failure_examples(
     lines: list[str] = ["## 5. Failure Examples (Missed `wide` & Remaining Non-Event Episodes)"]
     for name in ("M1", "M2", "M3"):
         out = loyo_outputs[name]
+        wide_total = out.evaluation.wide_excl_uncertain.n_wide
         merged = df[["id", "date", "valid", "reject_reason", "dn_over_up", "ndti_shift",
                      "plume_width_fraction", "rain_sum_17d", "rain_sum_30d", "label_cls"]].merge(
             out.predictions_df[["id", "anomaly_score", "train_rz_dark", "pred_alert"]],
@@ -140,7 +141,7 @@ def _format_failure_examples(
             "date"
         )
         lines.append(f"### {name}")
-        lines.append(f"- **Missed `wide` scenes ({len(missed_w)}/19):**")
+        lines.append(f"- **Missed `wide` scenes ({len(missed_w)}/{wide_total}):**")
         if missed_w.empty:
             lines.append("  - None.")
         else:
@@ -184,11 +185,15 @@ def _render_report(
     pre26_summary: dict[str, dict[str, Any]],
 ) -> str:
     years = sorted(int(y) for y in df["year"].unique())
+    eval_by_name = {e.name: e for e in evals}
+    b0_ep = eval_by_name["B0"].non_event_episodes
+    b0p_ep = eval_by_name["B0-prep"].non_event_episodes
+    wide_tot_all = eval_by_name["B0"].wide_excl_uncertain.n_wide
+
     primary_names = ("M1", "M2", "M3")
     passing_models = [n for n in primary_names if checks[n].passes_all_g1]
     if passing_models:
         # Pick lowest non-event episodes, breaking ties by Mode B precision then Mode A precision
-        eval_by_name = {e.name: e for e in evals}
         best_model = min(
             passing_models,
             key=lambda n: (
@@ -198,14 +203,14 @@ def _render_report(
             ),
         )
         decision_line = (
-            f"**PASS — Candidate(s) passing all five ADR-009 Gate G1 criteria:** "
+            f"**PENDING OWNER APPROVAL — Technical ADR-009 criteria passed by:** "
             f"`{', '.join(passing_models)}` (recommended lead candidate for owner Gate G1 "
-            f"approval: **`{best_model}`**)."
+            f"decision: **`{best_model}`**)."
         )
     else:
         decision_line = (
-            "**NO ML MODEL PASSED ALL FIVE ADR-009 CRITERIA — KEEP `B0-prep`.** "
-            "No tuning was performed after inspecting April 2026 results."
+            "**PENDING OWNER APPROVAL — NO ML MODEL PASSED ALL FIVE ADR-009 CRITERIA; "
+            "RECOMMEND KEEPING `B0-prep`.** No tuning was performed after inspecting April 2026."
         )
 
     lines = [
@@ -214,7 +219,7 @@ def _render_report(
         "> **PROVENANCE DISCLAIMER (ADR-005):** Precision, recall, and `wide`/`invalid` counts "
         "below use **provisional 5-round AI consensus labels** (`source=ai_consensus_5round`, "
         "`data/label_pack/labels_ai.csv`, not human ground truth; `57/220` disputed; memory-free "
-        "duplicate agreement `69.5%`).",
+        "cross-round duplicate agreement `278/400` (`69.5%`) vs within-context inflated `20/20`).",
         "",
         "> **SINGLE-EVENT LIMITATION (PRD P10):** Only **one documented Wasit mass fish-kill "
         "event (April 2026)** exists. 2019 winter–spring scenes are consistent with heavy rain "
@@ -222,17 +227,30 @@ def _render_report(
         "general detection ability.",
         "",
         f"- **Generated (UTC):** `{utc_now().isoformat()}`",
-        "- **Anti-leakage & zero-2026-tuning protocol:** All feature choices, directional "
-        "encoding, `contamination_q = 0.03`, and training-fold `min_darkening_rz = 1.5` were "
-        "locked strictly on `2018-2025` LOYO (`N=878`) before running `2026` once. Every LOYO "
-        "fold and April 2026 past-only replay step fits its median/MAD, monthly/orbit baseline, "
-        "`RobustScaler`, `IsolationForest` (`n_estimators=300`, `random_state=42`), and score "
-        "quantile strictly inside `train_ids` (unsupervised; labels never used in training).",
+        "- **Anti-leakage & design-split disclosure:** Fold fitting in `M1`–`M3` is strictly "
+        "unsupervised (never reads `label` rows); every LOYO fold and April 2026 past-only replay "
+        "step fits its median/MAD, monthly/orbit baseline, `RobustScaler`, `IsolationForest` "
+        "(`n_estimators=300`, `random_state=42`), and `contamination_q = 0.03` threshold strictly "
+        "inside valid `train_ids`. **Design-set optimism caveat:** `2018–2025` LOYO (`N=878`, "
+        "evaluated with provisional `2018–2025` AI labels) served as the model/feature design "
+        "set before locking code (`91242ae`) and evaluating `2026` once; strictly held-out "
+        "`2026` (`N=123`) is therefore the only untouched out-of-sample split (`M1`: `0` "
+        "non-event episodes vs `B0-prep`'s `1`, `5/5` valid April 2026 `wide` scenes detected, "
+        "`2026-04-05` `True/True`, fading `2026-04-14` `narrow` skipped).",
+        "- **Shared preprocessing provenance caveat:** `M1`–`M3` use zero frozen B0 darkening "
+        "constants (`0.985`/`0.105`) and zero 2026 model tuning, while sharing T2.2/T2.3 optical "
+        "screening with `B0-prep` (`861/1001` valid), which retains `BASELINE_GLINT_MAX_BRIGHTNESS"
+        "=2200.0` (PRD P4, originally chosen looking at `2024–2026` data) and T2.2's "
+        "`(NDWI > 0.02) | (SCL == 6)` fallback (ADR-007).",
         f"- **Gate G1 summary:** {decision_line}",
         "",
         "## 1. Gate G1 Dual-Baseline Comparison (`2018–2026`, LOYO Primary Split)",
-        "| Model | Valid Scenes | Alerts | Non-Event Ep | Ep/Yr | vs B0 (`43`) | "
-        "vs B0-prep (`18`) | Apr 5 (LOYO) | Apr 5 (Past-Only) | Apr 2026 1st Alert | "
+        "Note: `B0`, `B0-prep`, and `B1` are fixed rules (shown across `2018–2026` for reference "
+        "under `Apr 5 (LOYO)`); `Alerts` counts scene alert dates for optical detectors and "
+        "calendar alert days (`131`) for daily `B1`.",
+        "",
+        f"| Model | Valid Scenes | Alerts | Non-Event Ep | Ep/Yr | vs B0 (`{b0_ep}`) | "
+        f"vs B0-prep (`{b0p_ep}`) | Apr 5 (LOYO) | Apr 5 (Past-Only) | Apr 2026 1st Alert | "
         "`wide` Detected | Mode A P/R | Mode B P/R | Invalid Alerts |",
         "|---|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|---:|",
     ]
@@ -240,12 +258,12 @@ def _render_report(
     for ev in evals:
         chk = checks[ev.name]
         vs_b0 = (
-            f"{ev.non_event_episodes - 43:+d} "
-            f"({(ev.non_event_episodes - 43) / 43 * 100:+.1f}%)"
+            f"{ev.non_event_episodes - b0_ep:+d} "
+            f"({(ev.non_event_episodes - b0_ep) / max(b0_ep, 1) * 100:+.1f}%)"
         )
         vs_b0p = (
-            f"{ev.non_event_episodes - 18:+d} "
-            f"({(ev.non_event_episodes - 18) / 18 * 100:+.1f}%)"
+            f"{ev.non_event_episodes - b0p_ep:+d} "
+            f"({(ev.non_event_episodes - b0p_ep) / max(b0p_ep, 1) * 100:+.1f}%)"
         )
         apr_first = ev.april_2026_first_alert.isoformat() if ev.april_2026_first_alert else "None"
         po_str = (
@@ -270,12 +288,13 @@ def _render_report(
             "## 2. Locked ADR-009 Gate G1 Criteria Pass/Fail Matrix",
             f"Adoption over `B0-prep` requires **ALL five**: "
             f"`non-event ep <= {G1_ML_MAX_NON_EVENT_EPISODES}`, `alert on 2026-04-05`, "
-            f"`wide >= {G1_ML_MIN_WIDE_DETECTED}/19`, "
+            f"`wide >= {G1_ML_MIN_WIDE_DETECTED}/{wide_tot_all}`, "
             f"`invalid alerts <= {G1_ML_MAX_INVALID_ALERTS}`, "
             f"`valid scenes >= {G1_ML_MIN_VALID_SCENES}`.",
             "",
             "| Model | Orig B0 Target (`<=21` & Apr 5) | `ep <= 14` | `Apr 5` | "
-            "`wide >= 16/19` | `invalid == 0` | `valid >= 861` | **G1 Overall** |",
+            f"`wide >= {G1_ML_MIN_WIDE_DETECTED}/{wide_tot_all}` | `invalid == 0` | "
+            "`valid >= 861` | **G1 Overall** |",
             "|---|---|---|---|---|---|---|---|",
         ]
     )
@@ -354,7 +373,8 @@ def _render_report(
     for name in ("B0-prep", "M1", "M2", "M3", "M1_raw_f3"):
         s = pre26_summary[name]
         lines.append(
-            f"| **{name}** | {s['valid']}/878 | {s['ep']} | {s['wide']}/13 | {s['inv']}/19 "
+            f"| **{name}** | {s['valid']}/{s['total']} | {s['ep']} "
+            f"| {s['wide']}/{s['wide_total']} | {s['inv']}/{s['inv_total']} "
             f"| {s['pa']:.3f} / {s['ra']:.3f} | {s['pb']:.3f} / {s['rb']:.3f} |"
         )
 
@@ -363,19 +383,40 @@ def _render_report(
 
     lines.extend(
         [
-            "## 6. Ablation Findings & Gate G1 Recommendation for Owner",
+            "## 6. Model Comparison, Ablation Findings & Gate G1 Recommendation for Owner",
+            "- **`M1` vs `M2` (plume-width overlap & episode bridging):** Both `M1` and `M2` "
+            "pass all five ADR-009 criteria (`10` non-event episodes each, `16/19` `wide`, `0` "
+            "invalid, `861` valid, `2026-04-05` `True/True`), **but `M2` does not improve over "
+            "`M1`**. Because Summer 2018 `narrow` plumes overlap the `wide` width band "
+            "(`0.58–0.75`, `reports/plume_width_t24.md` Section 4), adding F4 width inside "
+            "`IsolationForest` increases raw alerts (`35` vs `33`) and lowers precision "
+            "(Mode A `0.552` vs `0.571`, Mode B `0.485` vs `0.500`). Crucially, `M2` only ties "
+            "`M1` at `10` episodes due to **episode bridging**: an extra `narrow` alert between "
+            "`2018-09-01` and `2018-09-09` merges two `M1` episodes into one longer episode "
+            "(`2018-08-02..2018-09-09`, `n=13`), masking `M2`'s extra false-alarm episode on "
+            "`2018-04-02`. Plume width F4 remains stored in `f3_v1` for operator evidence and "
+            "T3.1 `CHECK_NOW` rules (PRD F7).",
+            "- **`M3` (causal rain inside `IsolationForest`):** Passes all five criteria (`11` "
+            "non-event episodes, `36` alerts), but is slightly noisier than `M1` (adds "
+            "`2018-04-02` and alerts on fading `2026-04-14` `narrow` due to residual rain), "
+            "supporting keeping rainfall in the separate `WATCH` state (PRD F6/F7).",
             "- **Why `M1_raw_f3` failed (reported per PRD P10):** Feeding raw two-sided "
             "contextual columns (`month_sin`, `month_cos`, `up_px`, `dn_px`, `is_orbit_r135`, "
             "`up_br`, `dn_br`) directly into `IsolationForest` isolates normal river-stage and "
-            "seasonal outliers rather than dark plumes, causing severe `wide` recall loss.",
+            "seasonal outliers rather than dark plumes, causing severe `wide` recall loss "
+            "(`6/19`).",
             "- **Why `M3_b1_gated` fails G1 (Gate G2 preview):** Hard-gating image alerts with "
-            "provisional `B1` (`17d >= 100 mm`) eliminates nearly all dry-season false alarms, "
-            "but also suppresses all `2019` wet-season `wide` scenes where rain fell in waves "
-            "below `100 mm/17d` (`62.7–89.7 mm`), dropping `wide` detection far below `16/19`.",
+            "provisional `B1` (`17d >= 100 mm`) eliminates **all** (`0`) non-event episodes, "
+            "but also suppresses all `8` valid `2019` wet-season `wide` scenes (where prior-14d "
+            "peak 17d rain was `61.0–89.7 mm`), all `3` valid Summer `2018` `wide` scenes "
+            "(`0.0 mm`), and late-April `2026` `wide` scenes (`2026-04-22` `88.4 mm`, "
+            "`2026-04-24` `65.7 mm`, after `B1` ended on `2026-04-20`), dropping `wide` "
+            "detection to `3/19`.",
             f"- **Gate G1 decision status:** {decision_line}",
-            "- **Owner action needed (T2.6 Gate G1):** Review the metrics, April 2026 causal "
-            "replay, and failure examples above, then record the final G1 decision (adopt lead "
-            "passing ML model or keep `B0-prep`) before starting M3 (T3.1).",
+            "- **Owner action needed (T2.6 Gate G1):** Review the metrics, design-set & shared "
+            "preprocessing caveats, April 2026 causal replay, and failure examples above, then "
+            "record the final G1 decision (adopt **`M1`**, adopt `M2`, or keep `B0-prep`) before "
+            "starting M3 (T3.1).",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -438,9 +479,12 @@ def main() -> int:
         pre26_summary: dict[str, dict[str, Any]] = {
             "B0-prep": {
                 "valid": ev_b0p_pre26.total_scenes - ev_b0p_pre26.detector_invalid_scenes,
+                "total": ev_b0p_pre26.total_scenes,
                 "ep": ev_b0p_pre26.non_event_episodes,
                 "wide": ev_b0p_pre26.wide_excl_uncertain.tp,
+                "wide_total": ev_b0p_pre26.wide_excl_uncertain.n_wide,
                 "inv": ev_b0p_pre26.alerts_on_labeled_invalid,
+                "inv_total": ev_b0p_pre26.labeled_invalid_scenes,
                 "pa": ev_b0p_pre26.wide_excl_uncertain.precision,
                 "ra": ev_b0p_pre26.wide_excl_uncertain.recall,
                 "pb": ev_b0p_pre26.wide_uncertain_as_non_wide.precision,
@@ -457,9 +501,12 @@ def main() -> int:
                 pe = pre_out.evaluation
                 pre26_summary[spec.name] = {
                     "valid": pe.total_scenes - pe.detector_invalid_scenes,
+                    "total": pe.total_scenes,
                     "ep": pe.non_event_episodes,
                     "wide": pe.wide_excl_uncertain.tp,
+                    "wide_total": pe.wide_excl_uncertain.n_wide,
                     "inv": pe.alerts_on_labeled_invalid,
+                    "inv_total": pe.labeled_invalid_scenes,
                     "pa": pe.wide_excl_uncertain.precision,
                     "ra": pe.wide_excl_uncertain.recall,
                     "pb": pe.wide_uncertain_as_non_wide.precision,

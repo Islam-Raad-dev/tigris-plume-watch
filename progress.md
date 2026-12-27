@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T2.5  | Status: IN PROGRESS
-- Last done step: Synced `develop` with merged PR #5 (`90e5086`), fixed the 2019 visual review board subtitle (`data/review/wide_board_2019.png` + artifact copy), and locked Gate G1 dual-baseline adoption criteria in `PRD.md` P10 and `docs/decisions.md` (`ADR-009`) before running any model.
-- Next exact step (with command): Build F3 feature table (`src/tpw/process/features.py`) and strictly leakage-free `M1`–`M3` pipeline (`src/tpw/model/detector.py`) with unit tests, run strictly pre-2026 model/threshold design and locked G1 evaluation (`T2.5`, `T2.6`).
+- Task: T3.1  | Status: BLOCKED (WAITING FOR MERGE: PR #6 & OWNER GATE G1 DECISION)
+- Last done step: Completed T2.5 (`91242ae`) and T2.6 Gate G1 once-only evaluation (`reports/g1_evaluation.md`, `ADR-010`, `docs/journal.md`), passed fresh independent leakage & claims review (`g1-leakage-reviewer`: 0 critical findings; all 4 moderate + 4 minor disclosure/test notes applied without modifying any locked model parameter or threshold), and verified `ruff check .` clean + `79 passed`.
+- Next exact step (with command): Wait for owner to review `reports/g1_evaluation.md`, record Gate G1 decision (`M1`, `M2`, or `B0-prep`), and merge PR #6; after merge, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), log owner's Gate G1 decision in `progress.md` & `docs/decisions.md`, then start M3 (T3.1).
 - Uncommitted or running: None
-- Waiting on owner: None
+- Waiting on owner: WAITING FOR MERGE: PR #6 (`develop` -> `main`) and owner Gate G1 decision (`M1` vs `M2` vs `B0-prep`).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -23,8 +23,9 @@
 | T2.2 | DONE | 2026-12-27 | `5398e11` | PR5 |
 | T2.3 | DONE | 2026-12-27 | `d4aa8f8` | PR5 |
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
-| T2.5 | IN PROGRESS | 2026-12-27 | - | PR6 |
-| T2.6 | TODO | - | - | PR6 |
+| T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
+| T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
+| T3.1 | TODO | - | - | PR7 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -49,6 +50,18 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.6 Gate G1 evaluation & independent leakage review (2026-12-27)
+- Done: Locked ADR-009 G1 criteria in `PRD.md` P10 (`21eec9b`), fixed 2019 visual review board subtitle, ran locked once-only `scripts/run_g1_eval.py` across `2018-2026` (LOYO + causal April 2026 past-only replay), persisted 5 `ModelRun` rows, generated `reports/g1_evaluation.md`, logged `ADR-010` & `docs/journal.md`, and completed fresh independent leakage & claims review (`g1-leakage-reviewer`: 0 critical; applied all 4 moderate + 4 minor disclosure/test notes without touching locked model params).
+- Files: `PRD.md`, `scripts/run_g1_eval.py`, `reports/g1_evaluation.md`, `tests/test_{config,detector}.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `79 passed`; `scripts/run_g1_eval.py` -> `M1`, `M2`, `M3` all pass all 5 ADR-009 criteria (`M1` lead: `10` non-event ep [`-76.7%` vs B0, `-44.4%` vs B0-prep], `2026-04-05` True/True, `16/19` `wide` [P_A `0.571`, P_B `0.500`], `0/21` invalid, `861` valid; ablations `M1_raw_f3` `6/19` & `M3_b1_gated` `3/19` FAIL); zero 2026 tuning.
+- Problems / open: Provisional AI labels only (ADR-005), single documented event (PRD P10), `2018-2025` design-set optimism & shared T2.2/T2.3 `2200.0`/`SCL=6` caveats disclosed. Waiting on owner Gate G1 decision & PR #6 merge.
+
+### T2.5 Canonical F3 features & locked M1–M3 anomaly detectors (2026-12-27)
+- Done: Built canonical per-scene `f3_v1` extractor (`src/tpw/process/features.py`, `scripts/build_features.py`, persisted `1,001` rows / `861` valid / `0` nulls on valid), designed strictly on `2018-2025` LOYO (`N=878`, zero 2026 data, 5-seed stable), implemented `src/tpw/model/detector.py` (`M1`–`M3` + ablations `M1_raw_f3`, `M3_b1_gated`, `check_gate_g1_criteria`, `ModelRun` persistence), and added offline anti-leakage tests (`tests/test_features.py`, `tests/test_detector.py`).
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,features}.py`, `src/tpw/model/{__init__,detector}.py`, `scripts/{build_features,run_g1_eval}.py`, `tests/test_{features,detector}.py`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `77 passed` (incl. causal rain mutation, LOYO boundary & test-fold mutation, past-only future-mutation, brightening guard, G1 criteria tests); committed (`91242ae`) strictly before running `2026`.
+- Problems / open: Raw 9-feature `IsolationForest` (`M1_raw_f3`) isolated seasonal/stage outliers (`3/13` pre-2026 `wide`) — kept as failure ablation and replaced with directional positive-tail features + training-fold `rz >= 1.5`.
+
 ### T2.4 Cross-river plume width F4 (2026-12-27)
 - Done: Implemented 10 perpendicular bank-to-bank transects across the island-free downstream Tigris reach (`rows 228..266`, `plume_width.py`, `scripts/run_plume_width.py`), added 6 synthetic-raster & persistence unit tests (`tests/test_plume_width.py`), persisted `1,001` `plume_width_t24` rows (`861` valid), updated `README.md` & `docs/journal.md`, and generated `reports/plume_width_t24.md` comparing Summer 2018 vs April 2026.
 - Files: `src/tpw/config.py`, `src/tpw/process/{__init__,plume_width}.py`, `scripts/run_plume_width.py`, `tests/test_plume_width.py`, `reports/plume_width_t24.md`, `README.md`, `docs/journal.md`, `progress.md`
@@ -136,3 +149,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 ## Gates
 | Gate | Decision | Date |
 |---|---|---|
+| G1 | PENDING OWNER (`M1`, `M2`, `M3` passed ADR-009 technical criteria; `M1` recommended lead; PR #6 open) | 2026-12-27 |

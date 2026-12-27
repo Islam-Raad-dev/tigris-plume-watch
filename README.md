@@ -36,6 +36,8 @@ python scripts/run_eval.py
 python scripts/run_screening.py
 python scripts/run_glint_experiment.py
 python scripts/run_plume_width.py
+python scripts/build_features.py
+python scripts/run_g1_eval.py
 ```
 
 ## Documents

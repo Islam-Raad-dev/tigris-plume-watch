@@ -17,6 +17,7 @@ from tpw.model.detector import (
     M2_FEATURES,
     M3_FEATURES,
     ModelSpec,
+    PastOnlyPrediction,
     check_gate_g1_criteria,
     evaluate_model_loyo,
     evaluate_model_past_only_replay,
@@ -235,6 +236,30 @@ def test_brightening_anomaly_never_triggers_dark_plume_alert() -> None:
     assert bool(out.predictions_df.loc[bright_idx, "pred_alert"]) is False
 
 
+def test_unsupervised_fit_is_invariant_to_label_shuffling() -> None:
+    base_df = _make_synthetic_f3_df()
+    shuffled_df = base_df.copy()
+    shuffled_df["label_cls"] = list(reversed(base_df["label_cls"].tolist()))
+
+    spec = ModelSpec(
+        name="M2",
+        run_id="m2_unsupervised_test",
+        description="test",
+        features=M2_FEATURES,
+        n_estimators=50,
+        random_state=42,
+    )
+    out_base = evaluate_model_loyo(base_df, spec)
+    out_shuf = evaluate_model_loyo(shuffled_df, spec)
+
+    for col in ("anomaly_score", "train_rz_dark", "pred_alert"):
+        pd.testing.assert_series_equal(
+            out_base.predictions_df[col],
+            out_shuf.predictions_df[col],
+            check_names=True,
+        )
+
+
 def test_gate_g1_criteria_requires_all_five_adr009_conditions() -> None:
     def _mk_eval(
         *, non_event_ep: int, wide_tp: int, inv_alerts: int, invalid_scenes: int
@@ -297,6 +322,31 @@ def test_gate_g1_criteria_requires_all_five_adr009_conditions() -> None:
     assert not check_gate_g1_criteria(
         _mk_eval(non_event_ep=14, wide_tp=16, inv_alerts=0, invalid_scenes=141), pred_ok
     ).passes_all_g1
+
+    # Passing LOYO Apr 5 but failing causal past-only Apr 5 MUST fail passes_apr5 and passes_all_g1
+    failed_past_only = [
+        PastOnlyPrediction(
+            test_date=date(2026, 4, 5),
+            scene_id="S2C_20260405",
+            valid=True,
+            reject_reason=None,
+            label_cls="wide",
+            anomaly_score=-0.45,
+            train_rz_dark=3.5,
+            alert=False,
+            n_train_valid=700,
+            train_max_date=date(2026, 4, 4),
+        )
+    ]
+    chk_po_fail = check_gate_g1_criteria(
+        _mk_eval(non_event_ep=10, wide_tp=16, inv_alerts=0, invalid_scenes=140),
+        pred_ok,
+        past_only_replay=failed_past_only,
+    )
+    assert chk_po_fail.alert_on_apr5_loyo is True
+    assert chk_po_fail.alert_on_apr5_past_only is False
+    assert chk_po_fail.passes_apr5 is False
+    assert chk_po_fail.passes_all_g1 is False
 
 
 def test_persist_model_runs_idempotent() -> None:
