@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T2.4  | Status: IN PROGRESS
-- Last done step: Completed T2.3 (`src/tpw/process/glint.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, ADR-008 KEEP decision: `hedley_swir` + `|delta_swir| <= 400` cut non-event episodes `43 -> 18` (`-58.1%` vs B0), `0/21` labeled-`invalid` alerts, `2026-04-05` stays strong alert `dn/up=0.550`).
-- Next exact step (with command): Finalize T2.4 plume width (F4): wire `plume_width.py` with config constants + DB persistence, run `scripts/run_plume_width.py` across all 1,001 scenes, generate `reports/plume_width_t24.md` comparing 2018 summer vs April 2026 (plus Feb/Apr 2019 & labeled classes), verify lint & tests, and open PR #5.
-- Uncommitted or running: Committing T2.3 now; `src/tpw/process/plume_width.py` & `tests/test_plume_width.py` staged in T2.4 commit next.
-- Waiting on owner: None
+- Task: T2.5  | Status: BLOCKED (WAITING FOR MERGE: PR #5)
+- Last done step: Completed pre-PR5 investigation of 2018 & 2019 `wide` scenes (`reports/wide_2018_2019_investigation.md`, local review boards under `data/review/`, labels untouched) and all PR5 tasks: T2.2 (`5398e11`, water polygons + SCL cloud/shadow screening, ADR-007, `reports/screening_t22.md`), T2.3 (`d4aa8f8`, SWIR16 Hedley glint correction + asymmetric guard, ADR-008 KEEP, `reports/glint_experiment_t23.md`), and T2.4 (plume width F4 transects across island-free downstream Tigris reach, `reports/plume_width_t24.md`).
+- Next exact step (with command): After owner merges PR #5, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR6: T2.5 (features table F3 + anomaly models M1 and M2 with no time leakage) and T2.6 (Gate G1 review).
+- Uncommitted or running: None
+- Waiting on owner: WAITING FOR MERGE: PR #5 (`develop` -> `main`, 2018-2019 wide check + `docs/journal.md` + T2.2, T2.3, T2.4).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -21,8 +21,9 @@
 | T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
 | T2.1 | DONE | 2026-12-26 | `8293e2c` | PR4 |
 | T2.2 | DONE | 2026-12-27 | `5398e11` | PR5 |
-| T2.3 | DONE | 2026-12-27 | T2.3 commit | PR5 |
-| T2.4 | IN PROGRESS | 2026-12-27 | - | PR5 |
+| T2.3 | DONE | 2026-12-27 | `d4aa8f8` | PR5 |
+| T2.4 | DONE | 2026-12-27 | PR5 head | PR5 |
+| T2.5 | TODO | - | - | PR6 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -47,6 +48,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.4 Cross-river plume width F4 (2026-12-27)
+- Done: Implemented 10 perpendicular bank-to-bank transects across the island-free downstream Tigris reach (`rows 228..266`, `plume_width.py`, `scripts/run_plume_width.py`), added 6 synthetic-raster & persistence unit tests (`tests/test_plume_width.py`), persisted `1,001` `plume_width_t24` rows (`861` valid), updated `README.md` & `docs/journal.md`, and generated `reports/plume_width_t24.md` comparing Summer 2018 vs April 2026.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,plume_width}.py`, `scripts/run_plume_width.py`, `tests/test_plume_width.py`, `reports/plume_width_t24.md`, `README.md`, `docs/journal.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `68 passed`; `scripts/run_plume_width.py` -> `861/1001` valid; pre-2026 class IQRs non-overlapping (`normal 0.000 [0.00,0.00]`, `narrow 0.443 [0.35,0.61]`, `wide 0.710 [0.67,1.00]`); Summer 2018 all-valid `0.259` / B0-alerts `0.550` (`west_half 0.309`) vs April 2026 `wide` `0.789` (peak `1.000` Apr 4, `0.933` Apr 5, `west_half 0.500`).
+- Problems / open: Provisional AI labels only (ADR-005). Waiting on owner to merge PR #5.
+
 ### T2.3 Glint correction experiment (2026-12-27)
 - Done: Implemented clean-room `swir_direct`, `swir_floor`, `hedley_swir`, `hedley_nir`, and asymmetric SWIR16 guard (`glint.py`, `scripts/run_glint_experiment.py`), evaluated all 6 arms + B0 via T2.1 harness across 1,001 scenes, persisted `glint_t23` features, logged ADR-008 (**KEEP** `hedley_swir` + `|delta_swir| <= 400`), updated `docs/journal.md`, and wrote `reports/glint_experiment_t23.md`.
 - Files: `src/tpw/config.py`, `src/tpw/process/{__init__,glint}.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, `docs/{decisions,journal}.md`, `progress.md`

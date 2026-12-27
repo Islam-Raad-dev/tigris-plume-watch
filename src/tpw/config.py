@@ -102,6 +102,20 @@ GLINT_MAX_DELTA_SWIR: float = 400.0
 GLINT_HEDLEY_MAX_SLOPE: float = 2.0
 GLINT_FLOOR_PERCENTILE: float = 5.0
 
+# Cross-river plume width transect constants (T2.4, PRD P6 F4)
+# Origin: Straight, island-free single-channel downstream Tigris reach inside
+# DOWNSTREAM_WATER_POLYGON_WGS84 (between small sandbar rows 215-224 and split island
+# rows 272-297), traced strictly from 2018-2025 clear-sky occurrence (zero 2026 leakage).
+# Dark ratio threshold 0.75 (>=25% darkening below upstream reference) yields non-overlapping
+# pre-2026 class IQRs: normal [0.00, 0.00], narrow [0.35, 0.61], wide [0.67, 1.00].
+PLUME_TRANSECT_START_RC: tuple[float, float] = (228.0, 87.0)
+PLUME_TRANSECT_END_RC: tuple[float, float] = (266.0, 58.0)
+PLUME_TRANSECT_HALF_WIDTH_PX: float = 12.0
+PLUME_N_TRANSECTS: int = 10
+PLUME_DARK_RATIO_THRESHOLD: float = 0.75
+PLUME_MIN_TRANSECT_WATER_PX: int = 4
+PLUME_MIN_VALID_TRANSECTS: int = 3
+
 # Upstream Hamrin rainfall point (origin: PRD P5 D2)
 HAMRIN_LAT: float = 34.12
 HAMRIN_LON: float = 44.97
