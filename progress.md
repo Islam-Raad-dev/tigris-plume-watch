@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.2 (`PR7b`)  | Status: BLOCKED (`WAITING FOR MERGE: PR #8`)
-- Last done step: Recorded `ADR-017` (native 10 m true-color `red`/`green`/`blue` map previews for viewed scenes only in separate `data/preview_cache/`, measured real `609x718` PNG sizes `854.6–946.3 KiB`, mean `891.9 KiB` / `0.913 MB`), fixed `pyproject.toml` description, implemented all `9` read-only `/api/v1` endpoints + strictly causal April 2026 replay (`F10`) + river GeoJSON (no plume outline) + deterministic OpenAPI 3.1 export (`docs/openapi.json`) + `11` offline contract/anti-leakage/preview-isolation tests (`tests/test_api.py`), verified `ruff check .` (`All checks passed!`), `pytest` (`126 passed`), and real-DB read-only smoke test matching Gate G2 Option A, updated `docs/journal.md`, and prepared PR #8 (`develop` -> `main`).
-- Next exact step (with command): After owner merges PR #8 (`PR7b`), run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then wait for owner direction for `T3.3` (free hosting + persistence selection, Dockerfile, deploy skeleton).
+- Task: T3.3 (Research complete; awaiting owner hosting/DB decision)  | Status: BLOCKED (WAITING ON OWNER)
+- Last done step: Synced `develop` with merged PR #8 (`c3ca8ef`), fixed preview unique temp file (`tempfile.NamedTemporaryFile` in `src/tpw/api/preview.py`) and `rolling_17d_mm` availability rule (`src/tpw/api/services.py`, `schemas.py`, `docs/openapi.json`) with 2 TDD tests (`128 passed`), and completed T3.3 research-only comparison (`reports/t33_hosting_research.md`: measured API RSS `305.0 MB` peak & latencies, verified current free hosting & DB persistence limits, `100 MB` LRU preview cache cap, same-origin vs CORS), pushed to `develop` without deploying, creating accounts, or opening a PR.
+- Next exact step (with command): Wait for owner decision on hosting host (`Koyeb Free` vs `Railway Free` vs `Render Free`), DB persistence (`Neon Free PostgreSQL` vs `Turso` vs `Railway volume`), preview cache cap (`100 MB` LRU), and CORS (`TPW_CORS_ORIGINS` for Cloudflare Pages vs same-origin), then record ADR and implement T3.3 `Dockerfile` + deploy skeleton.
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #8 (`develop` -> `main`)
+- Waiting on owner: Owner decision on T3.3 hosting, DB persistence, preview cache cap, and same-origin vs CORS (`reports/t33_hosting_research.md`).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -26,7 +26,8 @@
 | T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
 | T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
-| T3.2 | DONE | 2026-12-28 | `PR7b` | PR7b |
+| T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
+| T3.3 | IN PROGRESS | 2026-12-28 | - | PR8 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -51,6 +52,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T3.2 Follow-up Fixes & T3.3 Hosting/Persistence Research Only (2026-12-28)
+- Done: Fixed preview temp-file race with unique `tempfile.NamedTemporaryFile` (`preview.py`) and enforced `ADR-013`/`ADR-014` availability rule (`>=14/17` valid & `<=2d` fresh, sticky `>=100 mm`) on `rolling_17d_mm` (`services.py`, `schemas.py`, `docs/openapi.json`) with 2 TDD tests; completed T3.3 research-only report (`reports/t33_hosting_research.md`) comparing verified free hosts, DB persistence, `100 MB` LRU preview cache cap, same-origin vs CORS, and real API memory/latency benchmarks (zero deploy, zero accounts, no PR yet).
+- Files: `src/tpw/api/{preview,schemas,services}.py`, `docs/{openapi.json,journal.md}`, `tests/test_api.py`, `reports/t33_hosting_research.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest` -> `128 passed`; local benchmark on real `data/tpw.db` -> import `230.3 MB` (`4.47 s`), `/status` `1,253 ms`, cold `/replay` `7,307 ms` (`297 ms` cached), cold 10 m `/preview` `22.5 s` / `305.0 MB` peak RSS (`14.0 ms` `HIT`), `.venv` `583.4 MB`.
+- Problems / open: Waiting on owner decision for T3.3 hosting (recommend Koyeb Free or Railway Free), DB persistence (recommend Neon Free Postgres + `pg8000`), `100 MB` LRU cache cap + `--workers 1` + `GDAL_CACHEMAX=32`, and `GET`-only `TPW_CORS_ORIGINS` (Cloudflare Pages PWA).
+
 ### T3.2 Read-Only `/api/v1` API, April 2026 Replay (`F10`), & Native 10 m Previews (`ADR-017`) (2026-12-28)
 - Done: Recorded `ADR-017` (native 10 m true-color `red`/`green`/`blue` previews for viewed scenes only in separate `data/preview_cache/`), fixed `pyproject.toml` description, implemented all `9` read-only `/api/v1` endpoints (`/health`, `/status`, `/observations`, `/observations/{id}`, `/observations/{id}/preview`, `/geometry/river`, `/rain`, `/replay/april-2026`, `/eta`), exported `docs/openapi.json`, added `11` contract/anti-leakage/preview-isolation tests, and opened PR #8 (`PR7b`).
 - Files: `src/tpw/config.py`, `src/tpw/api/{__init__,schemas,preview,services,app}.py`, `scripts/export_openapi.py`, `docs/{openapi.json,decisions.md,frontend_api_needs.md,journal.md}`, `PRD.md`, `README.md`, `.env.example`, `pyproject.toml`, `tests/test_{api,config}.py`, `progress.md`
