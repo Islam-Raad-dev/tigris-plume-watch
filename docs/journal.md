@@ -463,3 +463,33 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** `M1` does not detect more `wide` scenes or show clearly better precision than plain darkness thresholds, and on `2026` it is identical to the plain thresholds; all `wide`/`invalid` metrics rely on provisional ADR-005 AI labels (`57/220` disputed); April 2026 is the single documented fish-kill event; `2018–2025` served as the label-guided design set and `2026` is not a blind/untouched holdout; shares T2.2/T2.3 `2200.0`/`SCL=6` preprocessing caveats.
 - **Plain Arabic sentence (for a non-specialist):** اعتمدنا نموذج الذكاء الاصطناعي الأول لأنه حقق كل الشروط وقلل الإنذارات الكاذبة بين 2018 و2025 مقارنة بالعتبة البسيطة، مع توضيح أنه لم يكتشف حالات واسعة أكثر وكانت نتيجته في 2026 مطابقة للعتبة البسيطة.
+
+---
+
+### PR #6 Pre-Merge Correction — AI Labeling Reason & Replacement Arabic Presentation Sentences (2026-12-27)
+- **What was done:** Appended this correction entry per owner request without editing or deleting any previous entry in `docs/journal.md`: (1) recorded the owner's additional reason for the `ADR-005` one-time AI labeling override; and (2) recorded corrected plain Arabic presentation sentences for **AI labeling (`ADR-005` / Decision 10)**, **`ADR-008` (Decision 14)**, **`ADR-010` (Decision 17)**, and **`ADR-011`** that explicitly **replace** the earlier Arabic sentences above.
+- **Problems & errors (and how solved):** Earlier Arabic presentation sentences for `ADR-008`, `ADR-010`, and `ADR-011` translated non-event episodes as `"false alarms"` (`الإنذارات الكاذبة`), and the `ADR-005` summary only mentioned the time constraint -> resolved by appending this non-destructive correction entry replacing those four Arabic sentences and recording the full owner reason for `ADR-005`.
+- **Anomalies / unusual findings:** Alert periods outside the April 2026 event (`non-event episodes`) are **not proven false** (for example, Winter–Spring 2019 episodes are consistent with heavy seasonal rainfall and regional/weekly pollution reports, though not verified per scene); calling them "false alarms" overstates what is known.
+- **Decisions & reasons:**
+
+#### Correction 1: Additional Owner Reason for `ADR-005` (AI Labeling Override)
+- **Clarification (supplements Decision 10 / `ADR-005`):** The owner (`Islam`) is **not an expert in visually labeling these satellite images**, in addition to the time constraint already recorded in `ADR-005`.
+
+#### Correction 2: Replacement Plain Arabic Presentation Sentences (Replace Earlier Sentences)
+*Notice: The four corrected Arabic presentation sentences below **replace** the earlier Arabic sentences recorded in Decision 10 (`ADR-005`), Decision 14 (`ADR-008`), Decision 17 (`ADR-010`), and `ADR-011` above. They remove `"false alarms"` and instead refer to `"alert periods outside the April 2026 event"` (`فترات التنبيه خارج حادثة نيسان 2026`), because those periods are not proven false.*
+
+- **AI labeling (`ADR-005` / Decision 10 — replaces earlier sentence):** لأن صاحب المشروع ليس خبيراً في تصنيف صور الأقمار الاصطناعية بالإضافة إلى ضيق الوقت، سمح استثنائياً لمرة واحدة بتصنيف الصور عبر خمس جولات ذكاء اصطناعي مستقلة كتسميات مؤقتة مع توثيق حالات الاختلاف بصراحة.
+- **`ADR-008` (Decision 14 — replaces earlier sentence):** عالجنا انعكاس أشعة الشمس على سطح النهر بالأشعة تحت الحمراء القصيرة، فانخفضت فترات التنبيه خارج حادثة نيسان 2026 بأكثر من النصف وبقي رصد 5 نيسان قوياً.
+- **`ADR-010` (Decision 17 — replaces earlier sentence):** صمّمنا نموذج الذكاء الاصطناعي ليركّز على اسوداد النهر وعكارته فقط، فحقق كل الشروط وخفّض فترات التنبيه خارج حادثة نيسان 2026 إلى عشر فترات في تسع سنوات، لكن نتيجته في 2026 وحدها كانت مطابقة للعتبة البسيطة.
+- **`ADR-011` (Gate G1 Owner Decision — replaces earlier sentence):** اعتمدنا نموذج الذكاء الاصطناعي الأول لأنه حقق كل الشروط وخفّض فترات التنبيه خارج حادثة نيسان 2026 بين 2018 و2025 مقارنة بالعتبة البسيطة، مع توضيح أنه لم يكتشف حالات واسعة أكثر وكانت نتيجته في 2026 مطابقة للعتبة البسيطة.
+
+#### Decision: Pre-Merge Presentation Wording & `ADR-005` Reason Correction
+- **Date:** 2026-12-27
+- **What was decided and by whom:** Owner (`Islam`) directed appending a non-destructive correction entry to `docs/journal.md` adding his lack of satellite-image labeling expertise alongside the `ADR-005` time constraint, and replacing the earlier Arabic presentation sentences for AI labeling (`ADR-005`), `ADR-008`, `ADR-010`, and `ADR-011` so they say `"alert periods outside the April 2026 event"` instead of `"false alarms"`.
+- **Why:** Alert periods outside April 2026 are not proven to be false alarms (no per-scene laboratory ground truth exists to prove them false, and some such as Winter–Spring 2019 align with heavy rain and regional reports), and the `ADR-005` decision record should accurately state both reasons why AI consensus labeling was authorized.
+- **Alternatives:** Editing old journal entries in place (rejected: violates the append-only rule "do not delete or rewrite old entries"); keeping `"false alarms"` in Arabic presentation sentences (rejected: scientifically inaccurate).
+- **Key numbers:** `4` Arabic presentation sentences replaced (`ADR-005`, `ADR-008`, `ADR-010`, `ADR-011`); `0` lines deleted or modified in previous journal entries.
+- **Problems:** Earlier Arabic summaries used `"false alarms"` (`الإنذارات الكاذبة`) for non-event episodes and omitted the non-expert reason for `ADR-005`.
+- **Mistakes:** Agent drafted `"الإنذارات الكاذبة"` ("false alarms") in the earlier Arabic presentation sentences for `ADR-008`, `ADR-010`, and `ADR-011` instead of `"فترات التنبيه خارج حادثة نيسان 2026"`; caught by owner prior to merging PR #6 and corrected by appending this entry.
+- **Anomalies and limitations:** Earlier historical English entries in `docs/decisions.md`, `reports/*.md`, and older `docs/journal.md` entries remain preserved verbatim; for the presentation, use the four replacement Arabic sentences above and never describe non-event alert periods as proven false alarms.
+- **Plain Arabic sentence (for a non-specialist):** صحّحنا صياغة العرض لتشمل عدم الخبرة في تصنيف الصور الفضائية، وتسمّي التنبيهات خارج حادثة نيسان 2026 بفترات تنبيه لأنها غير مثبتة الخطأ.
