@@ -77,11 +77,14 @@ Non-obvious choices are recorded here with date, decision, reason, and rejected 
   - **Physical separation:** Clear normal water (`p90 |delta_swir| = 46.2`) and 2019/April-2026 wet-season `wide` scenes (`|delta_swir| <= 50`) show minimal UP/DN SWIR16 asymmetry, whereas extreme summer `R135` directional specular glint spans `534-2174`.
 - **Rejected option:** Dropping glint correction (`38` non-event episodes, `6/21` invalid alerts); raw `vis - swir16` (`swir_direct`, over-subtracts uniform haze, `59` episodes); `hedley_nir` (`34` episodes, `5/21` invalid alerts); `swir_floor` fixed gain `1.0` (`30` episodes); `cap=none` (`23` episodes, `2/21` invalid alerts); `cap=300` (rejects `2018-08-10` `wide` on `2018-2025` split); `cap=500/600` (weaker `2018-2025` precision/episodes — not selected merely to retain `2026-04-30`).
 
-## Proposed Gate G1 Evaluation Protocol (Draft — Pending Owner Approval; `PRD.md` Unchanged)
+## ADR-009: Lock Gate G1 dual-baseline adoption criteria (B0 and B0-prep) before M1–M3 (T2.5/T2.6)
 - **Date:** 2026-12-27
-- **Status:** Proposal only (`PRD.md` is intentionally unchanged until owner approval).
-- **Problem:** T2.2 + T2.3 optical preprocessing alone (`B0-prep`, applying the frozen B0 darkness rule with zero ML) already cuts non-event episodes from `43` (`4.78/yr`, frozen `B0`) to `18` (`2.00/yr`, `-58.1%`), already surpassing PRD P10's `>= 50%` reduction target against raw `B0`. Evaluating `M1`/`M2`/`M3` solely against raw `B0 (43)` would let an ML model that adds zero value over preprocessing appear to pass.
-- **Proposed dual-baseline comparison at Gate G1 (T2.6):**
-  1. Compare `M1`, `M2`, and `M3` side by side against **both** `B0` (frozen, `43` non-event ep, `4.78/yr`) **and** `B0-prep` (T2.2 + T2.3 + frozen B0 rule, `18` non-event ep, `2.00/yr`, `0/21` invalid alerts), plus `B1` rain-only (`4` ep), on identical LOYO and past-only splits.
-  2. Report deltas relative to **both** `B0` and `B0-prep` for: (a) non-event episodes/yr (highlighting dry-season `narrow`/Summer-2018 false alarms), (b) April 2026 first alert & `2026-04-05` preservation, and (c) dual `wide` precision/recall (Mode A excluding `uncertain` and Mode B treating `uncertain` as non-`wide`).
-  3. Require a candidate ML model to show measurable incremental gain over `B0-prep` without losing `2026-04-05` or materially degrading `wide` recall; if ML does not beat `B0-prep`, report that honestly at G1 so the owner can choose between `B0-prep` (+ width/rain rules) vs ML.
+- **Decision:** Keep the original PRD P10 target against frozen `B0` (`>= 50%` fewer non-event episodes than `43` while alerting on `2026-04-05`), add the preprocessing-only baseline `B0-prep` (T2.2 + T2.3 + frozen B0 rule: `18` non-event episodes, `861` valid scenes, `16/19` `wide` detected, `0/21` labeled-`invalid` alerts), and adopt an ML model (`M1`–`M3`) over `B0-prep` at Gate G1 **only if ALL five criteria hold**:
+  1. `non-event episodes <= 14`
+  2. `alert on 2026-04-05`
+  3. `wide detected >= 16/19`
+  4. `0 alerts on labeled invalid`
+  5. `valid scenes >= 861`
+  If no ML model passes all five criteria, report that honestly and keep `B0-prep`. No hyperparameter, feature, or threshold tuning is permitted after inspecting April 2026 results.
+- **Reason:** T2.2 + T2.3 optical preprocessing alone (`B0-prep`) already cuts non-event episodes by `-58.1%` vs frozen `B0` (`43 -> 18`), surpassing the original `>= 50%` target without ML. Requiring ML to beat `B0-prep` simultaneously on false-alarm episodes (`<= 14`), event detection (`2026-04-05`), `wide` recall (`>= 16/19`), invalid-scene safety (`0`), and coverage (`valid >= 861`) ensures any adopted model adds genuine value rather than trading recall or dropping scenes. Recorded in `PRD.md` P10 and `docs/decisions.md` before executing any T2.5 model run.
+- **Rejected option:** Evaluating `M1`–`M3` only against raw `B0 (43)` (which would let an ML model that adds zero gain over `B0-prep` pass), or selecting/retuning thresholds after viewing April 2026 outcomes.

@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T2.5  | Status: BLOCKED (WAITING FOR MERGE: PR #5)
-- Last done step: Applied all 5 owner PR #5 review fixes on `develop` (no label changes, `PRD.md` untouched): strict `2018-2025`-only SWIR cap selection (`400`) + once-only `2026` report and `300/400/500/600/none` table (`reports/glint_experiment_t23.md`, ADR-008), removed all plume-width "no overlap" claims and added explicit overlapping-scenes audit (`reports/plume_width_t24.md`), reworded 2019 findings as consistent with rain & regional reports (not verified per scene), and drafted G1 dual-baseline (`B0` vs `B0-prep`) proposal in `docs/decisions.md` & `reports/glint_experiment_t23.md`.
-- Next exact step (with command): Wait for owner to merge PR #5 and approve the proposed G1 dual-baseline protocol; after merge, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR6 (T2.5, T2.6).
+- Task: T2.5  | Status: IN PROGRESS
+- Last done step: Synced `develop` with merged PR #5 (`90e5086`), fixed the 2019 visual review board subtitle (`data/review/wide_board_2019.png` + artifact copy), and locked Gate G1 dual-baseline adoption criteria in `PRD.md` P10 and `docs/decisions.md` (`ADR-009`) before running any model.
+- Next exact step (with command): Build F3 feature table (`src/tpw/process/features.py`) and strictly leakage-free `M1`–`M3` pipeline (`src/tpw/model/detector.py`) with unit tests, run strictly pre-2026 model/threshold design and locked G1 evaluation (`T2.5`, `T2.6`).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #5 (`develop` -> `main`) and owner approval on proposed G1 dual-baseline comparison (`B0` vs `B0-prep`) before any `PRD.md` edit.
+- Waiting on owner: None
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -23,7 +23,8 @@
 | T2.2 | DONE | 2026-12-27 | `5398e11` | PR5 |
 | T2.3 | DONE | 2026-12-27 | `d4aa8f8` | PR5 |
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
-| T2.5 | TODO | - | - | PR6 |
+| T2.5 | IN PROGRESS | 2026-12-27 | - | PR6 |
+| T2.6 | TODO | - | - | PR6 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).

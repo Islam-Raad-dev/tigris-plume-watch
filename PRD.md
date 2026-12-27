@@ -70,12 +70,13 @@ Layout: `src/tpw/{ingest,process,model,rules,api,bot,db}`, `tests/`, `scripts/`,
 Hosting is decided at task T3.3, after checking current free-tier limits; a CI runner does not keep its disk between runs.
 
 ## P10. Evaluation (fix before experiments)
-- Compare: B0 frozen rule; B1 rain only; M1 model; M2 model + width; M3 M2 + rain.
+- Compare: B0 frozen rule (`43` non-event episodes); B0-prep preprocessing-only baseline (T2.2 + T2.3 + frozen B0 rule, `18` non-event episodes, `861` valid scenes); B1 rain only; M1 model; M2 model + width; M3 M2 + rain.
 - Primary split: leave one year out. Secondary: past-only replay for detection delay. Scenes of one event never split across train and test.
 - Metrics: non-event alert episodes per year (alerts 7 days apart are one episode); April 2026 first alert date; precision and recall of `wide` against labels; share of invalid scenes.
-- Target (not a result): at least 50% fewer non-event episodes than B0 while still alerting on 5 April 2026.
-- Report every run, including failures. One documented event cannot prove detection ability; say so.
-- If M1-M3 do not beat B0 by the decision gate G1, report it and ask the owner how to proceed.
+- Original B0 target (kept; target, not a result): at least 50% fewer non-event episodes than B0 while still alerting on 5 April 2026.
+- Gate G1 ML adoption criteria over B0-prep (ADR-009, fixed before running M1-M3): adopt an ML model over B0-prep **only if ALL hold**: (1) `non-event episodes <= 14`, (2) `alert on 2026-04-05`, (3) `wide detected >= 16/19`, (4) `0 alerts on labeled invalid`, and (5) `valid scenes >= 861`.
+- Report every run, including failures. One documented event cannot prove detection ability; say so. Do not tune after seeing April 2026 results.
+- If no model passes all Gate G1 criteria, report that honestly and keep B0-prep.
 
 ## P11. Non-functional
 Free services only; reproducible from a clean clone; secrets in environment variables; store only Telegram chat IDs; external calls have timeouts and retries; no code copied from unlicensed or non-commercial repos (JalNetra has no licence).
