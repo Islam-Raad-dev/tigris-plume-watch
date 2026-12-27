@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.1  | Status: BLOCKED (WAITING FOR MERGE: PR #6 & OWNER GATE G1 DECISION)
-- Last done step: Added PR #6 diagnostic ablations (Ablation A guard-only `rz>=1.5` [`46` ep FAIL], Ablation B plain darkness matched to `M1` `K=30` on `2018-2025` [`16`/`15` full ep FAIL; identical to `M1` on `2026` alone]), full 5-seed stability table (`42..46`), and removed all "2026 untouched" claims (`reports/g1_evaluation.md`, `ADR-010`, `docs/journal.md`) with zero changes to `M1`, `PRD.md`, or labels.
-- Next exact step (with command): Wait for owner to review `reports/g1_evaluation.md`, record Gate G1 decision (`M1`, `M2`, or `B0-prep`), and merge PR #6; after merge, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), log owner's Gate G1 decision in `progress.md` & `docs/decisions.md`, then start M3 (T3.1).
+- Task: T3.1  | Status: BLOCKED (WAITING FOR MERGE: PR #6)
+- Last done step: Recorded owner Gate G1 decision adopting `M1` in `docs/decisions.md` (`ADR-011`, exact owner wording) and `docs/journal.md`, added the presentation journal rule to `AGENTS.md` and `docs/journal.md`, appended retroactive presentation decision supplements for all past decisions (`Init` through `ADR-010`) strictly from repo records without deleting/rewriting old entries, updated `progress.md`, and prepared commit/push to PR #6.
+- Next exact step (with command): Wait for owner to merge PR #6 (`develop` -> `main`); after merge, sync `develop` (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start M3 (`T3.1`: rain flag, states, Arabic templates F6–F9, Gate G2). **Before coding state rules in T3.1:** note the risk that requiring plume width for `CHECK_NOW` (PRD F7) could drop April 2026 alerts; choose any plume-width threshold strictly on `2018-2025` only, then report the resulting state for every April 2026 scene — do **not** tune it on `2026`.
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #6 (`develop` -> `main`) and owner Gate G1 decision (`M1` vs `M2` vs `B0-prep`).
+- Waiting on owner: WAITING FOR MERGE: PR #6 (`develop` -> `main`). Owner Gate G1 decision (`adopt M1`, `ADR-011`) is recorded.
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -50,11 +50,11 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
-### T2.6 Gate G1 evaluation & independent leakage review (2026-12-27)
-- Done: Locked ADR-009 G1 criteria in `PRD.md` P10 (`21eec9b`), fixed 2019 visual review board subtitle, ran locked once-only `scripts/run_g1_eval.py` across `2018-2026` (LOYO + causal April 2026 past-only replay), persisted 5 `ModelRun` rows, generated `reports/g1_evaluation.md`, logged `ADR-010` & `docs/journal.md`, and completed fresh independent leakage & claims review (`g1-leakage-reviewer`: 0 critical; applied all 4 moderate + 4 minor disclosure/test notes without touching locked model params).
-- Files: `PRD.md`, `scripts/run_g1_eval.py`, `reports/g1_evaluation.md`, `tests/test_{config,detector}.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `79 passed`; `scripts/run_g1_eval.py` -> `M1`, `M2`, `M3` all pass all 5 ADR-009 criteria (`M1` lead: `10` non-event ep [`-76.7%` vs B0, `-44.4%` vs B0-prep], `2026-04-05` True/True, `16/19` `wide` [P_A `0.571`, P_B `0.500`], `0/21` invalid, `861` valid; ablations `M1_raw_f3` `6/19` & `M3_b1_gated` `3/19` FAIL); zero 2026 tuning.
-- Problems / open: Provisional AI labels only (ADR-005), single documented event (PRD P10), `2018-2025` design-set optimism & shared T2.2/T2.3 `2200.0`/`SCL=6` caveats disclosed. Waiting on owner Gate G1 decision & PR #6 merge.
+### T2.6 Gate G1 evaluation, independent leakage review, & owner decision (2026-12-27)
+- Done: Locked ADR-009 G1 criteria in `PRD.md` P10 (`21eec9b`), ran locked once-only `scripts/run_g1_eval.py`, generated `reports/g1_evaluation.md`, completed fresh leakage review (`g1-leakage-reviewer`), added PR #6 ablations & 5-seed table (`3ca0c5f`), recorded owner Gate G1 decision adopting `M1` (`ADR-011`), added presentation journal rule to `AGENTS.md`, and supplemented past decisions in `docs/journal.md` from repo records only.
+- Files: `PRD.md`, `AGENTS.md`, `scripts/run_g1_eval.py`, `reports/g1_evaluation.md`, `tests/test_{config,detector}.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `79 passed`; `scripts/run_g1_eval.py` -> `M1` passes all 5 ADR-009 criteria (`10` non-event ep [`-76.7%` vs B0, `-44.4%` vs B0-prep], `2026-04-05` True/True, `16/19` `wide`, `0/21` invalid, `861` valid); fewer ep than matched plain darkness thresholds on `2018-2025` (`10` vs `13`/`15`), identical on `2026`.
+- Problems / open: Provisional AI labels (ADR-005), single documented event (PRD P10), non-blind `2026` & shared `2200.0`/`SCL=6` caveats disclosed. Waiting on owner to merge PR #6 before starting T3.1 (remember T3.1 `CHECK_NOW` width-threshold risk: choose on `2018-2025` only, report every April 2026 scene, never tune on `2026`).
 
 ### T2.5 Canonical F3 features & locked M1–M3 anomaly detectors (2026-12-27)
 - Done: Built canonical per-scene `f3_v1` extractor (`src/tpw/process/features.py`, `scripts/build_features.py`, persisted `1,001` rows / `861` valid / `0` nulls on valid), designed strictly on `2018-2025` LOYO (`N=878`, zero 2026 data, 5-seed stable), implemented `src/tpw/model/detector.py` (`M1`–`M3` + ablations `M1_raw_f3`, `M3_b1_gated`, `check_gate_g1_criteria`, `ModelRun` persistence), and added offline anti-leakage tests (`tests/test_features.py`, `tests/test_detector.py`).
@@ -149,4 +149,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 ## Gates
 | Gate | Decision | Date |
 |---|---|---|
-| G1 | PENDING OWNER (`M1`, `M2`, `M3` passed ADR-009 technical criteria; `M1` recommended lead; PR #6 open) | 2026-12-27 |
+| G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |

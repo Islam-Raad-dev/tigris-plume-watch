@@ -16,6 +16,22 @@ Factual task-by-task log of development progress, problems and how they were sol
 - **Decisions & reasons:**
 ```
 
+### Presentation Decision Record Template (added 2026-12-27, required for every decision)
+The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md` section 7). Every decision recorded from `2026-12-27` onward must include all fields below (never delete or rewrite old entries; write `not recorded` / `None recorded.` if a field has no verified repo record):
+```markdown
+#### Decision: <ID / Short Title>
+- **Date:** YYYY-MM-DD
+- **What was decided and by whom:**
+- **Why:**
+- **Alternatives:**
+- **Key numbers:**
+- **Problems:**
+- **Mistakes:**
+- **Anomalies and limitations:**
+- **Plain Arabic sentence (for a non-specialist):**
+```
+*Note: Historical task entries from `Init` (`fd01af5`) through `PR #6 Diagnostic Ablation` (`3ca0c5f`) are preserved verbatim below without deletion or rewriting; missing presentation fields for those past decisions are supplemented strictly from repo records in the `Retroactive Presentation Decision Supplement` section near the end of this file.*
+
 ---
 
 ## Project Initialization
@@ -233,3 +249,217 @@ Factual task-by-task log of development progress, problems and how they were sol
   - **Ablation B (plain darkness matched to `K=30` on `2018–2025`):** On `2018–2025`, B1 (`rz >= 2.961`) gives `13` ep and B2 (`dn/up <= 0.8065`) gives `15` ep vs `M1`'s `10` ep (same `11/13` `wide`); across full `2018–2026`, both **FAIL Gate G1** (`16 > 14` for B1, `15 > 14` for B2) vs `M1`'s `10`. Plain B2 alerts on 6 scattered negative-NDTI dry-summer scenes (`2019-08-20`, `2020-08-14`, `2020-08-19`, `2021-06-17`, `2021-07-12`, `2025-06-18`) that `M1` skips, while `M1` instead alerts on 6 clustered/positive-NDTI scenes (`2018-07-23`, `2018-08-15`, `2018-08-17`, `2019-02-26`, `2019-04-02`, `2019-04-12`). **Honest `2026` caveat:** on `2026` alone (`N=123`), B1, B2, and `M1` produce identical predictions (`5` alerts, `0` non-event ep, `5/6` `wide`, `1.000/1.000` P/R, `2026-04-05` `True/True`).
   - **5-seed table (`42..46`):** `M1` has zero variance on `2018–2025` (`30` alerts, `10` ep, `11/13` `wide`, `P_A=0.458`, `P_B=0.379`, `0` inv on all 5 seeds) and passes all 5 Gate G1 criteria on all 5 seeds for full `2018–2026` (`10` ep, `16/19` `wide`, `True` Apr 5, `0` inv on all 5 seeds; seed 44 has `32` alerts vs `33` on the other 4).
 - **Decisions & reasons:** No changes to `M1`–`M3`, `PRD.md`, or labels (`git diff 91242ae -- PRD.md src/tpw/config.py src/tpw/process/features.py src/tpw/model/detector.py` empty). Diagnostic evidence added to PR #6 for owner Gate G1 decision.
+
+---
+
+## Retroactive Presentation Decision Supplement (Past Decisions: Init through ADR-010, Audited 2026-12-27)
+
+*Prepared strictly from existing repository records (`AGENTS.md`, `PRD.md`, `tasks.md`, `progress.md`, `docs/decisions.md`, `docs/journal.md`, `reports/*.md`, and `git`/`gh` history) without deleting or rewriting any historical entry above. Where a field was not explicitly recorded in repo files, it is marked `not recorded`.*
+
+#### Decision 1: Init — Backend-First Scope, Three-Branch Git Workflow, & Scientific Claim Guardrails (commit `fd01af5`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Scope v1 strictly to backend, data, and AI (no frontend until Gate G3 approval), enforce the three-branch Git workflow (`develop` -> `main` -> `release`, owner-only merges), and establish hard ethical/scientific claim rules (no fish-death prediction, toxicity, oxygen, or lab-test replacement claims; no future leakage; no fabricated data). Decided by: owner (`Islam-Raad-dev`, initial commit `fd01af5` creating `AGENTS.md`, `PRD.md`, `tasks.md`).
+- **Why:** Rationale for backend-first phasing and three-branch Git workflow: `not recorded` (stated directly as rules in `AGENTS.md` and `PRD.md` P1–P3). Claim restrictions in `PRD.md` P1/P2/P10 note that no public laboratory result settled the April 2026 cause (write "linked by reports to", not "caused by") and one documented event cannot prove general detection ability.
+- **Alternatives:** `not recorded` (`PRD.md` P3 defers Web UI/PWA, Flutter, GloFAS discharge, transport model, and other rivers to "Later").
+- **Key numbers:** `3` Git branches (`develop`, `main`, `release`); `3` owner gates (`G1`, `G2`, `G3`); `1` documented Wasit fish-kill event (April 2026, `>1,000 t` farmed fish reported).
+- **Problems:** `not recorded`.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** No public laboratory verification settling the April 2026 cause; single documented event cannot prove general detection ability; free software-only data limits.
+- **Plain Arabic sentence (for a non-specialist):** قررنا نبدأ ببناء محرك البيانات والذكاء الاصطناعي والتحقق منه علمياً قبل تصميم الواجهة، مع الالتزام بعدم ادعاء التنبؤ بنفوق الأسماك أو استبدال الفحص المختبري.
+
+#### Decision 2: T0.1 — Private Research Isolation & Licence Guardrails (commit `8cc8265`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Keep `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` gitignored and never commit/publish them; copy no code from unlicensed (`JalNetra`), non-commercial (`polymer`, `descubreplayas`), or GPL (`acolite`) repositories; do not reuse legacy `feasibility/.venv`. Enforced by: agent during T0.1 under owner's `AGENTS.md` §4 and `PRD.md` P11; reviewed and merged by owner (`Islam Raad`) in PR #1 (`8cf950d`).
+- **Why:** Licence and privacy guardrails in `AGENTS.md` §4 and `PRD.md` P11 (`JalNetra` has no licence; `polymer`/`descubreplayas` non-commercial; `acolite` GPL; `feasibility/` and competition reports are private research). Detailed reason for not reusing `feasibility/.venv` at T0.1 beyond being an isolated legacy virtualenv: `not recorded` (later in T0.2 its Python 3.12 pins were confirmed incompatible with Python 3.11).
+- **Alternatives:** Reusing `feasibility/.venv` directly or copying external atmospheric/glint code from unlicensed/non-commercial/GPL repositories.
+- **Key numbers:** `1,001` rows in reference `frozen_backtest_2018_2026.csv` (`890` valid, `80` alerts, `99` `SKIP_GLINT`, `10` `SKIP_LOW_WATER`, `2` `ERR`); `3,276` days in local ERA5 reference JSONs.
+- **Problems:** `rg` (ripgrep) was not installed (`grep` used); legacy `feasibility/test_frozen_backtest_2018_2026.py` set `GDAL_HTTP_UNSAFESSL=YES` (flagged for proper TLS fix on port).
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** `sat:relative_orbit` is absent (`None`) in Earth Search v1 STAC items; Open-Meteo is CC BY 4.0 non-commercial and its ERA5 archive lags recent days.
+- **Plain Arabic sentence (for a non-specialist):** عزلنا ملفات التجارب القديمة عن المشروع الرسمي والتزمنا بعدم نسخ أي كود غير مرخص أو غير متوافق قانونياً.
+
+#### Decision 3: ADR-001 (T0.2 & T0.4) — Python 3.11+ Pinned Dependency Stack & Verified Licences (commits `b8bbb4c`, `37117ff`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Pin exact Python 3.11/3.12-compatible dependency versions in `pyproject.toml`, use `hatchling==1.33.0` as the build backend for `src/` layout, standardize outbound HTTP and FastAPI test calls on `httpx==0.29.0`, and document verified licences for all 17 direct/build packages in `docs/decisions.md`. Decided by: agent during T0.2/T0.4; reviewed and merged by owner (`Islam Raad`) in PR #1 (`8cf950d`).
+- **Why:** Guarantees reproducible clean-clone builds across Python 3.11 and 3.12 (`feasibility/.venv` used `numpy 2.5.5` and `rasterio 1.5.2`, which do not resolve on Python 3.11); `httpx` avoids duplicating `requests`; `hatchling` avoids `src/*.egg-info` directories on editable installs; licences documented per `AGENTS.md` §4.
+- **Alternatives:** Unpinned `>=` ranges (silent breakage risk), Python 3.12-only pins, or shipping both `requests` and `httpx`.
+- **Key numbers:** `17` direct/build packages pinned and licence-verified (MIT, BSD-3-Clause, MPL-2.0, MIT-CMU); `12` passing unit tests; Python 3.11 resolution verified via `uv pip compile --python-version 3.11`.
+- **Problems:** Legacy `feasibility/.venv` pins (`numpy 2.5.5`, `rasterio 1.5.2`) failed to resolve on Python 3.11 -> solved by pinning `numpy==2.4.6` and `rasterio==1.4.4`.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** Exact pins must be updated intentionally for future upgrades; security/bugfix updates are not pulled automatically.
+- **Plain Arabic sentence (for a non-specialist):** ثبّتنا نسخ جميع المكتبات البرمجية وتأكدنا من تراخيصها القانونية حتى يعمل المشروع بنفس النتيجة على أي جهاز آخر.
+
+#### Decision 4: ADR-002 (T0.2) — Central Configuration Module with Frozen B0 Constants (commit `b8bbb4c`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Centralize all domain constants (confluence BBOX, frozen B0 thresholds, Hamrin coordinates, provisional rain rule, uncalibrated downstream ETA table, UTC/`Asia/Baghdad` timezones) in `src/tpw/config.py` with provenance comments, and load runtime settings via `pydantic-settings` (`TPW_` prefix). Decided by: agent during T0.2 under `AGENTS.md` §7; reviewed and merged by owner (`Islam Raad`) in PR #1 (`8cf950d`).
+- **Why:** Prevents scattered magic numbers, documents the exact PRD/feasibility origin of every constant, preserves frozen B0 constants for exact reproduction in T1.4, and keeps secrets out of git.
+- **Alternatives:** Importing constants directly from gitignored `feasibility/` scripts or spreading constants across subpackages.
+- **Key numbers:** BBOX `(44.475, 33.190, 44.540, 33.255)`, `300x300` grid, `NDWI > 0.02`, `MIN_PX=20`, `GLINT_MAX=2200.0`, `MED_C=0.985`, `MAD_C=0.105`, `THR_RZ=1.5`, Hamrin `(34.12N, 44.97E)`.
+- **Problems:** `not recorded`.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** Frozen B0 constants carry the PRD P4 caveat that they were originally chosen looking at `2024–2026` data (including April 2026); downstream ETA ranges (PRD F9) are approximate and uncalibrated.
+- **Plain Arabic sentence (for a non-specialist):** جمعنا كل الإعدادات والأرقام الثابتة للمشروع في ملف واحد موثق بدلاً من تشتيتها داخل الكود.
+
+#### Decision 5: ADR-003 (T0.3) — GitHub Actions CI Matrix Across Python 3.11 and 3.12 (commit `30d5f44`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Run `ruff check .` and `pytest -q` on `ubuntu-latest` for Python `3.11` and `3.12` on pushes to `develop`, PRs to `main`, and `workflow_dispatch`, with `permissions: contents: read` and pip caching keyed on `pyproject.toml`. Decided by: agent during T0.3; reviewed and merged by owner (`Islam Raad`) in PR #1 (`8cf950d`).
+- **Why:** Continuously verifies the declared `requires-python = ">=3.11"` contract while keeping CI fast and least-privilege.
+- **Alternatives:** Testing only a single Python version (could miss 3.11 incompatibilities while developing locally on 3.12).
+- **Key numbers:** `2` Python versions (`3.11`, `3.12`); verified green CI run `51958522752`.
+- **Problems:** `not recorded`.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** CI runs offline tests only (no live STAC/S3/Open-Meteo calls per `AGENTS.md` §7).
+- **Plain Arabic sentence (for a non-specialist):** فعّلنا فحصاً آلياً يختبر الكود تلقائياً عند كل تعديل على نسختين من لغة بايثون لمنع أي عطل مفاجئ.
+
+#### Decision 6: T1.1 — SQLAlchemy 8-Table Schema, `PRAGMA foreign_keys=ON`, & UTC Storage (commit `d832b41`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Implement all 8 PRD P8 SQLAlchemy tables with timezone-aware `UTCDateTime`, enforce SQLite `PRAGMA foreign_keys=ON` on every connection, and manage schema via Alembic (`0001_initial_schema`). Decided by: agent during T1.1 under PRD P8 and `AGENTS.md` §7; reviewed and merged by owner (`Islam Raad`) in PR #2 (`e834be3`).
+- **Why:** Guarantee relational referential integrity (`PRAGMA foreign_keys=ON`) and consistent UTC timestamp storage (`AGENTS.md` §7).
+- **Alternatives:** `not recorded`.
+- **Key numbers:** `8` tables (`scene`, `feature`, `label`, `rain_day`, `model_run`, `assessment`, `subscriber`, `alert`); `16` passing tests; verified `alembic upgrade head` -> `0001_initial_schema (head)`.
+- **Problems:** `not recorded`.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** SQLite single-file local database; deployment hosting persistence limits remain deferred until T3.3 (PRD P9).
+- **Plain Arabic sentence (for a non-specialist):** صمّمنا قاعدة البيانات بثمانية جداول مترابطة مع توحيد التوقيت العالمي حتى لا تضيع أو تتضارب أي بيانات.
+
+#### Decision 7: ADR-004 (T1.2 & T1.3) — Sentinel-2 Window Caching & Open-Meteo Rain Source Precedence (commits `be2a22f`, `687daac`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Cache Sentinel-2 confluence windows locally as atomic single-band GeoTIFFs + `manifest.json` using `Resampling.bilinear` for reflectance and `Resampling.nearest` for discrete `scl`, extract relative orbit (`R092`/`R135`) from `s2:product_uri` when `sat:relative_orbit` is absent, and keep strict TLS (no `GDAL_HTTP_UNSAFESSL`). For Hamrin rainfall, give ERA5 Archive (`open-meteo-archive`) strict precedence over Forecast `past_days` (`open-meteo-forecast`), block dates beyond `as_of_date`, and report both missing calendar dates and `null` values. Decided by: agent during T1.2–T1.3; reviewed and merged by owner (`Islam Raad`) in PR #2 (`e834be3`).
+- **Why:** Nearest-neighbor resampling avoids corrupting categorical SCL class codes; strict TLS avoids disabling certificate checks; ERA5 archive precedence prevents forecast runs from overwriting historical reanalysis while bridging archive lag without future leakage.
+- **Alternatives:** Re-downloading COGs on every run; bilinearly resampling `scl`; setting `GDAL_HTTP_UNSAFESSL=YES`; letting Forecast API overwrite historical ERA5 records.
+- **Key numbers:** STAC live smoke test (`2026-04-04..2026-04-08`): run 1 `inserted=3`, run 2 `skipped=3`; Hamrin ERA5 live ingest (`2018-01-01..2026-12-26`): `expected=3,282`, `present=3,282`, `archive_valid=3,282`, `total_gaps=0` (run 2 `skipped=3,297`); `27` passing tests.
+- **Problems:** Under the sandbox proxy (`CURL_CA_BUNDLE=/tmp/proxy_cert_*.pem`), GDAL's bundled libcurl failed TLS verification on S3 COGs when only `CURL_CA_BUNDLE` was passed to `rasterio.Env` -> kept strict TLS, verified windowed reads offline in T1.2, and fixed CA propagation in T1.4 (`GDAL_CURL_CA_BUNDLE`).
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** `sat:relative_orbit` is missing in Earth Search v1 STAC items; Open-Meteo is CC BY 4.0 non-commercial and ERA5 lags recent days (requiring Forecast `past_days` operationally).
+- **Plain Arabic sentence (for a non-specialist):** حفظنا صور الأقمار الاصطناعية وبيانات أمطار حمرين محلياً بطريقة آمنة تمنع التكرار وتمنع تسرب بيانات المستقبل.
+
+#### Decision 8: T1.4 — Exact Frozen B0 Reproduction, `GDAL_CURL_CA_BUNDLE` Fix, & Incremental Band Caching (commit `3bd8f81`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Preserve frozen PRD P4 B0 constants verbatim in `src/tpw/config.py`, propagate `GDAL_CURL_CA_BUNDLE` alongside `CURL_CA_BUNDLE` for strict TLS, and add incremental band caching with `manifest.json` merging in `download_scene_window()`. Decided by: agent during T1.4 under PRD P4; reviewed and merged by owner (`Islam Raad`) in PR #3 (`ca4dcd8`).
+- **Why:** Establish an exact `0.0`-diff B0 benchmark before any modeling change, fix GDAL TLS without `GDAL_HTTP_UNSAFESSL=YES`, and avoid re-fetching cached bands when later tasks need additional bands (`blue`, `scl`, `swir16`).
+- **Alternatives:** Re-fetching already-cached bands when adding new bands; disabling TLS (`GDAL_HTTP_UNSAFESSL=YES`). Other alternatives: `not recorded`.
+- **Key numbers:** `1,001/1,001` exact status matches vs reference CSV (`0` diffs, `max_abs_diff=0.0` across 6 numeric columns): `890` valid, `80` alerts, `99` `SKIP_GLINT`, `10` `SKIP_LOW_WATER`, `2` `ERR`; local cache `434 MB`; April 2026 first alert `2026-04-05` (`up_br=2192.2`, `dn/up=0.615`, `rz_dark=3.52`); `35` passing tests.
+- **Problems:** GDAL bundled libcurl TLS failure under sandbox proxy -> fixed with `GDAL_CURL_CA_BUNDLE`; risk of re-downloading bands in later tasks -> fixed via incremental `manifest.json` merging.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** `2` scenes in 2018 returned `ERR` due to requester-pays `.jp2` paths; `2026-04-04` was `SKIP_LOW_WATER`; `2026-04-05` (`up_br=2192.2`) passed B0's `2200` brightness cap by only `7.8` units; annual B0 alert rates ranged from `1.9%` (2021) to `26.6%` (2018).
+- **Plain Arabic sentence (for a non-specialist):** أعدنا تشغيل الطريقة المرجعية القديمة على ألف وصورة واحدة وطابقنا نتائجها بنسبة مئة بالمئة قبل البدء بأي تطوير.
+
+#### Decision 9: T1.5 — Blind Stratified Offline Label Pack (commit `8ac55bb`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Generate a deterministic stratified 220-chip anonymous label pack (all `80` B0 alerts + `120` year/month-stratified non-alerts + `20` blind duplicates), keep `labels.csv` completely blank, and isolate scene IDs, dates, and B0 scores in a separate `_blind_key.json`. Decided by: agent during T1.5 under PRD P5; reviewed and merged by owner (`Islam Raad`) in PR #3 (`ca4dcd8`).
+- **Why:** Keep labeling blind to model outputs and calendar dates while measuring relabel consistency via blind duplicates.
+- **Alternatives:** `not recorded`.
+- **Key numbers:** `220` side-by-side PNG chips (`200` unique scenes spanning all `9` years `12–16/yr` and all `12` months `9–12/mo` + `20` blind duplicates); `0` metadata/score leaks; `0` prefilled labels; `38` passing tests.
+- **Problems:** `not recorded`.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** Labels derived from satellite chips are visual assessments, not laboratory water-quality truth.
+- **Plain Arabic sentence (for a non-specialist):** جهّزنا حزمة من مئتين وعشرين صورة مجهولة التاريخ والنتيجة لتصنيفها بصرياً دون أي تحيز للطريقة القديمة.
+
+#### Decision 10: ADR-005 & T1.6 — Owner-Authorised One-Time AI Visual Labeling Override & `label.source` Migration (commits `0d966e0`, `64ae470`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Owner (`Islam`) explicitly granted a **one-time override** of `AGENTS.md` ("Never create labels; only the owner labels") for `data/label_pack` only: 5 independent fresh visual AI subagent rounds in different random chip orders (seeds `1101..5505`) labeled all 220 PNGs without metadata or pixel-threshold code, merged by script into `data/label_pack/labels_ai.csv` (`>=4/5` consensus else `uncertain`, leaving `labels.csv` untouched). In T1.6, agent added Alembic migration `0002_add_label_source` (`label.source`, `label.notes`) and updated `PRD.md`/`tasks.md` so imported rows are explicitly audited as provisional AI labels (`source=ai_consensus_5round`); reviewed and merged by owner (`Islam Raad`) in PR #4 (`9add9e0`).
+- **Why:** Owner's time constraint; 5 independent visual voting rounds quantify genuine borderline ambiguity (`57` disputed) and focus human review on all `20` `wide` and `57` disputed chips; explicit `label.source`/`notes` columns keep provisional AI labels distinct from future human labels.
+- **Alternatives:** Single AI pass (no inter-round variance estimate); labeling with NDWI/darkness thresholds (circular with the method under test); overwriting `labels.csv` (would clobber owner's future manual labels).
+- **Key numbers:** `220` chips (`200` unique pass-1): `invalid=21`, `normal=90`, `narrow=20`, `wide=19` (`6` in April 2026, `13` outside: `4` in 2018, `9` in 2019), `uncertain=50` (`57/220` = `25.9%` disputed `<4/5`); `163/220` (`74.1%`) reached `>=4/5` consensus (`119/220` unanimous `5/5`); Fleiss' kappa `0.6263` (5-class), `0.7345` (`wide`), `0.8282` (`invalid`); mean pairwise agreement `75.1%`; memory-free cross-round duplicate match `278/400` (`69.5%`) vs inflated within-round `20/20` (`100%`); `10/21` `invalid` came from B0 alerts; `41` passing tests.
+- **Problems:** Within-round duplicate match (`20/20`) was inflated by shared-context memory inside each 220-chip subagent session -> solved by measuring memory-free cross-round agreement (`278/400`, `69.5%`) and mandating disclosure in every report. Local commit `0d966e0` preceded PR #3 pull -> resolved cleanly with regular merge `48b9888` without rebasing `develop`.
+- **Mistakes:** Raw within-round duplicate check (`20/20`) risked overstating consistency until written reasons were audited and exposed within-context memory inflation (caught and documented in ADR-005).
+- **Anomalies and limitations:** Provisional **AI consensus labels, NOT human ground truth or laboratory truth**; `25.9%` disputed; `2026-04-04` (`SKIP_LOW_WATER` haze chip) was labeled `wide` by AI consensus and flagged for owner human verification; override applies to this pack only.
+- **Plain Arabic sentence (for a non-specialist):** بسبب ضيق الوقت، سمح صاحب المشروع استثنائياً لمرة واحدة بتصنيف الصور عبر خمس جولات ذكاء اصطناعي مستقلة كتسميات مؤقتة مع توثيق حالات الاختلاف بصراحة.
+
+#### Decision 11: ADR-006 (T2.1) — Causal B1 Rain-Only Definition & Dual `wide` Evaluation Protocol (commit `8293e2c`)
+- **Date:** 2026-12-26
+- **What was decided and by whom:** Implement PRD F6 rain baseline B1 strictly causally (trailing 17-day Hamrin rainfall sum `[d-16..d]`, raising `b1_alert=True` if that sum reached `>= 100.0 mm` on any day in `[d-13..d]`), cluster alerts `<= 7` days apart into episodes, guard LOYO folds by excluding training scenes within `<= 7` days of test-year boundaries, and report `wide` precision/recall under both Mode A (excluding `uncertain`) and Mode B (treating `uncertain` as non-`wide`). Decided by: agent during T2.1 under PRD P6/P10; reviewed and merged by owner (`Islam Raad`) in PR #4 (`9add9e0`).
+- **Why:** A simple 14-day sum drops below `100 mm` on `2026-04-05` (`88.5 mm`) despite `204.3 mm` falling March 15–31, whereas the trailing 17-day sum + 14-day causal persistence matches PRD F6 literally, covers the April 2026 dam-release lag (`2026-03-22..2026-04-20`), stays strictly causal, and yields `4` non-event episodes in 9 years; dual `wide` metrics prevent inflating or hiding precision impact from the 50 disputed AI-labeled scenes.
+- **Alternatives:** Non-causal centered windows (future leakage); single-mode `wide` precision hiding `uncertain` treatment; splitting multi-day New Year episodes across LOYO folds.
+- **Key numbers:** `B0`: `43` non-event ep (`4.78/yr`), `111/1,001` (`11.1%`) invalid share, `10/21` invalid alerts, `2026-04-05` (`+0 d`), `wide` P/R `0.346/0.947` (Mode A) & `0.225/0.947` (Mode B). `B1`: `4` non-event ep (`0.44/yr`), April 2026 episode `2026-03-22..2026-04-20` (`-14 d`, peak `204.3 mm`), `wide` P/R `0.273/0.158` (`3/19`). LOYO: `9` folds, `15` boundary exclusions; `9` past-only April 2026 dates; `46` passing tests.
+- **Problems:** Simple 14-day rolling sum fell to `88.5 mm` (`<100 mm`) on `2026-04-05` -> solved by implementing PRD F6's 17-day sum with 14-day causal lookback.
+- **Mistakes:** `not recorded`.
+- **Anomalies and limitations:** All `wide` metrics use provisional AI labels (ADR-005); April 2026 is the single documented fish-kill event; B1's `100 mm` threshold is provisional and missed all `13` `2018–2019` `wide` scenes plus late-April `2026` (`2026-04-22/24/30`).
+- **Plain Arabic sentence (for a non-specialist):** بنينا نظام تقييم موحد يمنع تسرب بيانات المستقبل ويقيس الأداء بطريقتين بشفافية للتعامل مع الصور غير المؤكدة.
+
+#### Decision 12: Pre-PR5 Investigation — Keep Provisional Labels Frozen & Qualify 2019 `wide` Evidence (commits `1370f00`, `c2c35fc`, `21eec9b`)
+- **Date:** 2026-12-26 (wording tightened during PR #5 review on 2026-12-27)
+- **What was decided and by whom:** Keep all `labels_ai.csv` rows untouched (ADR-005 label freeze) after investigating the 13 non-2026 `wide` scenes, and describe Winter–Spring 2019 scenes strictly as `"consistent with seasonal rainfall and regional/weekly reports, not verified per scene"`. Initial investigation & label freeze by agent (`1370f00`); wording correction requested by **owner** during PR #5 review and applied in `c2c35fc` & `21eec9b` (PR #5 merged by owner `90e5086`).
+- **Why:** Maintain strict ADR-005 label freeze, use the two physical regimes (2019 wet-season plumes vs Summer 2018 drought/sunglint) to guide PR #5 design, and avoid overclaiming per-scene verification from weekly regional reports.
+- **Alternatives:** Editing/discarding Summer 2018 labels (rejected: violates ADR-005 freeze and "agent never labels"); calling 2019 scenes "documented" per-scene events (corrected on owner review).
+- **Key numbers:** `13` non-2026 `wide` scenes: `9` in Winter–Spring 2019 (`454.6 mm` Nov–Apr Hamrin rain; `43.8 mm` Jan 27–28; `62.7 mm` Jan–Feb peak 17d; `89.7 mm` early-Apr 17d / `124.8 mm` 30d; Lake Hamrin `+330 million m³` on 5 Apr 2019; `8/9` unanimous `5/5` AI votes) and `4` in Summer 2018 (`0.0 mm` prior 30d; `41.2–45.6 °C`; `2` `R135` glint scenes `2018-08-05/10` + `2` `R092` drought scenes `2018-07-18/08-02`; all `4/5` AI votes).
+- **Problems:** Overstrong `"documented"` wording on 2019 reports and visual board subtitle caught during owner PR #5 review -> corrected in `c2c35fc` and `21eec9b`.
+- **Mistakes:** Initial PR #5 drafts and `wide_board_2019.png` subtitle used overly strong `"documented"` wording for 2019 scenes that lacked per-scene laboratory or ground verification.
+- **Anomalies and limitations:** No documented Wasit mass fish kill was found for Feb–Apr 2019 or Jul–Aug 2018; regional/weekly bulletins (MoHE via HRW, OCHA, Baghdad Today) provide hydrological context, not per-scene verification.
+- **Plain Arabic sentence (for a non-specialist):** فحصنا الحالات القديمة في 2018 و2019 بدون تغيير أي تصنيف، ووجدنا أن مشاهد 2019 تتوافق مع أمطار غزيرة وتقارير إقليمية لكنها غير مؤكدة مخبرياً لكل صورة، بينما مشاهد صيف 2018 تزامنت مع الجفاف وانعكاس الشمس.
+
+#### Decision 13: ADR-007 (T2.2) — Static Pre-2026 River Polygons, `(NDWI > 0.02) | (SCL == 6)` Water Recovery, Reach Shadow Check, & OmniCloudMask Deferral (commit `5398e11`)
+- **Date:** 2026-12-27
+- **What was decided and by whom:** Replace B0 rectangular slices with static WGS84 Tigris channel polygons traced strictly from pre-2026 (`2018–2025`, `<5%` cloud) persistent water occurrence, mask SCL classes `{0,1,3,8,9,10,11}` while preserving `SCL=2` (Dark Area), reject corridors with `>25%` invalid SCL (`SKIP_CLOUD_SCL`) or surrounding reach boxes with `>10%` `SCL=3` cloud shadow (`SKIP_CLOUD_SHADOW_SCL`), define in-polygon water as `((NDWI > 0.02) | (SCL == 6)) & scl_valid`, and defer `OmniCloudMask`. Decided by: agent during T2.2; reviewed and merged by owner (`Islam Raad`) in PR #5 (`90e5086`).
+- **Why:** Sen2Cor marks up to ~35% of real jet-black Diyala plumes (`2019-04-04`) as `SCL=2`; under heavy haze/turbidity (`2026-04-04/05`), negative in-channel `NDWI` (`-0.28`) hid true river water (exposing that B0's `116` DN pixels on `2026-04-05` came from an off-channel flooded pond), while `SCL=6` recovered `790–791` true river pixels; Sen2Cor marks cloud shadows (`SCL=3`) on surrounding farmland (`17.7–19.6%`) while keeping shadowed water as `SCL=6`; `0/6` remaining labeled-`invalid` alerts had cloud `>= 5%` (all `6` were `0.0–0.2%` cloud summer `R135` sunglint), making heavy PyTorch/`OmniCloudMask` unnecessary.
+- **Alternatives:** `NDWI > 0.02` alone inside static polygons (dropped `2026-04-05` to `0` DN px and delayed detection to `2026-04-07`); masking `SCL=2` (erodes dark plumes); ignoring surrounding-reach `SCL=3` shadows (leaves 2 shadow false alerts); installing PyTorch/`OmniCloudMask`.
+- **Key numbers:** Polygon area ~`75–77%` smaller than rectangular slices; `valid=862/1,001` (`-28` vs B0 `890`; `58 SKIP_CLOUD_SCL`, `2 SKIP_CLOUD_SHADOW_SCL`, `77 SKIP_GLINT`, `2 ERR`); non-event ep `38` (`4.22/yr` vs B0 `43`); labeled-`invalid` alerts `6/21` (`0/6` cloud `>=5%`); `wide` Mode A/B P/R `0.425/0.895` & `0.254/0.895`; `2026-04-05` true in-channel `790 px` (`dn/up=0.555`, `rz=4.099`), `2026-04-04` recovered (`791 px`); `66` passing tests.
+- **Problems:** `NDWI > 0.02`-only dropped `2026-04-05` to `0` DN px -> fixed with `(NDWI > 0.02) | (SCL == 6)`; 2 cloud-shadow scenes passed corridor SCL -> fixed with `max_reach_shadow_frac=0.10`; SQLite FK `IntegrityError` in `tests/test_screening.py` before `session.flush()` -> fixed immediately.
+- **Mistakes:** Initial `NDWI > 0.02`-only static polygon test broke `2026-04-05` until pixel diagnostics revealed B0 had relied on an off-channel pond; missing `session.flush()` in initial test fixture.
+- **Anomalies and limitations:** Static polygons assume the main Tigris channel remains inside the 2018–2025 corridor; retains PRD P4 `BASELINE_GLINT_MAX_BRIGHTNESS=2200.0` (originally chosen looking at `2024–2026` data); `SCL=6` fallback relies on Sen2Cor water classification (inspected on `2026-04-04/05`); `2` AI-labeled `wide` scenes (`2018-08-05`, `2019-02-13`) are rejected as `SKIP_CLOUD_SCL`.
+- **Plain Arabic sentence (for a non-specialist):** حددنا مجرى نهر دجلة بدقة بدلاً من المربعات الواسعة وفلترنا الغيوم وظلالها، فاكتشفنا أن الطريقة القديمة كانت تقرأ بركة جانبية يوم 5 نيسان وأصلحنا ذلك.
+
+#### Decision 14: ADR-008 (T2.3) — KEEP SWIR16 Hedley Sunglint Correction with `2018–2025`-Selected Asymmetric SWIR Guard (commits `d4aa8f8`, `c2c35fc`)
+- **Date:** 2026-12-27
+- **What was decided and by whom:** **KEEP** clean-room Hedley et al. (2005) SWIR16 linear deglinting (`method="hedley_swir"`, `GLINT_HEDLEY_MAX_SLOPE=2.0`, `GLINT_FLOOR_PERCENTILE=5.0`) combined with an asymmetric SWIR16 specular-glint guard (`GLINT_MAX_DELTA_SWIR=400.0` -> `SKIP_GLINT_ASYMMETRIC`), with `400` selected strictly on `2018–2025` (`N=878`) and `2026` (`N=123`) reported once afterward. Decided by: agent during T2.3; strict `2018–2025` vs `2026` split requested by **owner** in PR #5 review (`c2c35fc`), merged by owner (`90e5086`).
+- **Why:** Decisively passed the T2.3 gate ("false alarms drop AND 5 April stays"), eliminating all `6` remaining summer `R135` sunglint `invalid` alerts while preserving uniform-haze flood scene `2026-04-05` (`dSWIR=-12.0`); `cap=400` won independently on `2018–2025` without tuning on `2026` (explicitly NOT raised to `500`/`600` to keep `2026-04-30`).
+- **Alternatives:** Dropping glint correction (`38` ep, `6/21` invalid); `swir_direct` (`59` ep, haze over-subtraction); `hedley_nir` (`34` ep, `5/21` invalid, sediment scatters in NIR); `swir_floor` fixed gain `1.0` (`30` ep, `2/21` invalid); `cap=none` (`23` ep, `2/21` invalid); `cap=300` (drops `2018-08-10` `wide` on `2018–2025`); `cap=500/600` (weaker `2018–2025` episodes/precision).
+- **Key numbers:** `2018–2025` (`N=878`): `753` valid, `17` non-event ep (`2.12/yr`), `0/19` invalid alerts, `wide` P/R `0.440/0.846` (Mode A) & `0.333/0.846` (Mode B). `2026` (`N=123`): `108` valid, `15` rejected, `1` non-event ep, `0/2` invalid alerts, `2026-04-05` `dn/up=0.550`, `rz=4.146`, `dSWIR=-12.0`. Full `2018–2026` (`B0-prep`): `861/1,001` valid, `18` non-event ep (`2.00/yr`, `-58.1%` vs B0 `43`, `-52.6%` vs T2.2 `38`), `0/21` invalid alerts, `wide` P/R `0.516/0.842` (Mode A) & `0.400/0.842` (Mode B); `67` passing tests.
+- **Problems:** `swir_direct` over-subtracted uniform haze (`dn_br -> 0.0`, `59` ep) -> solved with excess `swir - p5(swir)` OLS regression (`hedley_swir`); pure `hedley_swir` rescued nonlinear mirror-glint `2026-05-10` (`dSWIR=+1194.5`) into a false alert -> solved via asymmetric `|delta_swir| > 400.0` guard.
+- **Mistakes:** Initial T2.3 cap sweep mixed `2018–2026` in one table before PR #5 review prompted separating `2018–2025` selection from once-only `2026` reporting (`c2c35fc`, confirming `400` still won on `2018–2025` alone).
+- **Anomalies and limitations:** Rejects `2026-04-30` (`R135`, AI-labeled `wide`, `dSWIR=+447.0`) as `SKIP_GLINT_ASYMMETRIC`; retains B0's `2200.0` brightness cap; `2026` was inspected here (so `2026` is not a blind holdout for later tasks).
+- **Plain Arabic sentence (for a non-specialist):** عالجنا انعكاس أشعة الشمس على سطح النهر بالأشعة تحت الحمراء القصيرة، فانخفضت الإنذارات الكاذبة إلى أكثر من النصف وبقي رصد 5 نيسان قوياً.
+
+#### Decision 15: T2.4 — Cross-River Plume Width Transects (F4) Design (commits `f0eb123`, `c2c35fc`)
+- **Date:** 2026-12-27
+- **What was decided and by whom:** Place `10` perpendicular bank-to-bank transects across the island-free downstream Tigris single-channel reach (`rows 228..266` inside `DOWNSTREAM_WATER_POLYGON_WGS84`), compute on T2.2+T2.3 screened/deglinted reflectance at `PLUME_DARK_RATIO_THRESHOLD = 0.75` (`>=25%` darker than upstream median), and emit `plume_width_fraction`, `contiguous_width_fraction`, `west_half_dark_fraction`, and `east_half_dark_fraction`. Decided by: agent during T2.4; removal of "non-overlapping" claims and full Class Overlap Audit requested by **owner** in PR #5 review (`c2c35fc`), merged by owner (`90e5086`).
+- **Why:** Avoids two mid-river islands (`rows 215-224` and `rows 272-297`) and immediate post-confluence bend (`rows 178-208`); `0.75` cutoff ordered pre-2026 (`2018–2025`) class medians better than `0.85`.
+- **Alternatives:** Near-confluence transects (`rows 178..208`, poor `narrow`/`wide` separation); mild `0.85` brightness threshold (inflated narrow summer median to `0.655`).
+- **Key numbers:** `861/1,001` valid; `2018–2025` class medians: `normal 0.000`, `uncertain 0.120`, `narrow 0.443`, `wide 0.710`; Summer 2018 all-valid `0.259` (B0-alerts `0.550`, `narrow` `0.472`) vs April 2026 `wide` (`n=5`) `0.789` (`1.000` Apr 4, `0.933` Apr 5, `0.789` Apr 7, `0.573` Apr 22, `0.578` Apr 24) vs Winter–Spring 2019 `wide` (`n=8`) `0.850`; `68` passing tests.
+- **Problems:** Mid-river islands discovered in `DN_SLICE` -> restricted transects to `rows 228..266`; near-confluence bend and `0.85` cutoff inflated narrow plumes -> resolved with `rows 228..266` and `0.75`.
+- **Mistakes:** Initial T2.4 report, journal, progress log, and config comments claimed "no overlap" / "non-overlapping" separation based on IQRs while hiding substantial scene-level overlap -> corrected across all files in `c2c35fc` with an explicit Class Overlap Audit.
+- **Anomalies and limitations:** Substantial individual scene overlap: `6/19` `narrow` scenes reach `>= 0.5729` (up to `0.7500` on `2018-08-12` and `2018-09-21`), `9/16` `wide` scenes fall `<= 0.7500` (including `2026-04-22` at `0.5729`, `2026-04-24` at `0.5778`, and low-contrast `2019-04-04` at `0.0417` because its `dn/up=0.784` sits above the `0.75` pixel cutoff), and `5/82` `normal` overlap `4/19` `narrow` in `[0.1181, 0.3030]`. Plume width alone does not cleanly separate `narrow` from `wide` at the scene level.
+- **Plain Arabic sentence (for a non-specialist):** قسنا عرض البقعة الداكنة عبر عشرة خطوط عرضية في النهر، فظهرت أوسع في نيسان 2026 بالمتوسط لكن مع تداخل ملحوظ بين الحالات الفردية.
+
+#### Decision 16: ADR-009 (Pre-T2.5) — Lock Gate G1 Dual-Baseline Criteria (`B0` & `B0-prep`) Before M1–M3 (commit `21eec9b`)
+- **Date:** 2026-12-27
+- **What was decided and by whom:** Keep the original PRD P10 target against frozen `B0` (`>=50%` fewer non-event episodes than `43` + `2026-04-05` alert), add `B0-prep` (`18` non-event episodes, `861` valid, `16/19` `wide`, `0/21` invalid alerts), and adopt an ML model over `B0-prep` ONLY if ALL five hold: (1) `non-event episodes <= 14`, (2) `alert on 2026-04-05`, (3) `wide detected >= 16/19`, (4) `0 alerts on labeled invalid`, (5) `valid scenes >= 861`. If none pass, keep `B0-prep` honestly; no tuning allowed after seeing April 2026 results. Proposed by agent in PR #5 (`c2c35fc`); **approved by owner (`Islam`)** and locked in `PRD.md` P10 and `docs/decisions.md` (`21eec9b`) before any T2.5 run.
+- **Why:** T2.2+T2.3 preprocessing (`B0-prep`) already cut non-event episodes by `-58.1%` (`43 -> 18`), surpassing the original `>=50%` B0 target without ML; requiring ML to pass all five criteria simultaneously prevents adopting an ML model that adds zero value or trades recall/coverage.
+- **Alternatives:** Evaluating `M1`–`M3` only against raw `B0 (43)`; selecting or retuning thresholds after viewing April 2026 outcomes.
+- **Key numbers:** `B0`: `43` ep; `B0-prep`: `18` ep, `861` valid, `16/19` `wide`, `0/21` invalid; locked ML thresholds: `ep <= 14`, `Apr 5 = True`, `wide >= 16/19`, `invalid == 0`, `valid >= 861`.
+- **Problems:** None recorded.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** Criteria (`wide >= 16/19`, `invalid == 0`) still rely on provisional ADR-005 AI labels and the single documented April 2026 event.
+- **Plain Arabic sentence (for a non-specialist):** قبل تشغيل الذكاء الاصطناعي، ثبّتنا خمسة شروط صارمة حتى لا نعتمد أي نموذج إلا إذا تفوّق فعلاً على التنظيف البصري البسيط دون خسارة الدقة.
+
+#### Decision 17: ADR-010 (T2.5 / T2.6 & PR #6 Diagnostics) — Directional `IsolationForest` Design (`M1`–`M3`), Once-Only Evaluation, Fresh Leakage Review, & Diagnostic Ablations (commits `91242ae`, `957bd3c`, `3ca0c5f`)
+- **Date:** 2026-12-27
+- **What was decided and by whom:** Lock unsupervised `RobustScaler` + `IsolationForest` (`n_estimators=300`, `random_state=42`, `contamination_q=0.03`) with strictly training-fold darkening guard (`rz_train >= 1.5`, zero frozen B0 constants) and directional positive-tail features (`M1`: `darkening_pos`, `seasonal_darkening_pos`, `ndti_shift_pos`; `M2`: `M1` + F4 width; `M3`: `M2` + causal rain) strictly on `2018–2025` LOYO (`91242ae`), run `2018–2026` once (`957bd3c`), perform fresh independent leakage review (`g1-leakage-reviewer`), and add owner-requested diagnostic ablations (guard-only A, matched plain darkness B1/B2, 5-seed table, non-blind-2026 disclosure in `3ca0c5f`). Technical design & `M1` recommendation by agent; independent audit by `g1-leakage-reviewer`; diagnostic ablations & disclosure checks requested by **owner** during PR #6 review; final adoption deferred to owner (ADR-011).
+- **Why:** Raw two-sided 9-feature `IsolationForest` (`M1_raw_f3`) isolated normal seasonal/river-stage outliers (`3/13` pre-2026 `wide`); directional positive-tail encoding + training-fold darkening guard aligned anomaly scores with darkening/turbidity plumes and passed all 5 ADR-009 criteria across all 5 seeds (`42..46`).
+- **Alternatives:** Raw 9-feature `M1_raw_f3` (`6/19` `wide`, FAIL); hard rain gate `M3_b1_gated` (`0` ep, `3/19` `wide`, FAIL); `M2` (`35` alerts, lower precision, episode-bridging artifact); `M3` (`11` ep, `36` alerts, fires on `2026-04-14` `narrow`); guard-only Ablation A (`46` full ep, FAIL); plain darkness matched to `K=30` on `2018–2025` (B1 `rz>=2.961`: `16` full ep FAIL; B2 `dn/up<=0.8065`: `15` full ep FAIL); using frozen B0 constants (`0.985/0.105`).
+- **Key numbers:** Full `2018–2026` LOYO (`N=1,001`, `valid=861`): **`M1`** `33` alerts, `10` non-event ep (`1.11/yr`, `-76.7%` vs B0, `-44.4%` vs `B0-prep`), `Apr 5 = True/True`, `16/19` `wide` (P_A `0.571`, P_B `0.500`), `0/21` invalid, `0` ep in `6/9` years; **`M2`** `35` alerts, `10` ep (bridged `2018-08-02..2018-09-09` + extra `2018-04-02`); **`M3`** `36` alerts, `11` ep. `2018–2025` (`K=30`): `M1` `10` ep vs B1 `13` ep & B2 `15` ep (same `11/13` `wide`; P_A `0.458` vs `0.478`). `2026` alone (`N=123`): `M1`, B1, and B2 identical (`5` alerts, `0` ep, `5/6` `wide`, `1.000/1.000` P/R, `Apr 5 = True/True`). 5-seed (`42..46`): `M1` zero variance on `2018–2025`, `10` ep & `16/19` `wide` on all 5 seeds full; `79` passing tests.
+- **Problems:** Wrong import (`CONFLUENCE_BBOX_WGS84` vs `CONFLUENCE_BBOX`) in initial `test_features.py` -> fixed; `n_jobs=-1` spawned repeated `loky` worker pools -> switched to `n_jobs=1`; `M1_raw_f3` failure -> kept as ablation and switched to directional features; `up_br`/`dn_br` diluted `2019-04-04` (`10/13` vs `11/13`) -> dropped raw brightness; unguarded rain alerted on `normal` rainy days -> kept `rz_train >= 1.5`.
+- **Mistakes:** Earlier T2.6 report and ADR-010 called `2026` `"untouched"` despite `2026` scenes/results having been inspected in T1.4, T1.6, T2.2, T2.3, and T2.4 (removed in `3ca0c5f`); fresh reviewer `g1-leakage-reviewer` also caught 4 moderate + 4 minor disclosure/precision gaps (`62.7–89.7` vs `61.0–89.7 mm`, hardcoded `/19` instead of dynamic `/20` on `2018–2025`, missing `M2` episode-bridging explanation) — all fixed in `957bd3c` without changing locked models.
+- **Anomalies and limitations:** Provisional AI labels only (`57/220` disputed); single documented April 2026 event; `2018–2025` design-set optimism; `2026` is NOT an untouched or blind holdout; shares T2.2/T2.3 `2200.0`/`SCL=6` caveats; `M1` does not detect more `wide` scenes or show clearly better precision than matched plain darkness thresholds, and on `2026` alone it is identical to them.
+- **Plain Arabic sentence (for a non-specialist):** صمّمنا نموذج الذكاء الاصطناعي ليركّز على اسوداد النهر وعكارته فقط، فحقق كل الشروط وقلل الإنذارات الكاذبة إلى عشر حالات في تسع سنوات، لكن نتيجته في 2026 وحدها كانت مطابقة للعتبة البسيطة.
+
+---
+
+## Gate G1 Owner Decision & Presentation Journal Rule
+
+### T2.6 (Gate G1 Owner Decision) — Adopt `M1` & Add Presentation Journal Rule (2026-12-27)
+- **What was done:** Recorded the owner's formal Gate G1 decision adopting **`M1`** in `docs/decisions.md` (`ADR-011`, using the owner's exact wording) and `progress.md` (`## Gates`, `## Resume here`, `## Log`), added the presentation journal decision-logging rule to `AGENTS.md` and `docs/journal.md`, audited all past decisions (`Init` through `ADR-010`) strictly from repo records without deleting or rewriting any historical journal entry, recorded the owner's T3.1 plume-width threshold risk note in `progress.md` for execution after PR #6 merge, verified `ruff check .` and `pytest -q`, and pushed to PR #6.
+- **Problems & errors (and how solved):** None recorded.
+- **Anomalies / unusual findings:** None new (carries forward the T2.6/PR #6 diagnostic finding that `M1` improves episode clustering over matched plain darkness thresholds on `2018–2025` [`10` vs `13`/`15` ep] while giving identical `2026` predictions, plus the upcoming T3.1 risk that requiring plume width for `CHECK_NOW` per PRD F7 could drop April 2026 alerts — e.g., `2026-04-22` at `0.5729` and `2026-04-24` at `0.5778` — if any width threshold were set too high or tuned improperly).
+- **Decisions & reasons:**
+
+#### Decision: ADR-011 — Gate G1 Owner Decision: Adopt `M1`
+- **Date:** 2026-12-27
+- **What was decided and by whom:** Owner (`Islam`) formally approved Gate G1 and adopted **`M1`** (directional `IsolationForest` on `darkening_pos`, `seasonal_darkening_pos`, `ndti_shift_pos` with training-fold `rz_train >= 1.5` guard on T2.2+T2.3 screened/deglinted scenes) as the anomaly detector for M3 onward, and enacted the expanded presentation journal rule in `AGENTS.md` and `docs/journal.md`.
+- **Why:** M1 meets all ADR-009 criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on 2018-2025 (design set). It does not detect more wide scenes or show clearly better precision, and on 2026 it is identical to the plain thresholds.
+- **Alternatives:** Keeping `B0-prep` (`18` non-event episodes — fails ADR-009 `<= 14`); adopting `M2` (`35` alerts vs `33`, lower precision, ties `10` ep only via `2018-08-02..2018-09-09` episode bridging while adding `2018-04-02`); adopting `M3` (`11` ep, `36` alerts, fires on fading `2026-04-14` `narrow`); using plain darkness thresholds matched to `K=30` on `2018–2025` (B1 `rz_train >= 2.961`: `16` full ep — FAIL; B2 `dn_over_up <= 0.8065`: `15` full ep — FAIL).
+- **Key numbers:** `M1` full `2018–2026` (`N=1,001`, `valid=861`): `33` alerts, `10` non-event episodes (`1.11/yr`, `-76.7%` vs `B0` `43`, `-44.4%` vs `B0-prep` `18`), `2026-04-05` = `True` (LOYO & past-only; first alert `2026-04-04`), `16/19` `wide` (`P_A=0.571`, `P_B=0.500`), `0/21` invalid alerts. On `2018–2025` (`K=30`): `10` ep vs `13` (B1) and `15` (B2), same `11/13` `wide`, `P_A=0.458` vs `0.478` (B1/B2), `P_B=0.379` vs `0.367` (B1) / `0.379` (B2). On `2026` alone (`N=123`): `5` alerts, `0` non-event ep, `5/6` `wide`, `1.000/1.000` P/R — identical to B1 and B2. 5-seed (`42..46`) stable (`10` ep & `16/19` `wide` across all 5 seeds).
+- **Problems:** None recorded for this decision step (owner flagged the upcoming T3.1 risk that requiring plume width for `CHECK_NOW` per PRD F7 could drop April 2026 alerts; any width threshold must be chosen on `2018–2025` only and never tuned on `2026`).
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** `M1` does not detect more `wide` scenes or show clearly better precision than plain darkness thresholds, and on `2026` it is identical to the plain thresholds; all `wide`/`invalid` metrics rely on provisional ADR-005 AI labels (`57/220` disputed); April 2026 is the single documented fish-kill event; `2018–2025` served as the label-guided design set and `2026` is not a blind/untouched holdout; shares T2.2/T2.3 `2200.0`/`SCL=6` preprocessing caveats.
+- **Plain Arabic sentence (for a non-specialist):** اعتمدنا نموذج الذكاء الاصطناعي الأول لأنه حقق كل الشروط وقلل الإنذارات الكاذبة بين 2018 و2025 مقارنة بالعتبة البسيطة، مع توضيح أنه لم يكتشف حالات واسعة أكثر وكانت نتيجته في 2026 مطابقة للعتبة البسيطة.
