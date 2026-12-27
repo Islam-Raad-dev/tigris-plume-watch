@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.3 (Research complete; awaiting owner hosting/DB decision)  | Status: BLOCKED (WAITING ON OWNER)
-- Last done step: Synced `develop` with merged PR #8 (`c3ca8ef`), fixed preview unique temp file (`tempfile.NamedTemporaryFile` in `src/tpw/api/preview.py`) and `rolling_17d_mm` availability rule (`src/tpw/api/services.py`, `schemas.py`, `docs/openapi.json`) with 2 TDD tests (`128 passed`), and completed T3.3 research-only comparison (`reports/t33_hosting_research.md`: measured API RSS `305.0 MB` peak & latencies, verified current free hosting & DB persistence limits, `100 MB` LRU preview cache cap, same-origin vs CORS), pushed to `develop` without deploying, creating accounts, or opening a PR.
-- Next exact step (with command): Wait for owner decision on hosting host (`Koyeb Free` vs `Railway Free` vs `Render Free`), DB persistence (`Neon Free PostgreSQL` vs `Turso` vs `Railway volume`), preview cache cap (`100 MB` LRU), and CORS (`TPW_CORS_ORIGINS` for Cloudflare Pages vs same-origin), then record ADR and implement T3.3 `Dockerfile` + deploy skeleton.
-- Uncommitted or running: None
-- Waiting on owner: Owner decision on T3.3 hosting, DB persistence, preview cache cap, and same-origin vs CORS (`reports/t33_hosting_research.md`).
+- Task: T3.3 (Render Free + Neon Free PostgreSQL, precomputation, LRU cache, CORS, Dockerfile, deploy config)  | Status: IN PROGRESS
+- Last done step: Verified official limits/card requirements for Render, Neon, Koyeb (free closed to new users), and Railway (historical `$1/mo` vs Dec 4, 2026 `$5/mo` changelog); starting Step 1 (correct report + record `ADR-018`).
+- Next exact step (with command): Correct `reports/t33_hosting_research.md`, record `ADR-018` in `docs/decisions.md`, split `PR8` -> `PR8a`/`PR8b` in `tasks.md`, then implement PostgreSQL/Neon support (`pg8000==1.31.8`), precomputed status/replay/previews, 100 MB LRU cap, read-only CORS, safe SQLite->Postgres copy, `Dockerfile`, and `render.yaml`.
+- Uncommitted or running: Updating T3.3 docs & ADR-018.
+- Waiting on owner: None until PR #9 (`develop -> main`) is opened.
 
 ## Board
 | Task | Status | Date | Commit | PR |

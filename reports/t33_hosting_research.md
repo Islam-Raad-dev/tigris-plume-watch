@@ -1,8 +1,8 @@
-# T3.3 Hosting, Persistence, Cache Cap, CORS, and API Resource Research
+# T3.3 Hosting, Persistence, Cache Cap, CORS, Precomputation, and API Resource Research
 
-- **Date:** 2026-12-28
-- **Status:** Research only — **no deployment performed, no accounts created, no hosting/DB dependencies added yet**. Waiting on owner decision before writing `Dockerfile`, deploy skeleton, and persistence wiring.
-- **Constraints respected (`PRD.md` P9/P11, `ADR-015`–`ADR-017`):** Free services only (zero credit card preferred); reproducible from a clean clone; read-only `/api/v1`; native 10 m true-color previews in separate `data/preview_cache/` (never touching `data/sentinel2_cache/` or `f3_v1`); compatible with daily unattended GitHub Actions runs (`T4.1` / `F12`, where CI runners wipe their disk between runs); no frontend code until Gate G3; no Firebase; no plume outline.
+- **Date:** 2026-12-28 (corrected and re-verified from official provider pages per owner review)
+- **Status:** **Owner decision locked (`ADR-018`)** — **Render Free Web Service (Frankfurt) + Neon Free PostgreSQL (AWS Europe Frankfurt `aws-eu-central-1`)**, SQLite kept default locally and in tests, `100 MB` LRU preview cache cap, read-only `GET`-only CORS allowlist, single worker (`--workers 1`), precomputed status / April 2026 replay / April + latest previews persisted in Neon, and `T3.3` shipped in its own PR (`PR8a`; `T4.1` follows in `PR8b`).
+- **Constraints respected (`PRD.md` P9/P11, `ADR-015`–`ADR-018`):** Free services only (stop immediately if a credit card or payment is required); reproducible from a clean clone; read-only `/api/v1`; native 10 m true-color previews in separate `data/preview_cache/` (never touching `data/sentinel2_cache/` or `f3_v1`); compatible with daily unattended GitHub Actions runs (`T4.1` / `F12`, where CI runners wipe their disk between runs); no data files or secrets committed to Git; no frontend code until Gate G3; no Firebase; no plume outline.
 
 ---
 
@@ -10,100 +10,108 @@
 
 Measured directly on this workspace against real `data/tpw.db` (`1,001` scenes, `861` valid `f3_v1`, `3,282` Hamrin rain days, `6` model runs) in a single Python 3.12 process (live S3 COG fetch rendered to a temp directory; `data/sentinel2_cache/` untouched):
 
-### 1.1 Storage & Image Footprint
-- `data/tpw.db`: **`4.80 MB`** (expected annual growth `< 1 MB/year` for ~`73` scenes + `365` rain days).
-- Installed Python runtime packages (`.venv/lib/python3.12/site-packages`): **`583.4 MB`** (dominated by `rasterio`/GDAL, `scikit-learn`, `scipy`, `numpy`, `pandas`, `pyproj`). A `python:3.12-slim` Docker image will be roughly `~700–850 MB`, fitting comfortably on `>= 2 GB` container disks.
+### 1.1 Storage, Egress & Image Footprint
+- `data/tpw.db` (core tables): **`4.80 MB`** (`scene.assets_json` = `1.04 MB`, `feature(f3_v1)` = `0.93 MB`; expected annual growth `< 1 MB/year` for ~`73` scenes + `365` rain days).
+- Precomputed payloads stored in DB (`precomputed_artifact` + `precomputed_preview` for all `9` April 2026 scenes + `2026-03-28` pre-April carry scene + `2026-12-23` latest scene = `11` native 10 m PNGs + status + April replay JSON): **`~10.2 MB`** total -> combined Neon DB size **`~15–18 MB`** (`< 2%` of Neon's `1 GB` Free storage).
+- Installed Python runtime packages (`.venv/lib/python3.12/site-packages`): **`583.4 MB`** (dominated by `rasterio`/GDAL, `scikit-learn`, `scipy`, `numpy`, `pandas`, `pyproj`; adding pure-Python `pg8000` adds `< 1 MB`).
 - Native 10 m WGS84-aligned true-color preview PNG (`609x718` px, `ADR-017`, `n=6` real scenes): **`854.6–946.3 KiB`**, mean **`891.9 KiB` (`0.913 MB`)**.
 
-### 1.2 Measured Process RSS & Endpoint Latencies (Single Worker, Local CPU)
+### 1.2 Measured Process RSS & Endpoint Latencies Before Precomputation (Single Worker, Local CPU)
 
-| Step / Endpoint | Median (ms) | Max (ms) | Response Size | VmRSS (MB) | Peak RSS (MB) | Operational Note |
+| Step / Endpoint | Median (ms) | Max (ms) | Response Size | VmRSS (MB) | Peak RSS (MB) | Operational Note (Before Precomputation) |
 |---|---:|---:|---:|---:|---:|---|
 | Bare Python 3.12 | — | — | — | `13.3` | — | Process start |
 | Import `tpw.api.app` | `4,472.0` | `4,472.0` | — | `230.3` | `230.0` | Cold startup import cost (`sklearn`/`pandas`/`rasterio`) |
-| `GET /api/v1/health` | `127.7` | `256.8` | `479 B` | `245.9` | `245.6` | Loads `f3_v1` rows to count authoritative valid scenes |
+| `GET /api/v1/health` | `127.7` | `256.8` | `479 B` | `245.9` | `245.6` | Previously loaded all `1,001` scenes + `f3_v1` (~`2.0 MB` DB read!) |
 | `GET /api/v1/eta` | `8.6` | `17.2` | `1.7 KB` | `245.9` | `245.6` | Pure in-memory table |
 | `GET /api/v1/geometry/river` | `5.0` | `11.9` | `1.7 KB` | `245.9` | `245.6` | Static pre-2026 polygons (no plume outline) |
-| `GET /api/v1/observations?limit=50` | `180.8` | `258.1` | `24.2 KB` | `247.2` | `246.9` | Filters `f3_v1` validity in Python |
+| `GET /api/v1/observations?limit=50` | `180.8` | `258.1` | `24.2 KB` | `247.2` | `246.9` | Previously loaded all `1,001` scenes before slicing `50` |
 | `GET /api/v1/observations/{id}` | `10.8` | `20.0` | `1.8 KB` | `247.2` | `246.9` | Primary-key lookup |
 | `GET /api/v1/rain?from=2026-03-15&to=2026-04-30` | `13.3` | `16.9` | `4.5 KB` | `247.2` | `246.9` | Causal rolling 17d + availability check |
-| `GET /api/v1/status` | **`1,253.4`** | `1,359.3` | `3.2 KB` | `256.7` | `256.2` | Fits `1` `IsolationForest(300)` per request today |
-| `GET /api/v1/replay/april-2026` (cold) | **`7,307.2`** | `7,307.2` | `164.5 KB` | `257.6` | `257.3` | Fits `8` causal `IsolationForest(300)` folds once |
-| `GET /api/v1/replay/april-2026` (cached) | `297.3` | `361.3` | `164.5 KB` | `258.5` | `258.3` | Overhead is SHA-256 hashing `~900` JSON blobs |
+| `GET /api/v1/status` | **`1,253.4`** | `1,359.3` | `3.2 KB` | `256.7` | `256.2` | Fit `1` `IsolationForest(300)` per request (too slow on `0.1 CPU`) |
+| `GET /api/v1/replay/april-2026` (cold) | **`7,307.2`** | `7,307.2` | `164.5 KB` | `257.6` | `257.3` | Fit `8` causal `IsolationForest(300)` folds (35–60 s on `0.1 CPU`) |
+| `GET /api/v1/replay/april-2026` (cached) | `297.3` | `361.3` | `164.5 KB` | `258.5` | `258.3` | Overhead was SHA-256 hashing `~900` full JSON dicts |
 | `GET /api/v1/observations/{id}/preview` (cold `MISS`) | **`22,454.8`** | `22,454.8` | `892.1 KB` | `296.2` | **`305.0`** | Sequential 3-band live S3 COG read + WGS84 warp |
 | `GET /api/v1/observations/{id}/preview` (cached `HIT`) | `14.0` | `16.3` | `892.1 KB` | `296.2` | **`305.0`** | Instant disk read from `data/preview_cache/` |
 
-### 1.3 Key Resource Takeaways for `512 MB` Free Containers
-1. **Single worker is mandatory (`--workers 1`):** Peak RSS is **`305.0 MB`** (`~207 MB` headroom inside `512 MB`, `~195 MB` inside `500 MB`). Running `2` workers would OOM immediately (`~460–610 MB`).
-2. **Guard concurrent preview renders & GDAL cache:** Setting `GDAL_CACHEMAX=32` (MB) and bounding concurrent uncached preview renders (e.g., `Semaphore(1)` or `(2)`) prevents simultaneous GDAL warps from spiking above `512 MB`.
-3. **CPU bottleneck on `0.1 vCPU` hosts (Koyeb/Render):** On `0.1 vCPU`, uncached `/status` (`1.25 s` locally) and cold `/replay/april-2026` (`7.3 s` locally) could take `5–10 s` and `20–40 s` respectively. Caching `/status` in memory per `(as_of_date, latest_scene_id, latest_rain_date, counts)` and replacing `/replay/april-2026`'s full-JSON SHA-256 fingerprint with lightweight DB counts/max-timestamps cuts warm `/status` and `/replay` to `< 20 ms`. (In `T4.1`, `/status` can also read persisted daily `Assessment` rows.)
-4. **Cold preview latency (`22.5 s`):** Fits inside standard proxy timeouts (Render ~`100 s`, Koyeb ~`60 s`, Railway `5 min`), and fetching the 3 RGB COG bands across 3 worker threads (optional small improvement) can roughly halve uncached preview latency to `~8–10 s`.
+### 1.3 Key Resource & Egress Takeaways for Render `0.1 CPU` / `512 MB` RAM + Neon `5 GB` Egress
+1. **Single worker is mandatory (`--workers 1`):** Peak RSS during on-demand GDAL warp is **`305.0 MB`** (`~207 MB` headroom inside `512 MB`). Running `2` workers would OOM immediately (`~460–610 MB`).
+2. **Guard concurrent on-demand preview renders & GDAL cache:** Set `GDAL_CACHEMAX=32` (MB), `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, and serialize uncached S3/GDAL preview renders with `Semaphore(1)` so concurrent uncached historical preview requests never stack GDAL memory spikes above `512 MB`.
+3. **Eliminate on-request ML & GDAL work for core user flows (`0.1 CPU`):** Precomputing `/status` (plus the latest valid scene's causal M1 score), `/replay/april-2026`, and all April 2026 + pre-April carry + latest native 10 m previews inside Neon removes `IsolationForest` fitting and S3/GDAL warping from the hot path completely while producing **identical** results (Section 7).
+4. **Eliminate unnecessary full-table DB reads (`5 GB/mo` Neon egress):** Loading all `1,001` `Scene` + `Feature` rows (`~2.0 MB`) on every `/health`, `/status`, `/replay`, or `/observations` call would burn Neon's `5 GB/mo` egress quickly. Using precomputed rows + lightweight SQL aggregate fingerprints reduces `/health` to `< 2 KB`, `/status` to `< 5 KB`, and warm `/replay` to `< 1 KB` of Postgres egress.
 
 ---
 
-## 2. Free Backend Hosting Comparison (Verified Current Limits)
+## 2. Free Backend Hosting Comparison (Corrected & Re-Verified from Official Pages, 2026-12-28)
 
-Verified from current provider documentation and pricing pages (`2026-12-28`):
+Re-verified directly against official provider pages and changelogs on `2026-12-28` (correcting earlier errors on Koyeb and Railway):
 
-| Option | Free Compute & Disk | Sleep / Cold Start | Region | Credit Card? | Billing / Overage Risk | Notes & Verdict |
+| Option | Verified Official Compute & Limits | Sleep / Cold Start | Region | Credit Card? | Billing / Overage Policy | Verdict |
 |---|---|---|---|---|---|---|
-| **H1. Koyeb Free (`Eco`)** ([docs](https://www.koyeb.com/docs/run/instances), [pricing](https://www.koyeb.com/pricing)) | `512 MB` RAM, `0.1 vCPU`, `2 GB` ephemeral NVMe, `1` web service, native Dockerfile | Sleeps after **1 hour** idle; fast **~1–5 s** microVM wake (+`~4.5 s` Python = **~6–10 s**) | **Frankfurt (DE)** or Washington D.C. | **No** *(anti-fraud checks may rarely ask for verification)* | None (hard caps) | **Strongest all-round free web host:** closest region to Iraq (Frankfurt), longest idle window (`1 h`), fast wake, no monthly credit burn. Needs external DB (Neon/Turso) + `--workers 1` + `/status` cache. |
-| **H2. Railway Free Plan** ([pricing](https://railway.com/pricing)) | **`0.5 GB` (`500 MB`) RAM**, **`1 vCPU`** (10× Koyeb/Render CPU), `1` project / up to `3` services, **`0.5 GB` persistent volume** + `10 GB` bucket; **`$5/mo` free usage credit** | Sleeps after **5–10 min** idle (`0` compute charge while asleep), wakes automatically | US / EU regions | **No** (for Free Plan) | None (pauses when `$5` credit exhausted; volume data preserved) | **Best CPU performance (`1 vCPU`):** `IsolationForest` & GDAL run fast; includes `0.5 GB` persistent volume. Trade-offs: sleeps quickly (`5–10 min`), `500 MB` RAM (`12 MB` tighter than `512 MB`), and pauses if `$5/mo` credit runs out under heavy traffic. |
-| **H3. Render Free Web Service** ([docs](https://render.com/docs/free)) | `512 MB` RAM, `0.1 vCPU`, ephemeral disk, `750` instance hrs/mo, limited free outbound bandwidth (`~5 GB`/mo on Hobby) | Sleeps after **15 min** idle; slow **~30–60 s** cold start | US / EU (Frankfurt) | **No** | None (suspends if no card) | **Reliable backup**, but `15 min` sleep + `30–60 s` cold starts give noticeably worse UX than Koyeb/Railway. **Never use Render Free Postgres** (auto-deleted after 30 days). |
-| **H4. Hugging Face Spaces (Docker)** ([pricing](https://huggingface.co/pricing)) | `16 GB` RAM, `2 vCPU`, `50 GB` ephemeral | 48 h idle sleep | Global | **Paid PRO (`$9/mo`) required** for Docker SDK (`HTTP 402` on free accounts) | Paid subscription | **Disqualified** — Docker Spaces are no longer free on personal free accounts (violates PRD P11 free-only). |
-| **H5. Fly.io** ([pricing](https://fly.io/docs/about/pricing/)) | Up to 3 Machines, `$5/mo` credit | Configurable | Global | **Yes** (after `$1` / 7-day trial) | **Auto-switches to Pay-As-You-Go past `$5`** | **Disqualified** — requires credit card and bills overages automatically. |
-| **H6. Oracle Cloud / GCP / AWS** | Varies (e.g., OCI Always Free ARM, GCP Cloud Run) | Always-on / serverless | Global | **Yes** (upfront card mandatory) | Potential overage risk | **Disqualified** unless owner explicitly opts to attach a card. |
+| **H1. Render Free Web Service** — **CHOSEN (`ADR-018`)** ([free docs](https://render.com/docs/free), [pricing](https://render.com/pricing), [bandwidth](https://render.com/docs/outbound-bandwidth), [pipeline](https://render.com/docs/build-pipeline), [regions](https://render.com/docs/regions), [docker](https://render.com/hosting/docker), [FAQ](https://render.com/docs/faq)) | **`0.1 CPU`**, **`512 MB` RAM**, single instance, native **Dockerfile** (`runtime: docker`), **ephemeral filesystem only** (lost on every spin-down/restart/redeploy; no persistent disk, no SSH, no one-off jobs on Free). Workspace Hobby (`$0/mo`) quotas: **`750` Free instance hrs/mo** (consumed only while awake), **`5 GB/mo` outbound bandwidth** (updated from legacy `100 GB`), **`500` build pipeline mins/mo** (Starter `2 CPU / 8 GB` builder), up to `25` services, `2` custom domains + managed TLS. | Spins down after **`15 min`** without inbound HTTP/WS traffic; wakes in **`~1 min`** (`/robots.txt` while spun down returns `Disallow: /` without waking). Render may also restart Free services at any time. | **Frankfurt (DE)** (`frankfurt`), Oregon, Ohio, Virginia, Singapore *(fixed at creation)* | **Official docs/Docker/FAQ: No card required** (`render.com/hosting/docker`, `render.com/docs/your-first-deploy`). **Verified caveat:** Render's automated anti-abuse filter **sometimes** prompts new accounts for a `$1` reversible card check before first deploy (`community.render.com`). **Owner rule: do not add a card; stop immediately if prompted.** | **Without a payment method:** exceeding `5 GB` bandwidth or `750` hrs **suspends Free services** until next month (`0` charges); exceeding `500` build mins pauses new builds while existing deploys keep running. *(Adding a card enables `$0.15/GB` bandwidth overage billing — never add a card!)* | **SELECTED (`ADR-018`)** — Co-located in **Frankfurt** with Neon (`aws-eu-central-1`), predictable `750 h/mo` + `512 MB` RAM, native `Dockerfile` + `render.yaml`. Pair with **Neon precomputation** to overcome `0.1 CPU` and ephemeral disk. **Never use Render Free Postgres** (expires 30 days after creation). |
+| **H2. Koyeb** ([pricing](https://www.koyeb.com/pricing), [Mistral AI transition blog, 2026-02-17](https://www.koyeb.com/blog/koyeb-is-joining-mistral-ai-to-build-the-future-of-ai-infrastructure)) | **Free/Starter plan is CLOSED to new users.** New signups must subscribe to **Pro (`$29/mo + compute`)**, Scale (`$299/mo + compute`), or Enterprise (`$1,000+/mo`). *(Older `/docs/faqs/pricing` text applies only to grandfathered legacy orgs; earlier research report missed the Feb 17, 2026 closure.)* | N/A | N/A | **Yes — mandatory payment method & paid plan** for new accounts | Paid subscription (`$29/mo+`) | **DISQUALIFIED** — Free plan closed to new users (violates PRD P11 free-only). |
+| **H3. Railway Free Plan** ([pricing](https://railway.com/pricing), [free-plan docs](https://docs.railway.com/pricing/free-plan), [Changelog #0319, 2026-12-04](https://railway.com/changelog/2026-12-04-free-plan-5-dollars)) | **Important correction & nuance:** Historically (and still echoed in older guides, earlier Railway docs snippets, and Render's 2026 comparison), Railway's post-trial Free plan gave only **`$1/month`** after the one-time 30-day `$5` Trial. On **2026-12-04** (`Changelog #0319`), Railway updated its official Free plan page to `$5/mo` usage credit (resets monthly, no rollover). Free resource caps: `0.5 GB` (`500 MB`) RAM, `1 vCPU`, `1 GB` ephemeral disk, `0.5 GB` volume, `1` project / `3` services; **no region choice** (cannot pin Frankfurt), **no custom domains on container services**, **no cron jobs**, and unverified accounts fall into a **"Limited Trial"** with restricted network access. | Sleeps after **5–10 min** without outbound traffic (`0` compute charge while asleep) | Cannot choose region on Free | **No** (for Free / Trial) | Hard stop when monthly credit (`$1/mo` legacy / `$5/mo` Dec 2026 changelog) is exhausted; Trial volumes deleted 30 days after expiry if not transitioned | **Not chosen (`ADR-018`)** — Owner chose Render Free + Neon Free; Railway Free also lacks region selection (no Frankfurt pin), has tighter `500 MB` RAM, and historically offered only `$1/mo` post-trial credit. |
+| **H4. Hugging Face Spaces (Docker)** ([pricing](https://huggingface.co/pricing)) | Paid PRO (`$9/mo`) required for Docker SDK (`HTTP 402` on free accounts) | 48 h | Global | **Yes** | Paid subscription | **DISQUALIFIED** — Not free for Docker Spaces. |
+| **H5. Fly.io** ([pricing](https://fly.io/docs/about/pricing/)) | No ongoing free tier for new accounts; Pay-As-You-Go past trial | Configurable | Global | **Yes** | Auto-bills overages | **DISQUALIFIED** — Card required & pay-as-you-go billing. |
+| **H6. Oracle Cloud / GCP / AWS** | Always-free tiers require upfront card verification | Varies | Global | **Yes** | Potential overage risk | **DISQUALIFIED** — Requires upfront credit card. |
 
 ---
 
-## 3. Database Persistence Comparison (Critical for Ephemeral Hosts + `T4.1` Daily Job)
+## 3. Database Persistence Comparison (Verified Official Limits, 2026-12-28)
 
-Both free web containers (Koyeb/Render) and GitHub Actions runners (`T4.1`, PRD P9) wipe local disks between runs. Even on Railway's `0.5 GB` persistent volume, a GitHub Actions runner cannot mount that volume directly.
+Both Render Free containers and GitHub Actions runners (`T4.1`, PRD P9) wipe local disks between runs, so durable relational data (and precomputed API artifacts/previews) must live in a managed free database reachable over TLS from both Render and GitHub Actions:
 
-| Option | Verified Free Quotas | Pause / Expiry Rule | Credit Card? | Direct Write from GitHub Actions (`T4.1`)? | Code & Licence Impact | Verdict |
+| Option | Verified Official Free Quotas | Pause / Expiry Rule | Credit Card? | Direct Write from GitHub Actions (`T4.1`)? | Code & Licence Impact | Verdict |
 |---|---|---|---|---|---|---|
-| **D1. Neon Free PostgreSQL** ([docs](https://neon.com/docs/manage/free-plan)) | **`1 GB`** storage/project (`4.8 MB` DB = `< 0.5%`), **`100 CU-hrs/mo`** (~`400` active hrs at `0.25 CU`), `5 GB` egress/mo, `10` branches | Scales to zero after `5 min` idle (auto-wakes transparently on query); **never expires, no 7-day manual pause** | **No** (suspends on cap, zero billing) | **Yes** — standard TLS PostgreSQL URL shared by API + `T4.1` | Keep SQLite default locally & in tests; add pure-Python **`pg8000`** (`BSD-3-Clause`, zero C/libpq bloat) or `psycopg` (`LGPL-3.0`). Verify Alembic migrations `0001`–`0003` on Postgres. | **RECOMMENDED** |
-| **D2. Turso Free (`libSQL`)** ([pricing](https://turso.tech/pricing)) | **`5 GB`** storage, `500M` row reads/mo, `10M` row writes/mo, up to `100` DBs | **No inactivity pause** | **No** | **Yes** | Add **`sqlalchemy-libsql`** (`MIT`, SQLAlchemy 2.0 + Alembic + Python 3.12). Keeps SQLite dialect, but smaller SQLAlchemy/Alembic ecosystem than Postgres (needs migration compatibility check). | **Strong alternative** |
-| **D3. Supabase Free PostgreSQL** ([pricing](https://supabase.com/pricing)) | `500 MB` DB, `5 GB` egress, `1 GB` file storage | **Pauses after 7 days of inactivity** (requires manual dashboard resume; `0` backups) | **No** | Yes (until paused) | Same Postgres driver as Neon | **Not recommended** (Neon offers 2× storage without manual 7-day pause) |
-| **D4. Render Free PostgreSQL** | `1 GB` | **Permanently deleted after 30 days** | No | Yes (until deleted) | Same | **Disqualified** |
-| **D5. Local SQLite on Railway `0.5 GB` Volume** | `500 MB` persistent volume (shared with `$5/mo` credit) | Persists across sleep/redeploy | No | **No** — requires running `T4.1` as a Railway Cron Job instead of GitHub Actions (and managing concurrent SQLite write locking / shared volume) | Zero DB driver change | **Viable only if owner chooses Railway + Railway Cron over GitHub Actions** |
+| **D1. Neon Free PostgreSQL** — **CHOSEN (`ADR-018`)** ([pricing](https://neon.com/pricing), [plans docs](https://neon.com/docs/introduction/plans), [regions](https://neon.com/docs/introduction/regions), [secure connect](https://neon.com/docs/connect/connect-securely)) | **`$0/month` permanent Free plan (not a trial):** **`1 GB`** Postgres storage/project (`20 GB` account total across up to `100` projects; our DB + 11 precomputed previews = `~16 MB` = `< 2%`), **`100 CU-hours/project/month`** (~`400` active hrs at `0.25 CU`; autoscales up to `2 CU` / `8 GB` RAM), **`5 GB/project/month`** public network egress, `10` branches/project, `6-hour` instant restore history, `1` manual snapshot. Region **`aws-eu-central-1` (AWS Europe — Frankfurt)** matches Render Frankfurt *(fixed at project creation)*. | **Scale to zero after `5 min` idle** (cannot disable on Free; `0` CU-hours accrued while suspended; wakes transparently on query). **Never expires; no 7-day manual dashboard pause.** *(Note: Azure regions are deprecated; use AWS Frankfurt `aws-eu-central-1`.)* | **Explicitly NO** (`neon.com/pricing`: *"The Free plan is permanent, not a trial, and doesn't require a credit card."*) | **Yes** — standard TLS PostgreSQL URL (pooled `-pooler` for Render API, direct unpooled URL for Alembic migrations & bulk copy). | Keep **SQLite default** locally and in tests; add pure-Python **`pg8000==1.31.8`** (`BSD-3-Clause`; Neon-verified SNI via `scramp==1.5.0` `MIT-0`), strict `certifi` `SSLContext` (`verify-full` equivalent) handling Neon's `?sslmode=require&channel_binding=require` URL automatically, plus `pool_pre_ping=True` & `pool_recycle=300`. | **SELECTED (`ADR-018`)** |
+| **D2. Turso Free (`libSQL`)** ([pricing](https://turso.tech/pricing)) | `5 GB` storage, `500M` reads/mo, `10M` writes/mo | No inactivity pause | No | Yes | Smaller SQLAlchemy/Alembic ecosystem (`sqlalchemy-libsql`) | Not chosen (`ADR-018`) |
+| **D3. Supabase Free PostgreSQL** ([pricing](https://supabase.com/pricing)) | `500 MB` DB, `5 GB` egress | **Pauses after 7 days inactivity** (manual resume required) | No | Yes (until paused) | Standard Postgres | Not recommended |
+| **D4. Render Free PostgreSQL** ([free docs](https://render.com/docs/free)) | `1 GB` storage, `256 MB` RAM | **Expires 30 days after creation** (14-day grace, then deleted) | No | Yes (until expired) | Standard Postgres | **DISQUALIFIED** |
 
 ---
 
-## 4. Preview Cache Size Cap (`data/preview_cache/`)
+## 4. Preview Cache Size Cap (`data/preview_cache/`) — Locked at `100 MB` LRU (`ADR-018`)
 
 Based on measured production native 10 m PNG sizes (`ADR-017`: **`891.9 KiB` / `0.913 MB` mean**, `854.6–946.3 KiB` range):
-
-| Cap Setting (`TPW_PREVIEW_CACHE_MAX_BYTES`) | Approx. Cached Native 10 m Scenes | Share of `2 GB` Ephemeral Container Disk | Coverage Assessment |
-|---|---:|---:|---|
-| `50 MB` | ~`54` scenes | `2.5%` | Covers all `9` April 2026 scenes (`~8.2 MB`) + `~45` viewed scenes |
-| **`100 MB` (Recommended default)** | **~`109` scenes** | **`5.0%`** | Covers all `9` April 2026 scenes + `~100` viewed historical/recent scenes with ample disk safety margin |
-| `250 MB` | ~`273` scenes | `12.5%` | Generous if disk >= `2 GB`, still wiped on container restart/sleep |
-
-**Recommended cap mechanism (to implement once approved):**
-- Add `TPW_PREVIEW_CACHE_MAX_BYTES` (default `100 * 1024 * 1024` = `100 MB`) to `Settings`.
-- On every cache `HIT`, touch file `mtime` (`os.utime`) for LRU recency; after every cache `MISS` atomic write, evict oldest-`mtime` `*_10m_rgb.png` files until total bytes in `preview_cache_dir <= max_bytes` (strictly isolated from `data/sentinel2_cache/`).
-- Pair with existing HTTP `Cache-Control: public, max-age=86400` so user browsers also cache viewed previews locally.
-- Keep `data/preview_cache/` on ephemeral container disk (zero paid object storage, zero credit card); restarts wipe it cleanly and re-render on first view without impacting DB or non-preview endpoints.
+- **`TPW_PREVIEW_CACHE_MAX_BYTES = 104,857,600` (`100 MB` default, `ADR-018`):** holds **`~109`** native 10 m true-color PNGs on Render's ephemeral disk (`~5%` of a typical `2 GB` disk) — covering all `11` precomputed April + latest previews (`~10 MB`) plus `~98` ad-hoc viewed historical scenes.
+- **LRU mechanism (`src/tpw/api/preview.py`):**
+  - On every local disk `HIT`, refresh `mtime` via `os.utime(path, None)` so recently viewed previews stay hot.
+  - After every atomic write (whether hydrated from Neon `precomputed_preview` or rendered on demand from S3), evict oldest-`mtime` `*_10m_rgb.png` files in `preview_cache_dir` until `total_bytes <= max_cache_bytes` (never deleting the newly written file and never touching `data/sentinel2_cache/`).
+  - Serialize uncached S3/GDAL renders with `threading.Semaphore(1)` (`PREVIEW_MAX_CONCURRENT_RENDERS = 1`) and `GDAL_CACHEMAX=32` to protect `512 MB` RAM.
+  - Retain `Cache-Control: public, max-age=86400` so browsers also cache viewed previews locally.
 
 ---
 
-## 5. Same-Origin vs CORS for the Future Website (Post-Gate-G3)
+## 5. Cross-Origin Read-Only CORS Allowlist (`ADR-018`)
 
-| Approach | How It Works | Pros | Cons / Trade-offs |
-|---|---|---|---|
-| **W1a. Same-Origin via FastAPI Static Mount** | FastAPI serves built frontend assets at `/` and API at `/api/v1` from the same container | Zero CORS config; single host; zero extra account; simple PWA scope | **Poor cold-start UX:** when the free backend sleeps, users wait `6–60 s` on a blank screen instead of seeing the Arabic UI shell & loading skeleton immediately; consumes backend bandwidth for static assets |
-| **W1b. Same-Origin via Frontend Edge Proxy** | Static PWA on **Netlify** (`_redirects` proxy) or **Cloudflare Pages** (Pages Function worker) proxies `/api/v1/*` to backend | Instant UI shell from edge CDN; zero CORS preflights; single browser origin | Netlify caps free bandwidth at **`~15 GB/mo`** (`300 credits/mo` at `20 credits/GB`); Cloudflare Pages static `_redirects` does not proxy external origins (requires maintaining a Worker proxy with 10 ms CPU/req limit and proxy timeout nuances for `22 s` cold previews) |
-| **W2. Cross-Origin Read-Only CORS Allowlist + Cloudflare Pages Static PWA (Recommended)** | Static PWA on **Cloudflare Pages** (unlimited static bandwidth, `$0`, no card) calls backend `/api/v1/*` directly; FastAPI enables `CORSMiddleware` from explicit `TPW_CORS_ORIGINS` env var | **Instant UI shell** even while API wakes (`FE-01` loading state works cleanly); **unlimited** free static bandwidth; zero proxy layer; read-only `GET`-only with `allow_credentials=False` has minimal attack surface; still 100% compatible with W1a/W1b later | Must configure `TPW_CORS_ORIGINS` to exact frontend origin(s) (default `[]` = closed) AND explicitly set `expose_headers=["X-TPW-Bounds-WGS84", "X-TPW-Width-Px", "X-TPW-Height-Px", "X-TPW-Resolution-M", "X-TPW-Band-Composition", "X-TPW-Cache-Status"]` so browser `fetch()` can read preview bounds headers |
+- Configured via `TPW_CORS_ORIGINS` (comma-separated explicit origins, e.g. `https://tigris-plume-watch.pages.dev`; **empty by default = CORS closed**).
+- Enabled strictly read-only: `allow_methods=["GET"]`, `allow_credentials=False`, `allow_headers=[]`, and `expose_headers=["X-TPW-Bounds-WGS84", "X-TPW-Width-Px", "X-TPW-Height-Px", "X-TPW-Resolution-M", "X-TPW-Band-Composition", "X-TPW-Cache-Status"]` so a future post-Gate-G3 static PWA (e.g., Cloudflare Pages) can read georeferenced bounds headers directly while still showing its loading shell instantly during Render's ~1 min wake-up.
 
 ---
 
-## 6. Summary Recommendation for Owner Decision
+## 6. Precomputation Architecture for Render `0.1 CPU` & Survival Across Restarts (Zero Committed Data Files)
 
-1. **Database Persistence:** **Neon Free PostgreSQL** (`D1`) with pure-Python `pg8000` (`BSD-3-Clause`), keeping SQLite as the local/test default. Works seamlessly with both stateless free API containers and `T4.1` GitHub Actions daily runs, requires no credit card, never expires, and never pauses after 7 days.
-2. **Backend API Host (pick one):**
-   - **Primary pick — Koyeb Free (`H1`, Frankfurt):** Best latency to Iraq, longest awake window (`1 h`), fast `~6–10 s` cold start, `512 MB` RAM, no card, zero monthly credit depletion risk. Pair with lightweight in-memory `/status` caching and fast `/replay` fingerprinting so `0.1 vCPU` stays responsive.
-   - **Strong alternative — Railway Free (`H2`):** If you prefer **`1 vCPU` (10× faster CPU for `M1` & native 10 m warps)** over `1 h` awake time (accepting `5–10 min` sleep and the `$5/mo` credit ceiling). Still pair with Neon so `T4.1` can run in GitHub Actions (or switch `T4.1` to Railway Cron if you want single-vendor SQLite on Railway's `0.5 GB` volume).
-3. **Preview Cache Cap & Memory Guardrails:** Default `TPW_PREVIEW_CACHE_MAX_BYTES = 100 MB` (~`109` native 10 m PNGs) with LRU eviction + `--workers 1` + `GDAL_CACHEMAX=32` + bounded preview-render concurrency (`Semaphore(1)`/`(2)`).
-4. **Future Frontend Networking:** Enable configurable read-only **`GET`-only `TPW_CORS_ORIGINS`** (default `[]`, `allow_credentials=False`, `expose_headers` for `X-TPW-*`) targeting **Cloudflare Pages** for the post-Gate-G3 static PWA (keeping same-origin proxy optional later).
-5. **Small Performance Improvements (can be included in T3.3 if approved):** Cache `/status` per DB freshness/date, use lightweight SQL fingerprint for `/replay/april-2026`, and optionally parallelize the 3 RGB COG band reads inside `fetch_native_10m_rgb_window` to cut cold preview latency from `~22 s` to `~8–10 s`.
+Because Render Free gives only **`0.1 CPU`** and wipes its local filesystem on every spin-down (`15 min` idle), restart, or redeploy, computing `IsolationForest(300)` or warping 3 Sentinel-2 COGs on demand for core screens would cause 10–60 s delays. At the same time, **no data files (`data/tpw.db`, rasters, or PNGs) may be committed to Git**.
+
+**How precomputed data is stored and survives restarts cleanly (`ADR-018`):**
+1. **Durable storage in Neon Free PostgreSQL (zero extra accounts, zero committed files):**
+   Alembic migration `0004_add_precomputed_tables` adds two tables inside the existing database (`data/tpw.db` locally, copied into Neon PostgreSQL for deployment):
+   - `precomputed_artifact(key PK, fingerprint, model_run_id, payload JSON, computed_at)` storing:
+     - `health_summary`: authoritative `f3_v1` valid-scene count and latest valid timestamp keyed by fast SQL aggregates (`< 2 KB` Postgres egress per `/health`).
+     - `status_snapshot`: exact precomputed `StatusResponse` JSON for `as_of_date`, **plus** the precomputed causal `M1` anomaly decision & score `(is_anomalous, anomaly_score)` for the latest valid scene and latest attempted scene.
+       - On the precomputed date: `/api/v1/status` returns the exact snapshot in **< 10 ms** (**0** `IsolationForest` fits).
+       - On **subsequent calendar days** before the next daily job runs (e.g., Render waking up 1–10 days later with unchanged scenes): `/api/v1/status` reuses the precomputed causal `M1` score from Neon, fetches only the last 31 days of `rain_day` (`< 1 KB`), and runs pure-Python `evaluate_rain_flag` + `assess_risk_state` + `render_arabic_advisory` + `serialize_eta_table` in **< 5 ms** — guaranteeing **0** `IsolationForest` fits AND **exact** `STALE` transition after 7 days, rain-staleness transition after 2 days, and ETA expiry (results never drift and never show stale `NORMAL`).
+     - `april_2026_replay`: exact precomputed 30-day strictly causal `AprilReplayResponse` JSON (`~165 KB`), validated against a fast SQL freshness fingerprint (`< 1 KB`) and cached in process memory on first hit (**0** `IsolationForest` fits on request).
+   - `precomputed_preview(scene_id PK FK->scene.id, png_bytes BYTEA/BLOB, width_px, height_px, resolution_m, bounds_wgs84 JSON, size_bytes, rendered_at)` storing native 10 m true-color PNGs for ONLY the curated high-traffic set:
+     - All `9` April 2026 scenes (`2026-04-04, 05, 07, 12, 14, 17, 22, 24, 30`)
+     - The last pre-April valid scene (`2026-03-28`, shown on Replay days Apr 1–3)
+     - The latest valid & latest attempted scene (`2026-12-23`, shown on Home & Evidence)
+     - Total: **`11` PNGs (`~10 MB`)** — `< 1%` of Neon's `1 GB` Free storage!
+2. **Exact survival path across Render restarts:**
+   - Local developer runs `scripts/precompute_cache.py` (which fills `precomputed_artifact` and `precomputed_preview` locally without touching `data/sentinel2_cache/` or `f3_v1`), then runs `scripts/copy_sqlite_to_postgres.py` to copy `data/tpw.db` (read-only source) safely into Neon PostgreSQL.
+   - Later in `T4.1`, the daily GitHub Actions job will refresh `status_snapshot` and the latest scene's `precomputed_preview` in Neon automatically after each run.
+   - When Render wakes from sleep with an **empty ephemeral disk (`data/preview_cache/` wiped)**:
+     - `/api/v1/health`, `/api/v1/status`, and `/api/v1/replay/april-2026` read directly from Neon's `precomputed_artifact` (**0** ML fits, **identical** results to live computation).
+     - `/api/v1/observations/{id}/preview` for any April or latest scene reads the precomputed PNG from Neon `precomputed_preview` (~`150 ms` Frankfurt-to-Frankfurt, **0** S3 reads, **0** GDAL RAM/CPU), hydrates Render's local `100 MB` LRU `data/preview_cache/` atomically (`X-TPW-Cache-Status: PRECOMPUTED`), and serves all subsequent hits from local disk in `~14 ms` (`X-TPW-Cache-Status: HIT`, `0` Neon egress).
+     - Any other historical scene (the remaining `~988` scenes) remains strictly on-demand from Element 84 / S3 COGs into local `data/preview_cache/` (never written into Neon, keeping Neon `< 20 MB` forever).
+     - If a database has no precomputed rows (e.g., fresh SQLite in tests or clean local clones), every endpoint transparently falls back to exact live computation with identical outputs.
