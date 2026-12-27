@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: T2.2  | Status: IN PROGRESS
-- Last done step: Synced `develop` with merged PR #4 (`9add9e0`), completed pre-PR5 investigation of 2018 & 2019 `wide` scenes (`reports/wide_2018_2019_investigation.md`, commit `1370f00`, local review boards under `data/review/`, labels untouched), and created `docs/journal.md` plus updated `AGENTS.md` to require updating `docs/journal.md` with every task.
-- Next exact step (with command): Cache `scl` and `swir16` windows for 999 scenes, inspect SCL/water-channel statistics on labeled scenes, then implement TDD water-polygon + SCL screening module (`src/tpw/process/screening.py`) and report effect on valid scenes (`reports/screening_t22.md`).
-- Uncommitted or running: None
+- Task: T2.3  | Status: IN PROGRESS
+- Last done step: Completed T2.2 (cached `scl.tif` & `swir16.tif` for all 999 scenes, implemented static pre-2026 WGS84 river polygons + `(NDWI > 0.02) | (SCL == 6)` water recovery + corridor/reach SCL cloud/shadow screening in `src/tpw/process/screening.py`, `scripts/run_screening.py`, `reports/screening_t22.md`, ADR-007, `docs/journal.md`; valid scenes `890 -> 862`, non-event episodes `43 -> 38`, `0/6` remaining labeled-`invalid` alerts are cloud errors -> OmniCloudMask skipped).
+- Next exact step (with command): Run T2.3 glint correction experiment across all 1,001 scenes (`scripts/run_glint_experiment.py`), compare SWIR/Hedley methods via T2.1 harness, log keep/drop ADR, and write `reports/glint_experiment_t23.md`.
+- Uncommitted or running: None (T2.2 committed; T2.3/T2.4 WIP modules in working tree ready for experiments).
 - Waiting on owner: None
 
 ## Board
@@ -20,8 +20,8 @@
 | T1.5 | DONE | 2026-12-26 | `8ac55bb` | PR3 |
 | T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
 | T2.1 | DONE | 2026-12-26 | `8293e2c` | PR4 |
-| T2.2 | IN PROGRESS | 2026-12-26 | - | PR5 |
-| T2.3 | TODO | - | - | PR5 |
+| T2.2 | DONE | 2026-12-27 | T2.2 commit | PR5 |
+| T2.3 | IN PROGRESS | 2026-12-27 | - | PR5 |
 | T2.4 | TODO | - | - | PR5 |
 
 ## Available tools, skills & MCP servers (M0)
@@ -47,6 +47,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.2 Water polygon and SCL screening (2026-12-27)
+- Done: Cached `scl.tif` & `swir16.tif` for all 999 scenes (`0` errors); added static pre-2026 WGS84 Tigris channel polygons, `((NDWI > 0.02) | (SCL == 6)) & scl_valid` water mask, corridor SCL (`>25%`) + surrounding-reach `SCL=3` cloud-shadow (`>10%`) checks (`screening.py`, `scripts/run_screening.py`), persisted `screen_t22` features, logged ADR-007 & `docs/journal.md`, and generated `reports/screening_t22.md`.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,screening}.py`, `scripts/run_screening.py`, `tests/test_screening.py`, `reports/screening_t22.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `66 passed` (`9` new in `test_screening.py`); `scripts/run_screening.py` -> `valid=862/1001` (B0 `890`, `-28`), non-event episodes `38` (`4.22/yr`, B0 `43`), Apr 2026 first alert `2026-04-04` (`2026-04-05` measured in-channel `790 px`), `wide` Mode A P/R `0.425/0.895`, alerts on labeled `invalid` `6/21` (`0/6` cloud errors -> OmniCloudMask deferred).
+- Problems / open: All `6` remaining labeled-`invalid` alerts are `0.0-0.2%` cloud summer `R135` sunglint scenes (addressed in T2.3).
+
 ### T2.1 PRD P10 evaluation harness for B0 and B1 (2026-12-26)
 - Done: Populated 3,282 Hamrin rain days (`total_gaps=0`) in `data/tpw.db`, built reusable PRD P10 evaluation harness (`eval.py` + `scripts/run_eval.py`, LOYO + past-only splits, dual `wide` metrics, `wide` date spread), logged ADR-006, and generated `reports/eval.md`.
 - Files: `src/tpw/config.py`, `src/tpw/model/{__init__,eval}.py`, `scripts/run_eval.py`, `tests/test_eval.py`, `reports/eval.md`, `docs/decisions.md`, `README.md`, `progress.md`
