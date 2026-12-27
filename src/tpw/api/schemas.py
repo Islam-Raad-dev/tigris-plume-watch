@@ -66,12 +66,17 @@ class RainFlagStatusResponse(BaseModel):
 
 
 class RainDayItem(BaseModel):
-    """One daily rainfall observation with strictly causal 17-day rolling sum."""
+    """One daily rainfall observation with strictly causal 17-day rolling sum.
+
+    `rolling_17d_mm` is `null` whenever the trailing 17-day window fails the availability
+    rule (`< 80%` valid finite days or newest valid reading `> 2` days old) unless the
+    recorded sum already reaches the trigger threshold (`>= 100 mm`).
+    """
 
     date: date
     mm: float | None
     source: str
-    rolling_17d_mm: float
+    rolling_17d_mm: float | None
 
 
 class RainHistoryResponse(BaseModel):

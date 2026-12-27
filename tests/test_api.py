@@ -5,6 +5,9 @@ from __future__ import annotations
 import io
 import json
 import math
+import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -960,3 +963,108 @@ def test_structured_500_error_and_preview_path_traversal_guard(tmp_path: Path) -
         svc.cache_path_for("../escape")
     with pytest.raises(ValueError):
         svc.cache_path_for("bad/scene")
+
+
+def test_preview_write_uses_unique_temp_files_under_concurrency(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache_dir = tmp_path / "preview_cache"
+    barrier = threading.Barrier(2, timeout=5.0)
+    seen_tmp_paths: list[str] = []
+    lock = threading.Lock()
+    real_replace = os.replace
+
+    def synced_fetcher(*args: Any, **kwargs: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        barrier.wait()
+        return _fake_native_rgb_fetcher(*args, **kwargs)
+
+    def spy_replace(src: str | os.PathLike[str], dst: str | os.PathLike[str]) -> None:
+        with lock:
+            seen_tmp_paths.append(str(src))
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", spy_replace)
+    svc = PreviewCacheService(cache_dir, rgb_fetcher=synced_fetcher)
+    assets = {
+        "red": "https://example.test/B04.tif",
+        "green": "https://example.test/B03.tif",
+        "blue": "https://example.test/B02.tif",
+    }
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(
+            svc.get_or_render_preview, scene_id="S2C_38SMB_20260405_0_L2A", assets=assets
+        )
+        f2 = pool.submit(
+            svc.get_or_render_preview, scene_id="S2C_38SMB_20260405_0_L2A", assets=assets
+        )
+        res1, res2 = f1.result(), f2.result()
+
+    assert res1.png_bytes == res2.png_bytes
+    assert len(seen_tmp_paths) == 2
+    assert len(set(seen_tmp_paths)) == 2
+    assert list(cache_dir.glob("*.tmp")) == []
+
+
+def test_rain_rolling_17d_follows_availability_rule_for_missing_and_outdated_days(
+    tmp_path: Path,
+) -> None:
+    db_url = f"sqlite:///{tmp_path / 'rain_gaps.db'}"
+    upgrade_database(db_url)
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+
+    with sf() as s:
+        # Case 1 (June): 13/17 valid days (< 80% = 14/17), 4 missing -> rolling_17d_mm MUST be None
+        for offset in range(17):
+            d = date(2026, 6, 1) + timedelta(days=offset)
+            if offset in {2, 5, 8, 11}:
+                continue  # 4 missing days
+            s.add(RainDay(date=d, mm=1.0, source="era5_archive"))
+
+        # Case 2 (July): 14/17 valid days (exact 80% boundary, newest age 0d) -> numeric 14.0
+        for offset in range(17):
+            d = date(2026, 7, 1) + timedelta(days=offset)
+            if offset in {1, 4, 7}:
+                continue  # 3 missing days -> 14/17 valid
+            s.add(RainDay(date=d, mm=1.0, source="era5_archive"))
+
+        # Case 3 (August): 14/17 valid days BUT last 3 days are null (age = 3d > 2d) -> None
+        for offset in range(17):
+            d = date(2026, 8, 1) + timedelta(days=offset)
+            mm_val: float | None = None if offset >= 14 else 1.0
+            s.add(RainDay(date=d, mm=mm_val, source="era5_archive"))
+
+        # Case 4 (September): only 2/17 valid days, BUT sum >= 100 mm (sticky trigger) -> 120.0
+        s.add(RainDay(date=date(2026, 9, 10), mm=120.0, source="era5_archive"))
+        s.add(RainDay(date=date(2026, 9, 17), mm=0.0, source="era5_archive"))
+        s.commit()
+    engine.dispose()
+
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: date(2026, 9, 17),
+    )
+    client = TestClient(app)
+
+    # Case 1: 13/17 valid -> None (never treats 4+ missing days as 0)
+    r_jun = client.get("/api/v1/rain?from=2026-06-17&to=2026-06-17")
+    assert r_jun.status_code == 200
+    assert r_jun.json()["days"][0]["rolling_17d_mm"] is None
+
+    # Case 2: 14/17 valid and fresh -> 14.0
+    r_jul = client.get("/api/v1/rain?from=2026-07-17&to=2026-07-17")
+    assert r_jul.status_code == 200
+    assert r_jul.json()["days"][0]["rolling_17d_mm"] == pytest.approx(14.0)
+
+    # Case 3: 14/17 valid but newest valid is 3 days old (> 2d) -> None
+    r_aug = client.get("/api/v1/rain?from=2026-08-17&to=2026-08-17")
+    assert r_aug.status_code == 200
+    assert r_aug.json()["days"][0]["rolling_17d_mm"] is None
+
+    # Case 4: sticky-active >= 100 mm preserves triggered rolling sum even with missing days
+    r_sep = client.get("/api/v1/rain?from=2026-09-17&to=2026-09-17")
+    assert r_sep.status_code == 200
+    assert r_sep.json()["days"][0]["rolling_17d_mm"] == pytest.approx(120.0)

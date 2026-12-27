@@ -15,6 +15,7 @@ import io
 import logging
 import os
 import re
+import tempfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -292,9 +293,23 @@ class PreviewCacheService:
         png_bytes = render_true_color_png(red, green, blue)
 
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-        tmp_path.write_bytes(png_bytes)
-        os.replace(tmp_path, path)
+        tmp_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="wb",
+                dir=self.cache_dir,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as tmp_file:
+                tmp_path = Path(tmp_file.name)
+                tmp_file.write(png_bytes)
+                tmp_file.flush()
+            os.replace(tmp_path, path)
+        except BaseException:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+            raise
 
         return PreviewRenderResult(
             png_bytes=png_bytes,

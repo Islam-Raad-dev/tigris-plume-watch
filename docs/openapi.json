@@ -1006,7 +1006,7 @@
         "type": "object"
       },
       "RainDayItem": {
-        "description": "One daily rainfall observation with strictly causal 17-day rolling sum.",
+        "description": "One daily rainfall observation with strictly causal 17-day rolling sum.\n\n`rolling_17d_mm` is `null` whenever the trailing 17-day window fails the availability\nrule (`< 80%` valid finite days or newest valid reading `> 2` days old) unless the\nrecorded sum already reaches the trigger threshold (`>= 100 mm`).",
         "properties": {
           "date": {
             "format": "date",
@@ -1025,8 +1025,15 @@
             "title": "Mm"
           },
           "rolling_17d_mm": {
-            "title": "Rolling 17D Mm",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolling 17D Mm"
           },
           "source": {
             "title": "Source",

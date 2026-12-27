@@ -47,6 +47,8 @@ from tpw.config import (
     HAMRIN_LON,
     NORMAL_NON_SAFETY_NOTE_AR,
     RAIN_GATES_IMAGE_ALERTS_DEFAULT,
+    RAIN_MAX_STALE_DAYS,
+    RAIN_MIN_VALID_FRACTION,
     RAIN_ROLLING_WINDOW_DAYS,
     RAIN_TRIGGER_LOOKBACK_DAYS,
     RAIN_TRIGGER_THRESHOLD_MM,
@@ -586,21 +588,38 @@ def compute_rain_history(
     ]
     summary = evaluate_rain_flag(rain_records_for_summary, summary_as_of)
 
+    min_rolling_valid = math.ceil(RAIN_ROLLING_WINDOW_DAYS * RAIN_MIN_VALID_FRACTION)
     day_items: list[RainDayItem] = []
     for row in rows:
         if effective_from <= row.date <= effective_to:
             window_sum = 0.0
+            valid_in_window = 0
+            newest_valid_date: date | None = None
             for offset in range(RAIN_ROLLING_WINDOW_DAYS):
                 d_prev = row.date - timedelta(days=offset)
                 val = mm_by_date.get(d_prev)
                 if val is not None:
                     window_sum += val
+                    valid_in_window += 1
+                    if newest_valid_date is None or d_prev > newest_valid_date:
+                        newest_valid_date = d_prev
+
+            rounded_sum = round(window_sum, 3)
+            has_coverage = valid_in_window >= min_rolling_valid
+            is_fresh = (
+                newest_valid_date is not None
+                and (row.date - newest_valid_date).days <= RAIN_MAX_STALE_DAYS
+            )
+            is_triggered = rounded_sum >= RAIN_TRIGGER_THRESHOLD_MM
+            rolling_17d: float | None = (
+                rounded_sum if ((has_coverage and is_fresh) or is_triggered) else None
+            )
             day_items.append(
                 RainDayItem(
                     date=row.date,
                     mm=mm_by_date[row.date],
                     source=row.source,
-                    rolling_17d_mm=round(window_sum, 3),
+                    rolling_17d_mm=rolling_17d,
                 )
             )
 
