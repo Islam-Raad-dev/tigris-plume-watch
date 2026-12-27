@@ -180,6 +180,28 @@ MODEL_MIN_DARKENING_RZ: float = 1.5
 DEFAULT_HTTP_TIMEOUT_SECONDS: float = 30.0
 DEFAULT_HTTP_MAX_RETRIES: int = 3
 
+# Active adopted model run ID (origin: ADR-011 Gate G1 owner adoption of M1)
+ACTIVE_MODEL_RUN_ID: str = "m1_iforest_v1"
+
+# Website Arabic display constants kept outside frozen src/tpw/rules/advisory.py
+# Origin: ADR-015 #2 (explicit farmer advisory heading) and ADR-015 #9 (non-safety note on NORMAL)
+ADOPTED_ADVISORY_HEADING_AR: str = "الإرشاد الموجه للمربي"
+NORMAL_NON_SAFETY_NOTE_AR: str = "هذا لا يعني أن الماء آمن."
+
+# On-demand native 10 m true-color map preview constants (origin: ADR-015 #3, ADR-016, ADR-017)
+# Stored in a separate preview cache dir so data/sentinel2_cache/ and F3 features stay untouched.
+# Native 10 m span over CONFLUENCE_BBOX (6,090.8 m x 7,234.8 m) is 609x718 px (height, width).
+# Fixed reflectance stretch matches label_pack.py so clouds/glare remain visibly bright.
+PREVIEW_RESOLUTION_M: int = 10
+PREVIEW_OUT_SHAPE: tuple[int, int] = (718, 609)  # (height_px, width_px)
+PREVIEW_BANDS: tuple[str, ...] = ("red", "green", "blue")
+PREVIEW_STRETCH_LOW: float = 200.0
+PREVIEW_STRETCH_HIGH: float = 3200.0
+PREVIEW_STRETCH_GAMMA: float = 0.85
+PREVIEW_WARP_PAD_DEG: float = 0.002
+PREVIEW_MAP_MIN_ZOOM: int = 11
+PREVIEW_MAP_MAX_ZOOM: int = 15
+
 
 @dataclass(frozen=True, slots=True)
 class DownstreamEta:
@@ -213,6 +235,7 @@ class Settings(BaseSettings):
 
     database_url: str = Field(default="sqlite:///data/tpw.db")
     data_dir: Path = Field(default=Path("data"))
+    preview_cache_dir: Path = Field(default=Path("data/preview_cache"))
     reports_dir: Path = Field(default=Path("reports"))
     log_level: str = Field(default="INFO")
     http_timeout_seconds: float = Field(default=DEFAULT_HTTP_TIMEOUT_SECONDS, gt=0)

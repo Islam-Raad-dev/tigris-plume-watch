@@ -1,0 +1,962 @@
+"""Contract, anti-leakage, preview-isolation, and OpenAPI tests for `/api/v1` (T3.2)."""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from tpw.api.app import create_app
+from tpw.api.preview import PreviewCacheService, PreviewFetchError
+from tpw.config import (
+    ACTIVE_MODEL_RUN_ID,
+    ADOPTED_ADVISORY_HEADING_AR,
+    CHECK_NOW_MIN_PLUME_WIDTH,
+    CONFLUENCE_BBOX,
+    DOWNSTREAM_WATER_POLYGON_WGS84,
+    NORMAL_NON_SAFETY_NOTE_AR,
+    PREVIEW_OUT_SHAPE,
+    RAIN_TRIGGER_THRESHOLD_MM,
+    UPSTREAM_WATER_POLYGON_WGS84,
+)
+from tpw.db import (
+    Feature,
+    Label,
+    ModelRun,
+    RainDay,
+    Scene,
+    create_db_engine,
+    make_session_factory,
+    upgrade_database,
+)
+from tpw.process.features import FEATURE_VERSION_F3
+from tpw.rules.eta import ETA_EXPIRED_AR
+
+
+def _make_f3_values(
+    *,
+    acquired_date: date,
+    valid: bool = True,
+    reject_reason: str | None = None,
+    dn_over_up: float = 0.98,
+    ndti_shift: float = 0.01,
+    plume_width_fraction: float | None = 0.08,
+    orbit: str = "R135",
+    platform: str = "sentinel-2b",
+    rain_sum_17d: float = 10.0,
+    rain_sum_30d: float = 15.0,
+    b1_rain_alert: bool = False,
+) -> dict[str, Any]:
+    month = acquired_date.month
+    doy = acquired_date.timetuple().tm_yday
+    rad = 2.0 * math.pi * (month - 1) / 12.0
+    darkening_pct = (1.0 - dn_over_up) * 100.0 if valid else None
+    return {
+        "acquired_date": acquired_date.isoformat(),
+        "valid": valid,
+        "reject_reason": reject_reason,
+        "up_px": 700 if valid else 0,
+        "dn_px": 750 if valid else 0,
+        "aoi_scl_invalid_frac": 0.01 if valid else 0.70,
+        "dn_reach_shadow_frac": 0.01 if valid else 0.05,
+        "up_br": 1400.0 if valid else None,
+        "dn_br": 1400.0 * dn_over_up if valid else None,
+        "dn_over_up": dn_over_up if valid else None,
+        "darkening_pct": darkening_pct,
+        "rz_dark": round((0.985 - dn_over_up) / 0.105, 4) if valid else None,
+        "b0_prep_alert": bool(valid and dn_over_up < 0.80),
+        "up_swir_med": 300.0 if valid else None,
+        "dn_swir_med": 305.0 if valid else None,
+        "delta_swir": 5.0 if valid else None,
+        "up_ndti": 0.05 if valid else None,
+        "dn_ndti": (0.05 + ndti_shift) if valid else None,
+        "ndti_shift": ndti_shift if valid else None,
+        "plume_width_fraction": plume_width_fraction if valid else None,
+        "plume_width_mean": plume_width_fraction if valid else None,
+        "plume_width_p75": plume_width_fraction if valid else None,
+        "contiguous_width_fraction": plume_width_fraction if valid else None,
+        "west_half_dark_fraction": plume_width_fraction if valid else None,
+        "east_half_dark_fraction": plume_width_fraction if valid else None,
+        "east_bank_width_fraction": plume_width_fraction if valid else None,
+        "median_transect_water_px": 18.0 if valid else None,
+        "month": month,
+        "day_of_year": doy,
+        "month_sin": round(math.sin(rad), 6),
+        "month_cos": round(math.cos(rad), 6),
+        "platform": platform,
+        "orbit": orbit,
+        "is_orbit_r135": 1 if orbit == "R135" else 0,
+        "cloud_pct": 1.0 if valid else 85.0,
+        "rain_sum_7d": 5.0,
+        "rain_sum_17d": rain_sum_17d,
+        "rain_sum_30d": rain_sum_30d,
+        "rain_peak_17d_in_prior_14d": rain_sum_17d,
+        "b1_rain_alert": b1_rain_alert,
+    }
+
+
+def _seed_synthetic_db(db_url: str) -> None:
+    """Create a rich, fast, fully deterministic synthetic SQLite fixture for API tests."""
+    upgrade_database(db_url)
+    engine = create_db_engine(db_url)
+    session_factory = make_session_factory(engine)
+
+    with session_factory() as session:
+        session.add(
+            ModelRun(
+                id=ACTIVE_MODEL_RUN_ID,
+                params={"algorithm": "IsolationForest", "name": "M1"},
+                train_range="2024-01-01..2026-04-30 (test fixture)",
+            )
+        )
+
+        # 36 normal historical training scenes across 2024-2025 so M1 fits stably
+        rng = np.random.default_rng(42)
+        base_start = date(2024, 1, 5)
+        for idx in range(36):
+            d = base_start + timedelta(days=idx * 18)
+            sid = f"S2B_38SMB_{d.strftime('%Y%m%d')}_0_L2A"
+            ratio = float(np.clip(0.98 + rng.normal(0.0, 0.025), 0.90, 1.05))
+            ndti = float(np.clip(0.01 + rng.normal(0.0, 0.01), -0.02, 0.04))
+            orbit = "R135" if idx % 2 == 0 else "R092"
+            session.add(
+                Scene(
+                    id=sid,
+                    acquired_at=datetime(d.year, d.month, d.day, 8, 0, tzinfo=UTC),
+                    platform="sentinel-2b",
+                    cloud=2.0,
+                    valid=True,
+                    reject_reason=None,
+                    orbit=orbit,
+                    assets_json={
+                        "red": f"https://example.test/{sid}/B04.tif",
+                        "green": f"https://example.test/{sid}/B03.tif",
+                        "blue": f"https://example.test/{sid}/B02.tif",
+                    },
+                )
+            )
+            session.flush()
+            session.add(
+                Feature(
+                    scene_id=sid,
+                    version=FEATURE_VERSION_F3,
+                    values=_make_f3_values(
+                        acquired_date=d,
+                        valid=True,
+                        dn_over_up=ratio,
+                        ndti_shift=ndti,
+                        plume_width_fraction=0.05,
+                        orbit=orbit,
+                    ),
+                )
+            )
+
+        # One legacy requester-pays .jp2 ERR scene (simulating 2018 historical ERR rows)
+        jp2_id = "S2B_38SMB_20180320_1_L2A"
+        session.add(
+            Scene(
+                id=jp2_id,
+                acquired_at=datetime(2018, 3, 20, 7, 56, tzinfo=UTC),
+                platform="sentinel-2b",
+                cloud=0.5,
+                valid=False,
+                reject_reason="ERR: requester pays .jp2",
+                orbit="R135",
+                assets_json={
+                    "red": "s3://sentinel-s2-l2a/tiles/B04.jp2",
+                    "green": "s3://sentinel-s2-l2a/tiles/B03.jp2",
+                    "blue": "s3://sentinel-s2-l2a/tiles/B02.jp2",
+                },
+            )
+        )
+        session.flush()
+        session.add(
+            Feature(
+                scene_id=jp2_id,
+                version=FEATURE_VERSION_F3,
+                values=_make_f3_values(
+                    acquired_date=date(2018, 3, 20),
+                    valid=False,
+                    reject_reason="ERR: requester pays .jp2",
+                ),
+            )
+        )
+
+        # Pre-April valid normal scene (2026-03-28)
+        pre_apr_id = "S2A_38SMB_20260328_0_L2A"
+        session.add(
+            Scene(
+                id=pre_apr_id,
+                acquired_at=datetime(2026, 3, 28, 7, 50, tzinfo=UTC),
+                platform="sentinel-2a",
+                cloud=1.5,
+                valid=True,
+                reject_reason=None,
+                orbit="R135",
+                assets_json={
+                    "red": f"https://example.test/{pre_apr_id}/B04.tif",
+                    "green": f"https://example.test/{pre_apr_id}/B03.tif",
+                    "blue": f"https://example.test/{pre_apr_id}/B02.tif",
+                },
+            )
+        )
+        session.flush()
+        session.add(
+            Feature(
+                scene_id=pre_apr_id,
+                version=FEATURE_VERSION_F3,
+                values=_make_f3_values(
+                    acquired_date=date(2026, 3, 28),
+                    valid=True,
+                    dn_over_up=0.97,
+                    ndti_shift=0.01,
+                    plume_width_fraction=0.04,
+                ),
+            )
+        )
+
+        # April 2026 key scenes:
+        # 2026-04-05: strong wide dark plume -> CHECK_NOW
+        # 2026-04-07: strong wide dark plume -> CHECK_NOW
+        # 2026-04-12: scene.valid=True (legacy B0), BUT f3_v1 valid=False (SKIP_CLOUD_SCL)
+        # 2026-04-17: normal clear scene -> NORMAL (once rain subsides)
+        # 2026-04-29: no overpass for 12 days -> STALE (and 2026-04-30 rejected glint while stale)
+        apr_specs: list[tuple[str, date, bool, bool, str | None, float, float, float | None]] = [
+            ("S2C_38SMB_20260405_0_L2A", date(2026, 4, 5), True, True, None, 0.56, 0.22, 0.93),
+            ("S2B_38SMB_20260407_1_L2A", date(2026, 4, 7), True, True, None, 0.60, 0.18, 0.79),
+            (
+                "S2C_38SMB_20260412_0_L2A",
+                date(2026, 4, 12),
+                True,  # legacy B0 scene.valid=True to verify API trusts f3_v1!
+                False,
+                "SKIP_CLOUD_SCL",
+                0.95,
+                0.01,
+                None,
+            ),
+            ("S2B_38SMB_20260417_0_L2A", date(2026, 4, 17), True, True, None, 0.96, 0.01, 0.20),
+            (
+                "S2B_38SMB_20260430_0_L2A",
+                date(2026, 4, 30),
+                True,  # legacy B0 scene.valid=True
+                False,
+                "SKIP_GLINT_ASYMMETRIC",
+                0.90,
+                0.01,
+                None,
+            ),
+        ]
+        for sid, d, legacy_valid, f3_valid, rej, ratio, ndti, pw in apr_specs:
+            session.add(
+                Scene(
+                    id=sid,
+                    acquired_at=datetime(d.year, d.month, d.day, 8, 0, tzinfo=UTC),
+                    platform="sentinel-2c",
+                    cloud=2.0 if f3_valid else 70.0,
+                    valid=legacy_valid,
+                    reject_reason=None,
+                    orbit="R135",
+                    assets_json={
+                        "red": f"https://example.test/{sid}/B04.tif",
+                        "green": f"https://example.test/{sid}/B03.tif",
+                        "blue": f"https://example.test/{sid}/B02.tif",
+                    },
+                )
+            )
+            session.flush()
+            session.add(
+                Feature(
+                    scene_id=sid,
+                    version=FEATURE_VERSION_F3,
+                    values=_make_f3_values(
+                        acquired_date=d,
+                        valid=f3_valid,
+                        reject_reason=rej,
+                        dn_over_up=ratio,
+                        ndti_shift=ndti,
+                        plume_width_fraction=pw,
+                    ),
+                )
+            )
+
+        # Daily rainfall from 2026-03-01..2026-04-30:
+        # Heavy storm on 2026-03-22 (130 mm) -> active B1 flag from Mar 22 through Apr 20.
+        # 17d sum stays >= 100 through Apr 7, then 14d lookback holds through Apr 20; Apr 21+ off.
+        cur = date(2026, 3, 1)
+        while cur <= date(2026, 4, 30):
+            mm = 130.0 if cur == date(2026, 3, 22) else 0.5
+            session.add(RainDay(date=cur, mm=mm, source="era5_archive"))
+            cur += timedelta(days=1)
+
+        session.commit()
+    engine.dispose()
+
+
+def _fake_native_rgb_fetcher(
+    assets: dict[str, str],
+    *,
+    bbox: tuple[float, float, float, float],
+    out_shape: tuple[int, int],
+    timeout_seconds: float,
+    max_retries: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    del assets, bbox, timeout_seconds, max_retries
+    h, w = out_shape
+    red = np.full((h, w), 1400.0, dtype=np.float32)
+    green = np.full((h, w), 1600.0, dtype=np.float32)
+    blue = np.full((h, w), 1100.0, dtype=np.float32)
+    return red, green, blue
+
+
+def test_health_endpoint_reports_db_counts_and_freshness(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: date(2026, 4, 17),
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    client = TestClient(app)
+
+    resp = client.get("/api/v1/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert body["database_ok"] is True
+    assert body["scene_count"] == 43  # 36 + 1 jp2 + 1 pre-apr + 5 apr
+    assert body["valid_scene_count"] == 40  # excludes jp2, Apr 12, Apr 30 via f3_v1
+    assert body["rain_day_count"] == 61
+    assert body["active_model_run_id"] == ACTIVE_MODEL_RUN_ID
+    assert body["latest_rain_date"] == "2026-04-30"
+    acq_ts = body["latest_scene_acquired_at"]
+    assert acq_ts.endswith("Z") or acq_ts.endswith("+00:00")
+    assert body["preview_cache_count"] == 0
+
+
+def test_status_empty_db_returns_stale_never_normal(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'empty.db'}"
+    upgrade_database(db_url)
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: date(2026, 4, 21),
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    client = TestClient(app)
+
+    resp = client.get("/api/v1/status")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["mode"] == "live"
+    assert body["state"] == "STALE"
+    assert body["is_stale"] is True
+    assert body["is_safe_claim"] is False
+    assert body["non_safety_note_ar"] is None
+    assert body["latest_valid_scene_id"] is None
+    assert "NO_VALID_IMAGE_EVER" in body["reasons"]
+    assert body["rain_data_available"] is False
+    assert body["rain_sum_17d_mm"] is None
+    assert body["rain_peak_17d_in_prior_14d_mm"] is None
+    assert body["rain_status"]["data_unavailable_reason"] == "NO_RAIN_DATA"
+    assert body["eta"] is None
+    assert body["advisory_heading_ar"] == ADOPTED_ADVISORY_HEADING_AR
+    assert "لا يتنبأ بنفوق الأسماك" in body["advisory"]["disclaimer_ar"]
+
+
+def test_status_all_operational_states_and_safeguards(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+    current_day = {"d": date(2026, 4, 1)}
+
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: current_day["d"],
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    client = TestClient(app)
+
+    # 1. WATCH (fresh image 2026-03-28, age 4d, active Hamrin rain >= 100 mm)
+    r_watch = client.get("/api/v1/status")
+    assert r_watch.status_code == 200
+    b_watch = r_watch.json()
+    assert b_watch["state"] == "WATCH"
+    assert b_watch["is_stale"] is False
+    assert b_watch["rain_flag_active"] is True
+    assert b_watch["rain_data_available"] is True
+    assert b_watch["eta"] is None
+    assert b_watch["non_safety_note_ar"] is None
+
+    # 2. WATCH + STALE (2026-04-04: latest valid 2026-03-28 is 7d old, rain still active)
+    current_day["d"] = date(2026, 4, 4)
+    b_ws = client.get("/api/v1/status").json()
+    assert b_ws["state"] == "WATCH"
+    assert b_ws["is_stale"] is True
+    assert b_ws["plume_width_fraction"] is None
+    assert "IMAGE_STALE_DURING_WATCH" in b_ws["reasons"]
+
+    # 3. CHECK_NOW same-day (2026-04-05) -> active non-expired ETA windows
+    current_day["d"] = date(2026, 4, 5)
+    b_cn = client.get("/api/v1/status").json()
+    assert b_cn["state"] == "CHECK_NOW"
+    assert b_cn["is_anomalous"] is True
+    assert b_cn["is_wide"] is True
+    assert b_cn["plume_width_fraction"] == pytest.approx(0.93)
+    assert b_cn["plume_width_threshold"] == CHECK_NOW_MIN_PLUME_WIDTH
+    assert b_cn["non_safety_note_ar"] is None
+    assert b_cn["eta"] is not None
+    assert b_cn["eta"]["all_expired"] is False
+    assert len(b_cn["eta"]["stations"]) == 5
+    assert b_cn["advisory_heading_ar"] == ADOPTED_ADVISORY_HEADING_AR
+
+    # 4. CHECK_NOW carried with same-day rejected pass & all ETA windows expired (2026-04-12)
+    current_day["d"] = date(2026, 4, 12)
+    b_cn_exp = client.get("/api/v1/status").json()
+    assert b_cn_exp["state"] == "CHECK_NOW"
+    assert b_cn_exp["latest_valid_scene_id"] == "S2B_38SMB_20260407_1_L2A"
+    assert b_cn_exp["latest_attempted_scene_id"] == "S2C_38SMB_20260412_0_L2A"
+    assert b_cn_exp["latest_attempted_reject_reason"] == "SKIP_CLOUD_SCL"
+    assert b_cn_exp["latest_attempted_reject_reason_ar"] == "غيوم تغطي ممر النهر"
+    assert b_cn_exp["eta"]["all_expired"] is True
+    assert b_cn_exp["eta"]["stations"] == []
+    assert b_cn_exp["eta"]["expired_notice_ar"] == ETA_EXPIRED_AR
+    assert ETA_EXPIRED_AR in b_cn_exp["advisory"]["eta_summary_ar"]
+
+    # 5. NORMAL (2026-04-21: valid 2026-04-17 age 4d, rain flag inactive)
+    current_day["d"] = date(2026, 4, 21)
+    b_norm = client.get("/api/v1/status").json()
+    assert b_norm["state"] == "NORMAL"
+    assert b_norm["is_safe_claim"] is False
+    assert b_norm["non_safety_note_ar"] == NORMAL_NON_SAFETY_NOTE_AR
+    assert b_norm["eta"] is None
+    assert "دون عتبة الترقّب" in b_norm["advisory"]["reason_ar"]
+
+    # 6. STALE (2026-04-26: latest valid 2026-04-17 is 9d old, rain flag inactive)
+    current_day["d"] = date(2026, 4, 26)
+    b_stale = client.get("/api/v1/status").json()
+    assert b_stale["state"] == "STALE"
+    assert b_stale["is_stale"] is True
+    assert b_stale["plume_width_fraction"] is None
+    assert "NO_VALID_IMAGE_7D" in b_stale["reasons"]
+
+    # 7. NORMAL with outdated rain (3d old: 14/17 valid -> RAIN_DATA_OUTDATED)
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as s:
+        s.query(RainDay).filter(RainDay.date >= date(2026, 4, 19)).delete()
+        s.commit()
+    engine.dispose()
+
+    current_day["d"] = date(2026, 4, 21)
+    b_norain = client.get("/api/v1/status").json()
+    assert b_norain["state"] == "NORMAL"
+    assert b_norain["rain_data_available"] is False
+    assert b_norain["rain_sum_17d_mm"] is None
+    assert b_norain["rain_peak_17d_in_prior_14d_mm"] is None
+    assert b_norain["rain_status"]["data_unavailable_reason"] == "RAIN_DATA_OUTDATED"
+    assert "دون عتبة الترقّب" not in b_norain["advisory"]["reason_ar"]
+
+    # 8. Outdated AND <80% trailing window (4d missing: 13/17 valid) -> OUTDATED_AND_MISSING
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as s:
+        s.query(RainDay).filter(RainDay.date >= date(2026, 4, 18)).delete()
+        s.commit()
+    engine.dispose()
+
+    b_norain2 = client.get("/api/v1/status").json()
+    assert b_norain2["rain_data_available"] is False
+    assert b_norain2["rain_status"]["data_unavailable_reason"] == "RAIN_DATA_OUTDATED_AND_MISSING"
+
+    # 9. Sticky-active WATCH with outdated/missing rain preserves WATCH & recorded peak (ADR-013)
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as s:
+        s.query(RainDay).filter(RainDay.date >= date(2026, 3, 25)).delete()
+        s.commit()
+    engine.dispose()
+
+    current_day["d"] = date(2026, 4, 1)
+    b_sticky = client.get("/api/v1/status").json()
+    assert b_sticky["state"] == "WATCH"
+    assert b_sticky["rain_flag_active"] is True
+    assert b_sticky["rain_data_available"] is False
+    assert b_sticky["rain_peak_17d_in_prior_14d_mm"] >= 130.0
+    assert b_sticky["rain_status"]["peak_17d_in_prior_14d_mm"] >= 130.0
+
+    # 10. Structured 422 validation error carries Arabic message_ar
+    r_val = client.get("/api/v1/observations?limit=0")
+    assert r_val.status_code == 422
+    assert r_val.json()["error_code"] == "VALIDATION_ERROR"
+    assert r_val.json()["message_ar"]
+
+
+def test_observations_list_filtering_detail_and_404_errors(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: date(2026, 4, 30),
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    client = TestClient(app)
+
+    # Filter April 2026 rejected scenes (must use f3_v1 validity, NOT legacy scene.valid)
+    r_rej = client.get("/api/v1/observations?from=2026-04-01&to=2026-04-30&valid=false")
+    assert r_rej.status_code == 200
+    b_rej = r_rej.json()
+    assert b_rej["total"] == 2
+    assert [it["scene_id"] for it in b_rej["items"]] == [
+        "S2B_38SMB_20260430_0_L2A",
+        "S2C_38SMB_20260412_0_L2A",
+    ]
+    assert b_rej["items"][0]["reject_reason"] == "SKIP_GLINT_ASYMMETRIC"
+    assert b_rej["items"][0]["reject_reason_ar"] == "انعكاس شمس غير متماثل على سطح المياه"
+    assert b_rej["items"][1]["reject_reason"] == "SKIP_CLOUD_SCL"
+    assert b_rej["items"][1]["reject_reason_ar"] == "غيوم تغطي ممر النهر"
+
+    # Limit pagination & newest-first order
+    r_lim = client.get("/api/v1/observations?from=2026-04-01&to=2026-04-30&limit=2")
+    assert r_lim.status_code == 200
+    assert r_lim.json()["total"] == 5
+    assert len(r_lim.json()["items"]) == 2
+
+    # Empty date window returns 200 with empty list
+    r_empty = client.get("/api/v1/observations?from=2020-01-01&to=2020-01-31")
+    assert r_empty.status_code == 200
+    assert r_empty.json()["items"] == []
+    assert r_empty.json()["total"] == 0
+
+    # Invalid date range (from > to) -> structured 422 JSON with message_ar
+    r_bad = client.get("/api/v1/observations?from=2026-04-30&to=2026-04-01")
+    assert r_bad.status_code == 422
+    assert r_bad.json()["error_code"] == "INVALID_DATE_RANGE"
+    assert r_bad.json()["message_ar"]
+
+    # Observation detail
+    r_det = client.get("/api/v1/observations/S2C_38SMB_20260405_0_L2A")
+    assert r_det.status_code == 200
+    det = r_det.json()
+    assert det["scene_id"] == "S2C_38SMB_20260405_0_L2A"
+    assert det["valid"] is True
+    assert det["feature_version"] == FEATURE_VERSION_F3
+    assert det["features"]["plume_width_fraction"] == pytest.approx(0.93)
+    assert det["model_run_id"] == ACTIVE_MODEL_RUN_ID
+    assert det["preview"]["resolution_m"] == 10
+    assert det["preview"]["band_composition"] == "true_color_rgb"
+    assert det["preview"]["bounds_wgs84"] == list(CONFLUENCE_BBOX)
+    assert det["preview"]["height_px"] == PREVIEW_OUT_SHAPE[0]
+    assert det["preview"]["width_px"] == PREVIEW_OUT_SHAPE[1]
+    assert det["preview"]["cached"] is False
+
+    # Unknown observation -> structured 404 JSON with message_ar
+    r_404 = client.get("/api/v1/observations/UNKNOWN_SCENE_999")
+    assert r_404.status_code == 404
+    err = r_404.json()
+    assert err["error_code"] == "OBSERVATION_NOT_FOUND"
+    assert err["message_ar"]
+
+
+def test_preview_on_demand_native_10m_caching_isolation_and_errors(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+    preview_cache_dir = tmp_path / "preview_cache"
+
+    # Sentinel-2 model cache sentinel file to prove preview rendering NEVER touches it
+    model_cache_dir = tmp_path / "sentinel2_cache" / "S2C_38SMB_20260405_0_L2A"
+    model_cache_dir.mkdir(parents=True)
+    manifest_file = model_cache_dir / "manifest.json"
+    manifest_original = json.dumps({"bands": ["green", "red", "nir", "scl", "swir16"]})
+    manifest_file.write_text(manifest_original, encoding="utf-8")
+
+    fetch_calls: list[str] = []
+
+    def counting_fetcher(
+        assets: dict[str, str],
+        *,
+        bbox: tuple[float, float, float, float],
+        out_shape: tuple[int, int],
+        timeout_seconds: float,
+        max_retries: int,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        fetch_calls.append(assets["blue"])
+        return _fake_native_rgb_fetcher(
+            assets,
+            bbox=bbox,
+            out_shape=out_shape,
+            timeout_seconds=timeout_seconds,
+            max_retries=max_retries,
+        )
+
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=preview_cache_dir,
+        today_fn=lambda: date(2026, 4, 17),
+        rgb_fetcher=counting_fetcher,
+    )
+    client = TestClient(app)
+    sid = "S2C_38SMB_20260405_0_L2A"
+
+    # 1. Inspecting detail or ?format=json MUST NOT download bands (strictly on-demand!)
+    assert client.get(f"/api/v1/observations/{sid}").status_code == 200
+    meta_before = client.get(f"/api/v1/observations/{sid}/preview?format=json")
+    assert meta_before.status_code == 200
+    assert meta_before.json()["cached"] is False
+    assert meta_before.json()["resolution_m"] == 10
+    assert meta_before.json()["band_composition"] == "true_color_rgb"
+    assert len(fetch_calls) == 0
+
+    # 2. First image view fetches native 10 m RGB once and caches PNG in preview_cache_dir
+    r1 = client.get(f"/api/v1/observations/{sid}/preview")
+    assert r1.status_code == 200
+    assert r1.headers["content-type"] == "image/png"
+    assert r1.headers["x-tpw-cache-status"] == "MISS"
+    assert r1.headers["x-tpw-resolution-m"] == "10"
+    assert r1.headers["x-tpw-band-composition"] == "true_color_rgb"
+    assert r1.headers["x-tpw-bounds-wgs84"] == "44.475,33.19,44.54,33.255"
+    assert len(fetch_calls) == 1
+
+    img = Image.open(io.BytesIO(r1.content))
+    assert img.mode == "RGB"
+    assert img.size == (PREVIEW_OUT_SHAPE[1], PREVIEW_OUT_SHAPE[0])  # (width, height) = (609, 718)
+
+    # 3. Second view is served from separate preview cache with ZERO network/fetcher calls
+    r2 = client.get(f"/api/v1/observations/{sid}/preview")
+    assert r2.status_code == 200
+    assert r2.headers["x-tpw-cache-status"] == "HIT"
+    assert r2.content == r1.content
+    assert len(fetch_calls) == 1
+
+    # 4. Separate cache isolation check: model cache untouched!
+    assert list(model_cache_dir.iterdir()) == [manifest_file]
+    assert manifest_file.read_text(encoding="utf-8") == manifest_original
+
+    # 5. Ephemeral disk wipe recovery: clearing preview_cache_dir re-fetches cleanly on next view
+    for cached_file in preview_cache_dir.glob("*.png"):
+        cached_file.unlink()
+    r3 = client.get(f"/api/v1/observations/{sid}/preview")
+    assert r3.status_code == 200
+    assert r3.headers["x-tpw-cache-status"] == "MISS"
+    assert len(fetch_calls) == 2
+
+    # 6. Historical .jp2 scene returns structured 404 PREVIEW_UNAVAILABLE
+    r_jp2 = client.get("/api/v1/observations/S2B_38SMB_20180320_1_L2A/preview")
+    assert r_jp2.status_code == 404
+    assert r_jp2.json()["error_code"] == "PREVIEW_UNAVAILABLE"
+    assert r_jp2.json()["message_ar"]
+
+    # 7. Unknown scene returns structured 404 OBSERVATION_NOT_FOUND
+    r_missing = client.get("/api/v1/observations/NO_SUCH_SCENE/preview")
+    assert r_missing.status_code == 404
+    assert r_missing.json()["error_code"] == "OBSERVATION_NOT_FOUND"
+
+    # 8. Upstream network outage returns structured 503 PREVIEW_FETCH_FAILED
+    def failing_fetcher(*args: Any, **kwargs: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        raise PreviewFetchError("S3 timeout")
+
+    app_down = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache_empty",
+        today_fn=lambda: date(2026, 4, 17),
+        rgb_fetcher=failing_fetcher,
+    )
+    r_503 = TestClient(app_down).get(f"/api/v1/observations/{sid}/preview")
+    assert r_503.status_code == 503
+    assert r_503.json()["error_code"] == "PREVIEW_FETCH_FAILED"
+    assert r_503.json()["message_ar"]
+
+
+def test_river_geometry_returns_valid_geojson_with_no_plume_outline(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    upgrade_database(db_url)
+    app = create_app(database_url=db_url, preview_cache_dir=tmp_path / "preview_cache")
+    client = TestClient(app)
+
+    resp = client.get("/api/v1/geometry/river")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["type"] == "FeatureCollection"
+    assert body["plume_outline_included"] is False
+    assert body["bbox"] == list(CONFLUENCE_BBOX)
+    feature_ids = [f["id"] for f in body["features"]]
+    assert feature_ids == ["aoi_bbox", "upstream_tigris", "downstream_tigris"]
+    for feat in body["features"]:
+        assert "plume" not in feat["id"].lower()
+        assert "outline" not in feat["id"].lower()
+        ring = feat["geometry"]["coordinates"][0]
+        assert ring[0] == ring[-1]  # closed GeoJSON linear ring
+
+    up_ring = body["features"][1]["geometry"]["coordinates"][0]
+    dn_ring = body["features"][2]["geometry"]["coordinates"][0]
+    assert [tuple(pt) for pt in up_ring] == list(UPSTREAM_WATER_POLYGON_WGS84)
+    assert [tuple(pt) for pt in dn_ring] == list(DOWNSTREAM_WATER_POLYGON_WGS84)
+
+
+def test_rain_endpoint_strictly_causal_rolling_sum_and_summary(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: date(2026, 4, 30),
+    )
+    client = TestClient(app)
+
+    r1 = client.get("/api/v1/rain?from=2026-03-20&to=2026-04-05")
+    assert r1.status_code == 200
+    b1 = r1.json()
+    assert b1["threshold_mm"] == RAIN_TRIGGER_THRESHOLD_MM
+    assert b1["summary"]["is_active"] is True
+    assert b1["summary"]["data_available"] is True
+    assert b1["summary"]["peak_17d_in_prior_14d_mm"] >= 130.0
+    assert len(b1["days"]) == 17
+    by_day = {d["date"]: d for d in b1["days"]}
+    assert by_day["2026-03-21"]["rolling_17d_mm"] < 20.0
+    assert by_day["2026-03-22"]["rolling_17d_mm"] >= 130.0
+
+    # Anti-leakage check: adding huge rain after 2026-04-05 must not change 2026-03-20..2026-04-05
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as s:
+        s.add(RainDay(date=date(2026, 5, 1), mm=999.0, source="forecast_recent"))
+        s.commit()
+    engine.dispose()
+
+    r2 = client.get("/api/v1/rain?from=2026-03-20&to=2026-04-05")
+    assert r2.status_code == 200
+    assert r2.json() == b1
+
+    # Invalid range -> 422 structured JSON
+    r_bad = client.get("/api/v1/rain?from=2026-04-10&to=2026-04-01")
+    assert r_bad.status_code == 422
+    assert r_bad.json()["error_code"] == "INVALID_DATE_RANGE"
+
+
+def test_eta_endpoint_hours_only_default_and_expiry_modes(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    upgrade_database(db_url)
+    app = create_app(database_url=db_url, preview_cache_dir=tmp_path / "preview_cache")
+    client = TestClient(app)
+
+    # Default hours-only (for Travel Time page per ADR-015 #5)
+    r_def = client.get("/api/v1/eta")
+    assert r_def.status_code == 200
+    b_def = r_def.json()
+    assert b_def["is_approximate"] is True
+    assert b_def["is_calibrated"] is False
+    assert b_def["all_expired"] is False
+    assert b_def["expired_count"] == 0
+    assert b_def["expired_notice_ar"] is None
+    assert len(b_def["stations"]) == 5
+    for st in b_def["stations"]:
+        assert st["estimated_arrival_start_baghdad"] is None
+        assert st["estimated_arrival_end_baghdad"] is None
+
+    # Partial expiry
+    r_part = client.get("/api/v1/eta?reference_utc=2026-04-05T08:00:00Z&as_of_date=2026-04-07")
+    assert r_part.status_code == 200
+    b_part = r_part.json()
+    assert b_part["expired_count"] >= 1
+    assert b_part["all_expired"] is False
+    assert all(st["estimated_arrival_end_baghdad"] is not None for st in b_part["stations"])
+
+    # All expired
+    r_exp = client.get("/api/v1/eta?reference_utc=2026-04-05T08:00:00Z&as_of_date=2026-04-12")
+    assert r_exp.status_code == 200
+    b_exp = r_exp.json()
+    assert b_exp["all_expired"] is True
+    assert b_exp["expired_count"] == 5
+    assert b_exp["stations"] == []
+    assert b_exp["expired_notice_ar"] == ETA_EXPIRED_AR
+
+
+def test_april_2026_replay_strictly_causal_and_adr015_contract(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+    app = create_app(database_url=db_url, preview_cache_dir=tmp_path / "preview_cache")
+    client = TestClient(app)
+
+    r1 = client.get("/api/v1/replay/april-2026")
+    assert r1.status_code == 200
+    body = r1.json()
+    assert body["event_id"] == "april-2026"
+    assert body["strictly_causal"] is True
+    assert body["total_days"] == 30
+    assert len(body["days"]) == 30
+    by_day = {d["date"]: d for d in body["days"]}
+
+    # Apr 1: WATCH carrying 2026-03-28 (age 4d)
+    assert by_day["2026-04-01"]["state"] == "WATCH"
+    assert by_day["2026-04-01"]["is_carried_state"] is True
+    assert by_day["2026-04-01"]["day_observation_kind"] == "carried_no_overpass"
+
+    # Apr 5: new valid wide dark scene -> CHECK_NOW + ETA
+    assert by_day["2026-04-05"]["state"] == "CHECK_NOW"
+    assert by_day["2026-04-05"]["is_new_valid_image"] is True
+    assert by_day["2026-04-05"]["day_observation_kind"] == "new_valid_scene"
+    assert by_day["2026-04-05"]["eta"] is not None
+    assert by_day["2026-04-05"]["advisory_heading_ar"] == ADOPTED_ADVISORY_HEADING_AR
+
+    # Apr 12: carried CHECK_NOW stays visible alongside same-day rejected pass (ADR-015 #6)
+    apr12 = by_day["2026-04-12"]
+    assert apr12["state"] == "CHECK_NOW"
+    assert apr12["is_carried_state"] is True
+    assert apr12["day_observation_kind"] == "carried_with_rejected_scene"
+    assert apr12["same_day_scene"] is not None
+    assert apr12["same_day_scene"]["scene_id"] == "S2C_38SMB_20260412_0_L2A"
+    assert apr12["same_day_scene"]["valid"] is False
+    assert apr12["same_day_scene"]["reject_reason"] == "SKIP_CLOUD_SCL"
+    assert apr12["same_day_scene"]["reject_reason_ar"] == "غيوم تغطي ممر النهر"
+
+    # Apr 21: NORMAL with non-safety note
+    assert by_day["2026-04-21"]["state"] == "NORMAL"
+    assert by_day["2026-04-21"]["non_safety_note_ar"] == NORMAL_NON_SAFETY_NOTE_AR
+
+    # Apr 25: STALE distinct from no-data (2026-04-17 is 8d old, rain inactive)
+    assert by_day["2026-04-25"]["state"] == "STALE"
+    assert by_day["2026-04-25"]["is_stale"] is True
+    assert by_day["2026-04-25"]["day_observation_kind"] == "stale_no_overpass"
+
+    # Apr 30: STALE with same-day rejected glint pass
+    assert by_day["2026-04-30"]["state"] == "STALE"
+    assert by_day["2026-04-30"]["day_observation_kind"] == "stale_with_rejected_scene"
+    assert by_day["2026-04-30"]["same_day_scene"]["reject_reason"] == "SKIP_GLINT_ASYMMETRIC"
+
+    # ANTI-LEAKAGE TEST 1: Inject extreme May 2026 scene, May rain, AND labels -> ZERO change!
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as s:
+        s.add(
+            Scene(
+                id="S2A_38SMB_20260505_0_L2A",
+                acquired_at=datetime(2026, 5, 5, 8, 0, tzinfo=UTC),
+                platform="sentinel-2a",
+                cloud=0.0,
+                valid=True,
+                orbit="R135",
+            )
+        )
+        s.flush()
+        s.add(
+            Feature(
+                scene_id="S2A_38SMB_20260505_0_L2A",
+                version=FEATURE_VERSION_F3,
+                values=_make_f3_values(
+                    acquired_date=date(2026, 5, 5),
+                    valid=True,
+                    dn_over_up=0.20,
+                    ndti_shift=0.90,
+                    plume_width_fraction=1.0,
+                ),
+            )
+        )
+        s.add(RainDay(date=date(2026, 5, 1), mm=500.0, source="forecast_recent"))
+        s.add(
+            Label(
+                scene_id="S2C_38SMB_20260405_0_L2A",
+                pass_num=1,
+                cls="normal",
+                labeled_at=datetime(2026, 5, 1, 0, 0, tzinfo=UTC),
+                source="test_adversarial",
+            )
+        )
+        s.commit()
+    engine.dispose()
+
+    r_after_may = client.get("/api/v1/replay/april-2026")
+    assert r_after_may.status_code == 200
+    assert r_after_may.json() == body
+
+    # ANTI-LEAKAGE TEST 2: Mutating 2026-04-17 must NOT alter 2026-04-01..2026-04-16
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as s:
+        f17 = (
+            s.query(Feature)
+            .filter(
+                Feature.scene_id == "S2B_38SMB_20260417_0_L2A",
+                Feature.version == FEATURE_VERSION_F3,
+            )
+            .one()
+        )
+        f17.values = _make_f3_values(
+            acquired_date=date(2026, 4, 17),
+            valid=True,
+            dn_over_up=0.35,
+            ndti_shift=0.40,
+            plume_width_fraction=0.95,
+        )
+        s.commit()
+    engine.dispose()
+
+    r_after_mut17 = client.get("/api/v1/replay/april-2026")
+    assert r_after_mut17.status_code == 200
+    mut_days = {d["date"]: d for d in r_after_mut17.json()["days"]}
+    for day_num in range(1, 17):
+        day_key = f"2026-04-{day_num:02d}"
+        assert mut_days[day_key] == by_day[day_key]
+
+
+def test_api_read_only_methods_and_openapi_export_in_sync(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    upgrade_database(db_url)
+    app = create_app(database_url=db_url, preview_cache_dir=tmp_path / "preview_cache")
+    client = TestClient(app)
+
+    for method in ("post", "put", "patch", "delete"):
+        resp = getattr(client, method)("/api/v1/status")
+        assert resp.status_code == 405
+
+    spec = app.openapi()
+    expected_paths = {
+        "/api/v1/health",
+        "/api/v1/status",
+        "/api/v1/observations",
+        "/api/v1/observations/{scene_id}",
+        "/api/v1/observations/{scene_id}/preview",
+        "/api/v1/geometry/river",
+        "/api/v1/rain",
+        "/api/v1/replay/april-2026",
+        "/api/v1/eta",
+    }
+    assert set(spec["paths"].keys()) == expected_paths
+    for path_item in spec["paths"].values():
+        assert list(path_item.keys()) == ["get"]
+
+    raw_spec_str = json.dumps(spec).lower()
+    assert "telegram" not in raw_spec_str
+    assert "firebase" not in raw_spec_str
+
+    exported_path = Path("docs/openapi.json")
+    assert exported_path.exists(), "Run scripts/export_openapi.py to export docs/openapi.json"
+    exported_spec = json.loads(exported_path.read_text(encoding="utf-8"))
+    assert exported_spec == spec
+
+
+def test_structured_500_error_and_preview_path_traversal_guard(tmp_path: Path) -> None:
+    # Uninitialized SQLite (no tables) triggers DB error -> structured 500 JSON with message_ar
+    broken_db_url = f"sqlite:///{tmp_path / 'unmigrated.db'}"
+    app = create_app(database_url=broken_db_url, preview_cache_dir=tmp_path / "preview_cache")
+    client = TestClient(app, raise_server_exceptions=False)
+
+    r_500 = client.get("/api/v1/status")
+    assert r_500.status_code == 500
+    body = r_500.json()
+    assert body["error_code"] == "INTERNAL_SERVER_ERROR"
+    assert body["message_ar"]
+
+    svc = PreviewCacheService(tmp_path / "preview_cache")
+    with pytest.raises(ValueError):
+        svc.cache_path_for("../escape")
+    with pytest.raises(ValueError):
+        svc.cache_path_for("bad/scene")

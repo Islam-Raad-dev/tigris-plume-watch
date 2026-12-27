@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.1 + Pre-T3.2 Scope & Docs (`PR7a`)  | Status: BLOCKED (`WAITING FOR MERGE: PR #7`)
-- Last done step: Recorded owner decisions in `ADR-016` (no-alerts v1 website, no app now, later farmer app with human-approved Firebase push notifications and zero Firebase added now, true-color on-demand `blue` preview cached separately from `data/sentinel2_cache/` with measured storage & non-persistent hosting analysis, `AGENTS.md`/`README.md` wording alignment, and `PR7` split into `PR7a`/`PR7b`), updated `PRD.md`, `tasks.md`, `docs/frontend_api_needs.md`, `AGENTS.md`, `README.md`, and `docs/journal.md`, verified `ruff check .` and `pytest` (`115 passed`), and prepared PR #7 (`develop` -> `main`).
-- Next exact step (with command): After owner merges PR #7, run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then implement `T3.2` (`PR7b`) only, following `PRD.md`, `ADR-015`, `ADR-016`, and `docs/frontend_api_needs.md` (contract tests + OpenAPI export; no frontend code; no plume outline).
+- Task: T3.2 (`PR7b`)  | Status: BLOCKED (`WAITING FOR MERGE: PR #8`)
+- Last done step: Recorded `ADR-017` (native 10 m true-color `red`/`green`/`blue` map previews for viewed scenes only in separate `data/preview_cache/`, measured real `609x718` PNG sizes `854.6–946.3 KiB`, mean `891.9 KiB` / `0.913 MB`), fixed `pyproject.toml` description, implemented all `9` read-only `/api/v1` endpoints + strictly causal April 2026 replay (`F10`) + river GeoJSON (no plume outline) + deterministic OpenAPI 3.1 export (`docs/openapi.json`) + `11` offline contract/anti-leakage/preview-isolation tests (`tests/test_api.py`), verified `ruff check .` (`All checks passed!`), `pytest` (`126 passed`), and real-DB read-only smoke test matching Gate G2 Option A, updated `docs/journal.md`, and prepared PR #8 (`develop` -> `main`).
+- Next exact step (with command): After owner merges PR #8 (`PR7b`), run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then wait for owner direction for `T3.3` (free hosting + persistence selection, Dockerfile, deploy skeleton).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #7 (`develop` -> `main`)
+- Waiting on owner: WAITING FOR MERGE: PR #8 (`develop` -> `main`)
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -25,8 +25,8 @@
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
 | T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
-| T3.1 | DONE | 2026-12-27 | `PR7a` | PR7a |
-| T3.2 | TODO | - | - | PR7b |
+| T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
+| T3.2 | DONE | 2026-12-28 | `PR7b` | PR7b |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -51,6 +51,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T3.2 Read-Only `/api/v1` API, April 2026 Replay (`F10`), & Native 10 m Previews (`ADR-017`) (2026-12-28)
+- Done: Recorded `ADR-017` (native 10 m true-color `red`/`green`/`blue` previews for viewed scenes only in separate `data/preview_cache/`), fixed `pyproject.toml` description, implemented all `9` read-only `/api/v1` endpoints (`/health`, `/status`, `/observations`, `/observations/{id}`, `/observations/{id}/preview`, `/geometry/river`, `/rain`, `/replay/april-2026`, `/eta`), exported `docs/openapi.json`, added `11` contract/anti-leakage/preview-isolation tests, and opened PR #8 (`PR7b`).
+- Files: `src/tpw/config.py`, `src/tpw/api/{__init__,schemas,preview,services,app}.py`, `scripts/export_openapi.py`, `docs/{openapi.json,decisions.md,frontend_api_needs.md,journal.md}`, `PRD.md`, `README.md`, `.env.example`, `pyproject.toml`, `tests/test_{api,config}.py`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest` -> `126 passed`; real-DB April 2026 replay -> `30` days, `5` valid `CHECK_NOW` (`Apr 4, 5, 7, 22, 24`), carried `Apr 12`/`Apr 30` with rejected metadata; prod native 10 m `609x718` PNG (`n=6`) -> `854.6–946.3 KiB` (mean `891.9 KiB` / `0.913 MB`).
+- Problems / open: Waiting on owner to merge PR #8 (`PR7b`). Uncached 10 m preview fetch takes ~10 s live; ephemeral hosting wipes `data/preview_cache/` on restart (re-rendered on first view; core endpoints & model cache untouched); `2/1,001` 2018 `.jp2` scenes return `404 PREVIEW_UNAVAILABLE`; plume outline not approved.
+
 ### Pre-T3.2 Decisions (`ADR-016`), Wording Alignment, & `PR7a` Opening (2026-12-28)
 - Done: Recorded `ADR-016` (no-alerts v1 website, no app now, later farmer app with human-approved Firebase push notifications and zero Firebase added now, true-color on-demand `blue` preview cached separately from `data/sentinel2_cache/` with measured storage & non-persistent hosting impact, `AGENTS.md`/`README.md` wording alignment, and `PR7` split into `PR7a`/`PR7b`), updated `PRD.md`, `tasks.md`, `docs/frontend_api_needs.md`, `AGENTS.md`, `README.md`, and `docs/journal.md`, and opened PR #7 (`develop` -> `main`).
 - Files: `docs/{decisions,frontend_api_needs,journal}.md`, `PRD.md`, `tasks.md`, `AGENTS.md`, `README.md`, `progress.md`

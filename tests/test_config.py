@@ -81,9 +81,15 @@ def test_settings_loads_defaults_and_env_overrides(monkeypatch: pytest.MonkeyPat
     monkeypatch.setenv("TPW_LOG_LEVEL", "DEBUG")
     monkeypatch.setenv("TPW_HTTP_TIMEOUT_SECONDS", "15")
     monkeypatch.setenv("TPW_DATA_DIR", "custom_data")
+    monkeypatch.setenv("TPW_PREVIEW_CACHE_DIR", "custom_previews")
 
     settings = config.Settings(_env_file=None)
     assert settings.log_level == "DEBUG"
     assert settings.http_timeout_seconds == 15.0
     assert settings.data_dir == Path("custom_data")
+    assert settings.preview_cache_dir == Path("custom_previews")
     assert settings.database_url == "sqlite:///data/tpw.db"
+    assert config.PREVIEW_RESOLUTION_M == 10
+    assert config.PREVIEW_OUT_SHAPE == (718, 609)
+    assert config.PREVIEW_BANDS == ("red", "green", "blue")
+    assert not hasattr(settings, "firebase_credentials")
