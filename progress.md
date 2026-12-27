@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.1  | Status: BLOCKED (WAITING FOR MERGE: PR #6)
-- Last done step: Recorded owner Gate G1 decision adopting `M1` in `docs/decisions.md` (`ADR-011`, exact owner wording) and `docs/journal.md`, added the presentation journal rule to `AGENTS.md` and `docs/journal.md`, appended retroactive presentation decision supplements (`Init`..`ADR-010`) strictly from repo records, and appended a non-destructive pre-merge correction entry to `docs/journal.md` (adding owner non-expert reason for `ADR-005` and replacing earlier Arabic sentences for `ADR-005`, `ADR-008`, `ADR-010`, `ADR-011` to say "alert periods outside the April 2026 event" instead of "false alarms"); pushed to PR #6.
-- Next exact step (with command): Wait for owner to merge PR #6 (`develop` -> `main`); after merge, sync `develop` (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start M3 (`T3.1`: rain flag, states, Arabic templates F6–F9, Gate G2). **Before coding state rules in T3.1:** note the risk that requiring plume width for `CHECK_NOW` (PRD F7) could drop April 2026 alerts; choose any plume-width threshold strictly on `2018-2025` only, then report the resulting state for every April 2026 scene — do **not** tune it on `2026`.
+- Task: T3.1 + Pre-T3.2 Scope & Docs (`PR7a`)  | Status: BLOCKED (`WAITING FOR MERGE: PR #7`)
+- Last done step: Recorded owner decisions in `ADR-016` (no-alerts v1 website, no app now, later farmer app with human-approved Firebase push notifications and zero Firebase added now, true-color on-demand `blue` preview cached separately from `data/sentinel2_cache/` with measured storage & non-persistent hosting analysis, `AGENTS.md`/`README.md` wording alignment, and `PR7` split into `PR7a`/`PR7b`), updated `PRD.md`, `tasks.md`, `docs/frontend_api_needs.md`, `AGENTS.md`, `README.md`, and `docs/journal.md`, verified `ruff check .` and `pytest` (`115 passed`), and prepared PR #7 (`develop` -> `main`).
+- Next exact step (with command): After owner merges PR #7, run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then implement `T3.2` (`PR7b`) only, following `PRD.md`, `ADR-015`, `ADR-016`, and `docs/frontend_api_needs.md` (contract tests + OpenAPI export; no frontend code; no plume outline).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #6 (`develop` -> `main`). Owner Gate G1 decision (`adopt M1`, `ADR-011`) is recorded.
+- Waiting on owner: WAITING FOR MERGE: PR #7 (`develop` -> `main`)
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -25,7 +25,8 @@
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
 | T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
-| T3.1 | TODO | - | - | PR7 |
+| T3.1 | DONE | 2026-12-27 | `PR7a` | PR7a |
+| T3.2 | TODO | - | - | PR7b |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -50,6 +51,36 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### Pre-T3.2 Decisions (`ADR-016`), Wording Alignment, & `PR7a` Opening (2026-12-28)
+- Done: Recorded `ADR-016` (no-alerts v1 website, no app now, later farmer app with human-approved Firebase push notifications and zero Firebase added now, true-color on-demand `blue` preview cached separately from `data/sentinel2_cache/` with measured storage & non-persistent hosting impact, `AGENTS.md`/`README.md` wording alignment, and `PR7` split into `PR7a`/`PR7b`), updated `PRD.md`, `tasks.md`, `docs/frontend_api_needs.md`, `AGENTS.md`, `README.md`, and `docs/journal.md`, and opened PR #7 (`develop` -> `main`).
+- Files: `docs/{decisions,frontend_api_needs,journal}.md`, `PRD.md`, `tasks.md`, `AGENTS.md`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `115 passed`; read-only cache measurement -> `300x300` PNG mean `189.7 KiB` (`~19.4 MB`/100, `~194.0 MB`/999), WebP q85 `31.4 KiB`, `data/tpw.db` `4.80 MB`, `data/sentinel2_cache` `623.32 MB` untouched.
+- Problems / open: Waiting on owner to merge PR #7 (`PR7a`) before syncing `develop` and starting `T3.2` (`PR7b`). Non-persistent hosting wipes `data/preview_cache/` on restart (re-rendered on first view; core endpoints & model cache unaffected).
+
+### Pre-T3.2 Decisions (`ADR-015`) & Complete Telegram Removal (2026-12-27)
+- Done: Recorded all 11 owner product/API decisions (`ADR-015`) across `docs/decisions.md`, `PRD.md`, `tasks.md`, and `docs/frontend_api_needs.md` (specialist website, unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, 10 m preview+bounds & river GeoJSON endpoints, plume outline proposal-only, no rain map toggle, Evidence rain chart + date list, Travel Time hours-only & Home `CHECK_NOW` non-expired windows, Replay carried alert + small rejected icon + distinct `STALE`, Home current-only, `"هذا لا يعني أن الماء آمن."` on `NORMAL`, `GAP-01/02/03/05/08/09/10/11/12/14` approved) and removed Telegram completely (`PRD` F11, `tasks.md` T4.2/`FE-09` without renumbering, `src/tpw/bot/`, config/env, ORM `Subscriber`/`Alert`, new migration `0003_drop_telegram_tables` leaving `0001` untouched).
+- Files: `docs/{decisions,frontend_api_needs,journal}.md`, `PRD.md`, `tasks.md`, `progress.md`, `.env.example`, `src/tpw/config.py`, `src/tpw/db/{__init__,models}.py`, `src/tpw/db/migrations/versions/0003_drop_telegram_tables.py`, `tests/test_{config,db}.py`, deleted `src/tpw/bot/__init__.py`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `115 passed`; `alembic upgrade head` -> `0003_drop_telegram_tables (head)` on empty DB & existing `0002` `data/tpw.db` (`6` tables, `1,001` scenes / `5,005` features / `220` labels / `3,282` rain_day / `6` model_run intact, `0` subscriber/alert).
+- Problems / open: Conflicts reported to owner (e.g., `AGENTS.md`/`README.md` still mention fish-farmer website wording; Stitch mockups in `design/screens/` predate ADR-015; `blue` band cached only for 200 scenes for 10 m RGB previews; F12 non-Telegram failure notice channel for T4.1; `advisory.py` `NORMAL` lacks standalone `"هذا لا يعني أن الماء آمن."`). Ready for T3.2 when owner says go.
+
+### Pre-T3.2 Documentation Audit — Frontend API Needs & Missing Screens/States (2026-12-27)
+- Done: Audited all `22` Stitch screens (`design/screens/`, HTML + PNG) against `PRD.md` P6–P8, `src/tpw/rules/`, `models.py`, and `config.py`; created `docs/frontend_api_needs.md` (element-by-element source mapping, 9 state/edge/replay API specs, flagged no-data UI items, `14` gap proposals `GAP-01`..`GAP-14`, `9` open owner decisions incl. primary reader); added separate `"Frontend: missing screens and states"` (`FE-01`–`FE-13`) to `tasks.md` without modifying existing tasks/gates; logged in `docs/journal.md`.
+- Files: `docs/frontend_api_needs.md`, `tasks.md`, `docs/journal.md`, `progress.md`
+- Verified by: `git diff --stat` (docs-only, `0` code/test/PRD edits); `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `114 passed`.
+- Problems / open: `14` API/design gap proposals and `9` open owner decisions (incl. PRD P1 fish farmer vs website specialist audience, Home `بيانات الأمطار` map toggle with no spatial rain data, map imagery source, concise vs `advisory.py` copy, April 12/30 carried+rejected display) await owner direction before T3.2 / post-G3 frontend.
+
+### Design Export (Stitch MCP) — Canonical `DESIGN.md` & 22 Chosen Screens (2026-12-27)
+- Done: Exported Stitch project `projects/14597383161076940138` canonical `"River map"` design system to `DESIGN.md` and all `22` chosen screens (`11` desktop `1280px` + `11` mobile `390px`) as verbatim HTML + verified PNG screenshots under `design/screens/` (plus verbatim `design/tailwind.config.js`), ignored discarded `field-bulletin` & `monitoring-room` directions, wrote zero frontend code (Gate G3 respected), logged in `docs/journal.md`, and audited missing screens/states.
+- Files: `DESIGN.md`, `design/tailwind.config.js`, `design/screens/*/*.{html,png}` (`22` HTML + `22` PNG), `docs/journal.md`, `progress.md`
+- Verified by: Pixel-margin audit + visual inspection -> `22/22` PNGs unclipped (`1280px`/`390px`); `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `107 passed`.
+- Problems / open: Missing states/screens reported to owner (Home/Replay/ETA loading & error states, Home rain-layer & live/`WATCH+STALE` states, Replay `STALE` & desktop/mobile carried-state mismatch, `/observations/{id}` detail view, Telegram CTA, mobile open-menu state, PWA offline & 404). T3.1 Gate G2 & F8 review still pending.
+
+### T3.1 Rain flag, state machine, Arabic templates (F6–F9), & Gate G2 evaluation (2026-12-27)
+- Done: Locked `CHECK_NOW_MIN_PLUME_WIDTH=0.50` strictly on `2018-2025` `M1` LOYO, implemented F6–F9 (`src/tpw/rules/*`) + `scripts/run_g2_rules_eval.py`, recorded owner Gate G2 Option A (`ADR-013`) & PRD F8 Arabic template + rain-availability approval (`ADR-014`), fixed ETA expiry, unavailable-rain wording, `80%/<=2d` availability, removed `"50%"` phrase, and fixed `NaN` rain-flag bug via TDD.
+- Files: `src/tpw/config.py`, `src/tpw/rules/{__init__,rain_flag,state_machine,advisory,eta}.py`, `scripts/run_g2_rules_eval.py`, `tests/test_{config,rules}.py`, `reports/g2_rules_evaluation.md`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `114 passed` (`35` in `tests/test_rules.py`); `scripts/run_g2_rules_eval.py` -> Gate G2 numbers unchanged (Option A: `23` alerts, `7` non-Apr26 periods, `5` Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` inv).
+- Problems / open: Known limitations logged (`ADR-014`): missing/`NaN` rain days count as `0.0 mm`; ETA expiry is date-level, not hour-level; F6 `100 mm` provisional & F9 ETA uncalibrated. Ready for T3.2 when owner says go.
+
 ### T2.6 Gate G1 evaluation, independent leakage review, & owner decision (2026-12-27)
 - Done: Locked ADR-009 G1 criteria in `PRD.md` P10 (`21eec9b`), ran locked once-only `scripts/run_g1_eval.py`, generated `reports/g1_evaluation.md`, completed fresh leakage review (`g1-leakage-reviewer`), added PR #6 ablations & 5-seed table (`3ca0c5f`), recorded owner Gate G1 decision adopting `M1` (`ADR-011`), added presentation journal rule to `AGENTS.md`, and supplemented past decisions in `docs/journal.md` from repo records only.
 - Files: `PRD.md`, `AGENTS.md`, `scripts/run_g1_eval.py`, `reports/g1_evaluation.md`, `tests/test_{config,detector}.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
@@ -150,3 +181,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 | Gate | Decision | Date |
 |---|---|---|
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
+| G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |

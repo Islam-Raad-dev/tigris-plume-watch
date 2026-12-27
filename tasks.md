@@ -35,15 +35,16 @@ OmniCloudMask (MIT): try only if T2.2 leaves visible cloud errors, half a day.
 ## M3 Rules, API, deploy skeleton (day 8)
 | ID | Task | Depends | Done when | PR |
 |---|---|---|---|---|
-| T3.1 | Rain flag, states, Arabic templates (F6-F9). **Gate G2** (`OWNER`): should rain gate image alerts? Show both results | T2.6 | Table-driven tests; M3 evaluated | PR7 |
-| T3.2 | API (P7) and April replay (F10) | T3.1 | Contract tests; OpenAPI exported | PR7 |
+| T3.1 | Rain flag, states, Arabic templates (F6-F9). **Gate G2** (`OWNER`): should rain gate image alerts? Show both results | T2.6 | Table-driven tests; M3 evaluated | PR7a |
+| T3.2 | API (P7) and April replay (F10) | T3.1 | Contract tests; OpenAPI exported | PR7b |
 | T3.3 | Choose free hosting and persistence (verify limits), Dockerfile, deploy skeleton (`OWNER` approves) | T3.2 | Public `/health` responds | PR8 |
 
-## M4 Automation and Telegram (day 9)
+*Owner approved splitting `PR7` (`ADR-016`): `PR7a` covers `T3.1`, design export, API needs audit, `ADR-015` (Telegram removal), and `ADR-016` wording/scope decisions; `PR7b` covers `T3.2` API and April 2026 replay in a subsequent PR.*
+
+## M4 Daily automation (day 9)
 | ID | Task | Depends | Done when | PR |
 |---|---|---|---|---|
-| T4.1 | Daily job with run log and failure notice (F12) | T3.3 | Manual run passes | PR8 |
-| T4.2 | Telegram bot with operator approval (F11) (`OWNER` creates token) | T3.1 | Test alert end to end | PR8 |
+| T4.1 | Daily job with run log and operator failure notice (F12) | T3.3 | Manual run passes | PR8 |
 
 ## M5 Backend verification (day 10, gate to frontend)
 | ID | Task | Depends | Done when | PR |
@@ -55,4 +56,23 @@ OmniCloudMask (MIT): try only if T2.2 leaves visible cloud errors, half a day.
 | T5.5 | **Gate G3** (`OWNER`): approve start of frontend | T5.1-T5.3 | Approval logged | PR9 |
 
 ## Later (not in these tasks)
-Days 11-15 UI and PWA, 16 end-to-end testing, 17 final deploy, 18-20 presentation, demo video, buffer. Write a separate frontend PRD after G3.
+Days 11-15 specialist Web UI and PWA (current website ships without alerts), 16 end-to-end testing, 17 final deploy, 18-20 presentation, demo video, buffer. Write a separate frontend PRD after G3. No app is built now; a dedicated farmer app comes later, after the website is finished and tested, using Firebase push notifications sent only after a responsible person approves (web push and WhatsApp are future options only; do not add any Firebase code, dependency, or database table now) (`ADR-015`, `ADR-016`).
+
+## Frontend: missing screens and states
+
+*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`, `ADR-016`, & `docs/frontend_api_needs.md`. All missing UI states below will be built from `DESIGN.md` during post-Gate-G3 frontend work (no extra Stitch pass required now). Existing backend tasks and gates (`G1`–`G3`) above are unchanged; **no frontend code starts until Gate G3 is approved**.*
+
+| ID | Missing Screen or State | Verified Against `design/screens/` | Scope / Notes (`ADR-015`) |
+|---|---|---|---|
+| `FE-01` | Home loading state (`desktop` + `mobile`) | Absent in `river-map*` (only `evidence-loading*` exists) | Neutral skeleton/loading indicator for `GET /api/v1/status`; must never default to `NORMAL`. |
+| `FE-02` | Home error / API-unreachable state (`desktop` + `mobile`) | Absent in `river-map*` (only `evidence-error*` exists) | Explicit error banner with retry and manual field-check reminder (`tasks.md` T5.1: failure must never look `NORMAL`). |
+| `FE-03` | Rain data unavailable state (`rain_data_available=false`, `desktop` + `mobile`) | Absent across `river-map*`, `evidence*`, and `april-replay*` | Cover both non-active unavailable rain (`null` rain metric, never `"0.0 mm"` or `"below threshold"`) and sticky-active `WATCH` with outdated/incomplete rain (`ADR-013`, `ADR-014`). |
+| `FE-04` | `WATCH` with old image (`WATCH` + `STALE` combined, `desktop` + `mobile`) | Absent in `river-map-watch*` (shows standard `WATCH` only) | Secondary stale-image warning inside `WATCH` when `is_stale=true` (`IMAGE_STALE_DURING_WATCH`, `plume_width_fraction=null`). |
+| `FE-05` | Home live operational mode & farmer advisory heading (`desktop` + `mobile`) | Absent in `river-map*` (all 8 screens hardcode `بيانات تاريخية`, shorten advisory text, and omit the explicit heading) | Home shows **current state only** (April 2026 stays in Replay); show approved farmer advisory text unchanged under heading **`الإرشاد الموجه للمربي`**; keep **`هذا لا يعني أن الماء آمن.`** on `NORMAL`. |
+| `FE-06` | April 2026 Replay missing states & fixes (`desktop` + `mobile`) | Verified in `april-replay*`: missing loading/empty/error; no distinct `STALE` state (mobile legend omits `بيانات قديمة`); desktop dashed carried border collides with `no_data`; Apr 12 & Apr 30 rejected icons hide carried `CHECK_NOW`; omits `"الإرشاد الموجه للمربي"` heading & unchanged advisory | Carried alert **stays visible** alongside a **small rejected-image icon**; `STALE` is distinct from no-data; align desktop & mobile carried-state borders; add loading/empty/error and show unchanged advisory under `"الإرشاد الموجه للمربي"`. |
+| `FE-07` | Home interactive satellite map & removal of rain map toggle (`desktop` + `mobile`) | All 8 `river-map*` screens show a static map placeholder + `بيانات الأمطار` map toggle | **Remove the rain map toggle** from Home (Hamrin rain chart goes on Evidence); build limited-zoom interactive true-color satellite map backed by `/api/v1/observations/{id}/preview` (georeferenced on-demand true-color preview with bounds, separate cache per `ADR-016`) + `/api/v1/geometry/river` GeoJSON. **Plume outline is NOT approved** (proposal only). |
+| `FE-08` | Evidence date list, `/observations/{id}` detail view, & Hamrin rain chart (`desktop` + `mobile`) | `Evidence*` shows only one fixed observation (`2026-04-05`) + empty rain chart placeholder + 2 rejected rows, with no date list or scene detail screen | Evidence shows **latest scene**, **Hamrin rain chart** (`/api/v1/rain`), and a **date list** to open any scene's full details (`/api/v1/observations` & `/observations/{id}`), plus non-`CHECK_NOW` states and disclaimer. |
+| `FE-10` | Mobile open navigation menu state (`#mobile-menu` expanded) | HTML contains hidden `#mobile-menu` markup on all 11 mobile screens, but zero screenshots verify the expanded drawer layout | Build/verify expanded menu layout, spacing, active state, and keyboard/Escape dismissal at `360px`–`390px` from `DESIGN.md`. |
+| `FE-11` | Offline / cached-data PWA state (`desktop` + `mobile`) | Absent across all 22 screens | Persistent offline banner with cached-data timestamp warning so cached `NORMAL` is never mistaken for live status. |
+| `FE-12` | `404` Not Found screen (`desktop` + `mobile`) | Absent across all 22 screens | Invalid route or unknown `/observations/{id}` error state with clear Arabic guidance back to Home. |
+| `FE-13` | Travel Time loading/error & Home `CHECK_NOW` arrival windows (`desktop` + `mobile`) | `latency*` has no loading/error; `river-map*` (`CHECK_NOW`) has no arrival-window block | Travel Time page (`زمن الوصول`) stays **hours only** (add loading/error if live-fetched). **Home** shows non-expired arrival windows **only during `CHECK_NOW` and only if not expired** (`ADR-013`/`ADR-015`). |

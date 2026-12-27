@@ -127,8 +127,32 @@ RAIN_ROLLING_WINDOW_DAYS: int = 17
 RAIN_TRIGGER_LOOKBACK_DAYS: int = 14
 RAIN_TRIGGER_THRESHOLD_MM: float = 100.0
 
+# Rain data availability safeguards (T3.1, ADR-013)
+# Origin: A 17-day/14-day rain flag cannot claim rainfall is below threshold if rain data is
+# mostly missing or outdated. Requires >= 80% non-null daily records in BOTH the full 30-day
+# evaluation span (>= 24/30 days) and the trailing 17-day storm window (>= 14/17 days, at most
+# 3 missing days), plus latest non-null record within <= 2 days of as_of_date (tolerates a
+# brief 1-2 day Open-Meteo archive/forecast delay while catching >= 3-day outages).
+# An already-triggered rain flag stays active regardless of subsequent missing/outdated days.
+RAIN_MIN_VALID_FRACTION: float = 0.80
+RAIN_MAX_STALE_DAYS: int = 2
+
 # Freshness threshold for STALE state (origin: PRD P6 F7)
 STALE_AFTER_DAYS: int = 7
+
+# Minimum cross-river plume width fraction for CHECK_NOW state (T3.1, PRD P6 F7)
+# Origin: Selected strictly on 2018-2025 M1 LOYO data (zero 2026 tuning) matching the
+# physical half-channel boundary (>= 50% of downstream river width darker than upstream
+# reference, PRD P5). On 2018-2025 (K=30 M1 alerts), >= 0.50 hits the 7-episode floor
+# (down from 10) while keeping 10/10 non-outlier 2018-2025 wide scenes with a 0.146 margin
+# below 2019-02-21 (0.6458), dropping only low-contrast 2019-04-04 (0.0417).
+# Documented risk: requiring plume width can downgrade moderate-contrast wide plumes.
+CHECK_NOW_MIN_PLUME_WIDTH: float = 0.50
+
+# Gate G2 toggle: whether the provisional B1 rain flag gates image CHECK_NOW alerts (T3.1)
+# Origin: PRD P6 F6/F7 & ADR-013 (owner approved Option A: False = ungated image alerts,
+# rain = WATCH).
+RAIN_GATES_IMAGE_ALERTS_DEFAULT: bool = False
 
 # Evaluation protocol constants (origin: PRD P4, P10, ADR-009)
 EVAL_EPISODE_GAP_DAYS: int = 7
@@ -193,8 +217,6 @@ class Settings(BaseSettings):
     log_level: str = Field(default="INFO")
     http_timeout_seconds: float = Field(default=DEFAULT_HTTP_TIMEOUT_SECONDS, gt=0)
     http_max_retries: int = Field(default=DEFAULT_HTTP_MAX_RETRIES, ge=0)
-    telegram_bot_token: str = Field(default="")
-    telegram_operator_chat_id: str = Field(default="")
 
 
 def get_settings() -> Settings:

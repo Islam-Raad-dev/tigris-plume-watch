@@ -4,8 +4,8 @@ Read by section ID. Do not load the whole file for a single task.
 
 ## P1. Problem and users
 In April 2026, sewage-carrying Diyala water entered the Tigris after Hamrin Dam releases; over 1,000 t of farmed fish died in Wasit. No public laboratory result settling the cause was found, so write "linked by reports to", not "caused by".
-- Primary user: fish-cage farmer downstream (Suwaira to Kut). Needs a short Arabic advisory and what to check.
-- Secondary user: local water or environment specialist. Needs the evidence behind each alert.
+- Primary user (website v1): local water or environment specialist. The current website ships without alerts; it shows the evidence behind each state plus the unchanged farmer-facing Arabic advisory text displayed under the explicit heading `"الإرشاد الموجه للمربي"` (`ADR-015`, `ADR-016`).
+- Later user (future farmer app — not built now): fish-cage farmer downstream (Suwaira to Kut). A dedicated farmer app comes later, after the website is finished and tested, using Firebase push notifications sent only after a responsible person approves; web push and WhatsApp are future options only, and no Firebase code, dependency, or database table is added now (`ADR-015`, `ADR-016`).
 
 ## P2. Submitted commitments (do not break)
 1. Software-only web application, free satellite and weather data.
@@ -18,7 +18,7 @@ In April 2026, sewage-carrying Diyala water entered the Tigris after Hamrin Dam 
 ## P3. Scope
 | In v1 | Later | Never claimed |
 |---|---|---|
-| Data pipeline, labels, detector, plume width, rain flag, API, Telegram, daily job, evaluation | Web UI/PWA (next phase), Flutter, GloFAS discharge, transport model, other rivers | Fish-death probability, dissolved oxygen, toxicity, "first in the world" |
+| Data pipeline, labels, detector, plume width, rain flag, API (incl. on-demand true-color scene preview with bounds & river GeoJSON), daily job, evaluation (website ships without alerts) | Specialist Web UI/PWA (after G3, ships without alerts), Farmer app (not built now; Firebase push notifications only after a responsible person approves; no Firebase code/dependency/table in v1), web push & WhatsApp (future options only), Flutter, GloFAS discharge, transport model, other rivers, plume outline overlay (proposal only, not approved) | Fish-death probability, dissolved oxygen, toxicity, "first in the world" |
 
 ## P4. Known baseline (must be reproduced first)
 Source: `frozen_backtest_2018_2026.csv` and `feasibility/` scripts.
@@ -50,23 +50,23 @@ Label set: all 80 baseline alerts plus 120 non-alerts sampled across years and m
 | F5 | Anomaly model (start with IsolationForest), versioned | Saved with features, training range, seed |
 | F6 | Rain flag: 17-day rolling sum; threshold 100 mm in the prior 14 days (provisional) | Configurable; tested on history |
 | F7 | State: `NORMAL`, `WATCH` (rain), `CHECK_NOW` (anomalous and wide), `STALE` (no valid image for 7 days) | Table-driven tests; `STALE` never shown as safe |
-| F8 | Arabic advisory: state, reason, last valid image date, suggested field check, disclaimer | Templates reviewed by owner; no free-text LLM generation |
-| F9 | Travel-time range table (approximate, uncalibrated): Suwaira 17.5-29.2 h, Aziziyah 26.1-43.5, Zubaydiyah 33.7-56.2, Numaniyah 46.9-78.1, Kut 60.7-101.1 | Always shown as estimate |
-| F10 | April 2026 replay: day-by-day using only data available that day | No future data; tested |
-| F11 | Telegram: `/start`, `/stop`, `/status`; alerts go to the operator first and are broadcast after approval | Test message delivered; no duplicates |
-| F12 | Daily scheduled run with a run log | Three consecutive unattended successes |
+| F8 | Arabic advisory: state, reason, last valid image date, suggested field check, disclaimer (shown unchanged on the website under heading `"الإرشاد الموجه للمربي"`; keep `"هذا لا يعني أن الماء آمن."` on `NORMAL`) | Templates approved by owner (`ADR-014`); no free-text LLM generation |
+| F9 | Travel-time range table (approximate, uncalibrated): Suwaira 17.5-29.2 h, Aziziyah 26.1-43.5, Zubaydiyah 33.7-56.2, Numaniyah 46.9-78.1, Kut 60.7-101.1 | Always shown as estimate; Travel Time page shows hours only; Home shows arrival windows only during `CHECK_NOW` and only if not expired (`ADR-013`/`ADR-015`) |
+| F10 | April 2026 replay: day-by-day using only data available that day; carried alerts remain visible alongside a small rejected-image icon; `STALE` is distinct from no-data | No future data; tested |
+| F12 | Daily scheduled run with a run log and operator failure notice | Three consecutive unattended successes |
 
 ## P7. API (read-only, `/api/v1`)
-`GET /health`, `/status`, `/observations?from&to&limit`, `/observations/{id}`, `/rain?from&to`, `/replay/april-2026`, `/eta`.
-JSON, ISO-8601 UTC timestamps, Arabic text fields suffixed `_ar`. OpenAPI is the contract for the future frontend.
+`GET /health`, `/status`, `/observations?from&to&limit`, `/observations/{id}`, `/observations/{id}/preview`, `/geometry/river`, `/rain?from&to`, `/replay/april-2026`, `/eta`.
+JSON (except image preview binary/georeferenced bounds response), ISO-8601 UTC timestamps, Arabic text fields suffixed `_ar`, structured JSON error payloads (`404`/`5xx` with `message_ar`). OpenAPI is the contract for the future frontend.
+- Approved contract details (`ADR-015`, `ADR-016`): `/status` returns current operational state only (full `StateAssessment`, `RainFlagStatus` availability fields, unchanged `ArabicAdvisory`, `mode`, `last_updated_at`, and non-expired `eta` during `CHECK_NOW`); `/observations` supports optional `valid` filter and `reject_reason_ar` (supporting Evidence's latest scene + date list to open any `/observations/{id}` detail); `/observations/{id}/preview` returns a georeferenced **true-color** scene preview with spatial bounds for limited-zoom interactive map viewing, downloading the `blue` band window on demand only for scenes that are actually viewed and caching only the rendered preview in a separate preview cache directory without changing F3 features, `data/sentinel2_cache/`, or any model/evaluation result (ephemeral hosting storage wipes cached previews on restart and re-renders on first view; see `ADR-016`); `/geometry/river` returns the river area GeoJSON (plume outline GeoJSON is **not** approved — proposal only); `/rain` returns daily records plus 17-day rolling summary, threshold, and `data_available` status; `/replay/april-2026` returns strictly causal daily states keeping carried alerts visible alongside same-day rejected-scene metadata and distinguishing `STALE` from no-data; `/eta` returns hours-only static table by default plus optional `reference_utc`/`as_of_date` expiry filtering.
 
 ## P8. Data model
-`scene(id, acquired_at, platform, cloud, valid, reject_reason)`, `feature(scene_id, version, values)`, `label(scene_id, cls, labeled_at, pass, source, notes)`, `rain_day(date, mm, source)`, `model_run(id, params, train_range, created_at)`, `assessment(date, state, scene_id, model_run_id, reasons)`, `subscriber(chat_id, active)`, `alert(id, assessment_date, approved_at, sent_at)`.
+`scene(id, acquired_at, platform, cloud, valid, reject_reason)`, `feature(scene_id, version, values)`, `label(scene_id, cls, labeled_at, pass, source, notes)`, `rain_day(date, mm, source)`, `model_run(id, params, train_range, created_at)`, `assessment(date, state, scene_id, model_run_id, reasons)`.
 
 ## P9. Architecture and stack
 Python 3.11+, rasterio, NumPy, pandas, scikit-learn, FastAPI, Pydantic, SQLAlchemy, Alembic, SQLite, pytest, ruff, GitHub Actions, Docker.
-Flow: ingest -> screen -> features -> model -> rules -> database -> API and Telegram.
-Layout: `src/tpw/{ingest,process,model,rules,api,bot,db}`, `tests/`, `scripts/`, `data/` (ignored), `reports/`, `docs/decisions.md`.
+Flow: ingest -> screen -> features -> model -> rules -> database -> API.
+Layout: `src/tpw/{ingest,process,model,rules,api,db}`, `tests/`, `scripts/`, `data/` (ignored), `reports/`, `docs/decisions.md`.
 Hosting is decided at task T3.3, after checking current free-tier limits; a CI runner does not keep its disk between runs.
 
 ## P10. Evaluation (fix before experiments)
@@ -79,4 +79,4 @@ Hosting is decided at task T3.3, after checking current free-tier limits; a CI r
 - If no model passes all Gate G1 criteria, report that honestly and keep B0-prep.
 
 ## P11. Non-functional
-Free services only; reproducible from a clean clone; secrets in environment variables; store only Telegram chat IDs; external calls have timeouts and retries; no code copied from unlicensed or non-commercial repos (JalNetra has no licence).
+Free services only; reproducible from a clean clone; secrets in environment variables; no user PII stored; external calls have timeouts and retries; no code copied from unlicensed or non-commercial repos (JalNetra has no licence).

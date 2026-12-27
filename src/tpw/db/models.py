@@ -15,7 +15,6 @@ from sqlalchemy import (
     Integer,
     MetaData,
     String,
-    UniqueConstraint,
 )
 from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -156,31 +155,4 @@ class Assessment(Base):
         nullable=True,
     )
     reasons: Mapped[Any] = mapped_column(JSON, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
-
-
-class Subscriber(Base):
-    """Telegram subscriber chat ID only (PRD P11 privacy constraint)."""
-
-    __tablename__ = "subscriber"
-
-    chat_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
-
-
-class Alert(Base):
-    """Operator-approved alert broadcast record, at most one per assessment date (PRD F11, P8)."""
-
-    __tablename__ = "alert"
-    __table_args__ = (UniqueConstraint("assessment_date", name="uq_alert_assessment_date"),)
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    assessment_date: Mapped[date] = mapped_column(
-        Date,
-        ForeignKey("assessment.date", ondelete="CASCADE"),
-        nullable=False,
-    )
-    approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
-    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)

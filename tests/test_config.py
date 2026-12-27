@@ -20,13 +20,20 @@ from tpw import config
         "tpw.model",
         "tpw.rules",
         "tpw.api",
-        "tpw.bot",
         "tpw.db",
     ],
 )
 def test_package_layout_imports(module_name: str) -> None:
     module = importlib.import_module(module_name)
     assert module is not None
+
+
+def test_telegram_bot_package_and_settings_removed() -> None:
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("tpw.bot")
+    settings = config.Settings(_env_file=None)
+    assert not hasattr(settings, "telegram_bot_token")
+    assert not hasattr(settings, "telegram_operator_chat_id")
 
 
 def test_frozen_baseline_constants_match_prd_p4() -> None:
@@ -50,6 +57,10 @@ def test_gate_g1_and_model_constants_match_adr009() -> None:
     assert config.MODEL_RANDOM_STATE == 42
     assert config.MODEL_CONTAMINATION_Q == 0.03
     assert config.MODEL_MIN_DARKENING_RZ == 1.5
+    assert config.CHECK_NOW_MIN_PLUME_WIDTH == 0.50
+    assert config.RAIN_GATES_IMAGE_ALERTS_DEFAULT is False
+    assert config.RAIN_MIN_VALID_FRACTION == 0.80
+    assert config.RAIN_MAX_STALE_DAYS == 2
 
 
 def test_timezones_and_eta_table_match_spec() -> None:

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مرصد بقعة دجلة — عن المشروع (جوال)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-sm focus:right-sm focus:z-50 focus:bg-primary focus:text-on-primary focus:px-md focus:py-xs focus:rounded-sm font-label text-label-md">تخطّي إلى المحتوى الرئيسي</a>
+
+  <div class="min-h-screen flex flex-col">
+    <!-- Simple Mobile Header & Collapsible Menu -->
+    <header class="bg-surface border-b border-outline-subtle">
+      <div class="flex items-center justify-between gap-sm px-sm py-xs min-h-[56px]">
+        <div class="flex items-center gap-xs">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">water_drop</span>
+          </span>
+          <span class="font-title text-title-sm text-primary" data-design-text-token="title-sm">مرصد بقعة دجلة</span>
+        </div>
+
+        <button type="button" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="فتح القائمة" class="min-w-[44px] min-h-[44px] px-sm inline-flex items-center justify-center gap-xs rounded-sm border border-outline-subtle bg-surface text-primary hover:bg-surface-tint font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" id="mobile-menu-icon" aria-hidden="true">menu</span>
+          <span>القائمة</span>
+        </button>
+      </div>
+
+      <nav id="mobile-menu" aria-label="التنقل الرئيسي" hidden class="border-t border-outline-subtle bg-surface px-sm py-xs">
+        <ul class="flex flex-col gap-xs">
+          <li>
+            <a href="../river-map-mobile/RiverMapMobile.html" class="min-h-[44px] flex items-center gap-xs px-sm py-xs rounded-sm text-on-surface hover:bg-surface-tint hover:text-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">map</span>
+              <span>الرئيسية</span>
+            </a>
+          </li>
+          <li>
+            <a href="../evidence-mobile/EvidenceMobile.html" class="min-h-[44px] flex items-center gap-xs px-sm py-xs rounded-sm text-on-surface hover:bg-surface-tint hover:text-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">fact_check</span>
+              <span>الأدلة</span>
+            </a>
+          </li>
+          <li>
+            <a href="../april-replay-mobile/AprilReplayMobile.html" class="min-h-[44px] flex items-center gap-xs px-sm py-xs rounded-sm text-on-surface hover:bg-surface-tint hover:text-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">history</span>
+              <span>إعادة نيسان 2026</span>
+            </a>
+          </li>
+          <li>
+            <a href="../latency-mobile/LatencyMobile.html" class="min-h-[44px] flex items-center gap-xs px-sm py-xs rounded-sm text-on-surface hover:bg-surface-tint hover:text-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">schedule</span>
+              <span>زمن الوصول</span>
+            </a>
+          </li>
+          <li>
+            <a href="../about-mobile/AboutMobile.html" aria-current="page" class="min-h-[44px] flex items-center gap-xs px-sm py-xs rounded-sm bg-surface-tint text-primary border-r-2 border-primary font-label text-label-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">info</span>
+              <span>عن المشروع</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- Single-Column Calm Reading Page -->
+    <main id="main-content" class="flex-1 bg-surface p-sm">
+      <div class="flex flex-col gap-md">
+        <header class="pb-sm border-b border-outline-subtle flex flex-col gap-xs">
+          <h1 class="font-display text-display-lg-mobile text-on-surface" data-design-text-token="display-lg-mobile">عن المشروع</h1>
+          <p class="font-body text-body-lg text-on-surface-muted" data-design-text-token="body-lg">
+            آلية عمل مرصد بقعة دجلة ومصادر بياناته وحدوده التشغيلية
+          </p>
+        </header>
+
+        <section aria-labelledby="how-heading" class="flex flex-col gap-sm">
+          <h2 id="how-heading" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">كيف يعمل المرصد</h2>
+          <p class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">
+            يرصد هذا الموقع البقع الداكنة الظاهرة عند التقاء نهر ديالى بنهر دجلة اعتماداً على صور الأقمار الصناعية وبيانات الأمطار في حوض حمرين، لمساعدة المختصين بالمياه على توقيت الفحص الميداني.
+          </p>
+        </section>
+
+        <hr class="border-0 border-t border-outline-subtle">
+
+        <section aria-labelledby="sources-heading" class="flex flex-col gap-sm">
+          <h2 id="sources-heading" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">المصادر</h2>
+          <ul class="divide-y divide-outline-subtle border-t border-b border-outline-subtle">
+            <li class="py-sm flex flex-wrap items-center justify-between gap-xs">
+              <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">صور الأقمار الصناعية</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                <bdi dir="ltr">Copernicus Sentinel-2</bdi>
+              </span>
+            </li>
+            <li class="py-sm flex flex-wrap items-center justify-between gap-xs">
+              <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">بيانات الأمطار</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                <bdi dir="ltr">Open-Meteo (CC BY 4.0)</bdi>
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <hr class="border-0 border-t border-outline-subtle">
+
+        <section aria-labelledby="scope-heading" class="flex flex-col gap-sm">
+          <h2 id="scope-heading" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">نطاق البيانات والتقييم</h2>
+          <ul class="flex flex-col gap-xs font-body text-body-lg text-on-surface">
+            <li class="flex items-center gap-xs" data-design-text-token="body-lg">
+              <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">history</span>
+              <span>يغطي السجل الحالي حدثاً واحداً موثقاً فقط (نيسان 2026).</span>
+            </li>
+            <li class="flex items-center gap-xs" data-design-text-token="body-lg">
+              <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">fact_check</span>
+              <span>أُعدّت تصنيفات التقييم بواسطة الذكاء الاصطناعي ولم يتم التحقق منها بشرياً.</span>
+            </li>
+          </ul>
+        </section>
+
+        <hr class="border-0 border-t border-outline-subtle">
+
+        <section aria-labelledby="limits-heading" class="flex flex-col gap-sm">
+          <h2 id="limits-heading" class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">حدود المؤشر</h2>
+          <div class="bg-surface-tint text-on-surface-tint border-r-4 border-primary p-sm flex flex-col gap-xs">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">info</span>
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">ما لا يفعله هذا المؤشر</span>
+            </div>
+            <ul class="flex flex-col gap-xs font-body text-body-lg text-on-surface">
+              <li data-design-text-token="body-lg">لا يتنبأ بنفوق الأسماك.</li>
+              <li data-design-text-token="body-lg">لا يقيس السمّية أو مستوى الأكسجين في المياه.</li>
+              <li data-design-text-token="body-lg">لا يغني عن الفحص المختبري للمياه.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      var icon = document.getElementById('mobile-menu-icon');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var isOpen = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+          btn.setAttribute('aria-label', isOpen ? 'فتح القائمة' : 'إغلاق القائمة');
+          menu.hidden = isOpen;
+          if (icon) icon.textContent = isOpen ? 'menu' : 'close';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
