@@ -1,7 +1,7 @@
 # Progress
 ## Resume here
 - Task: T3.1  | Status: BLOCKED (WAITING ON OWNER: GATE G2 DECISION & PRD F8 ARABIC TEMPLATE REVIEW)
-- Last done step: Implemented PRD F6–F9 in `src/tpw/rules/{rain_flag,state_machine,advisory,eta}.py` with `CHECK_NOW_MIN_PLUME_WIDTH = 0.50` locked strictly on `2018-2025` `M1` LOYO (zero `2026` tuning), added `28` table-driven tests (`tests/test_rules.py`, total `107 passed`), built `scripts/run_g2_rules_eval.py`, generated `reports/g2_rules_evaluation.md` (Gate G2 Option A vs Option B for `M1` & `M3`, exact state for every April 2026 scene, 5 Arabic advisory previews), logged `ADR-012` & `docs/journal.md`, and pushed T3.1 to `develop` (PR #7 not opened yet; T3.2 follows Gate G2 decision).
+- Last done step: Exported Stitch project `"Tigris Plume Watch Interface"` (`projects/14597383161076940138`) canonical `"River map"` design system (`DESIGN.md`) and all `22` chosen screens (`11` desktop + `11` mobile HTML & verified PNG screenshots + Stitch `design/tailwind.config.js`) under `design/` (discarded `field-bulletin` & `monitoring-room` ignored; zero frontend code written; missing screens/states audited). Backend remains at T3.1 waiting on Gate G2 & PRD F8 Arabic template review.
 - Next exact step (with command): Wait for owner to record Gate G2 decision (`Option A`: ungated image alerts + independent `WATCH` for rain [recommended] vs `Option B`: rain-gated `AND B1`) and approve or edit the draft Arabic templates in `reports/g2_rules_evaluation.md` Section 5 (PRD F8); then log Gate G2 decision (`ADR-013`) and start T3.2 (`src/tpw/api/`, `/api/v1` contract tests, April 2026 replay endpoint, OpenAPI export, and PR #7).
 - Uncommitted or running: None
 - Waiting on owner: Gate G2 decision (should rain gate image alerts? Option A vs Option B) and review of the 4 Arabic advisory templates (PRD F8) in `reports/g2_rules_evaluation.md`.
@@ -51,6 +51,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### Design Export (Stitch MCP) — Canonical `DESIGN.md` & 22 Chosen Screens (2026-12-27)
+- Done: Exported Stitch project `projects/14597383161076940138` canonical `"River map"` design system to `DESIGN.md` and all `22` chosen screens (`11` desktop `1280px` + `11` mobile `390px`) as verbatim HTML + verified PNG screenshots under `design/screens/` (plus verbatim `design/tailwind.config.js`), ignored discarded `field-bulletin` & `monitoring-room` directions, wrote zero frontend code (Gate G3 respected), logged in `docs/journal.md`, and audited missing screens/states.
+- Files: `DESIGN.md`, `design/tailwind.config.js`, `design/screens/*/*.{html,png}` (`22` HTML + `22` PNG), `docs/journal.md`, `progress.md`
+- Verified by: Pixel-margin audit + visual inspection -> `22/22` PNGs unclipped (`1280px`/`390px`); `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `107 passed`.
+- Problems / open: Missing states/screens reported to owner (Home/Replay/ETA loading & error states, Home rain-layer & live/`WATCH+STALE` states, Replay `STALE` & desktop/mobile carried-state mismatch, `/observations/{id}` detail view, Telegram CTA, mobile open-menu state, PWA offline & 404). T3.1 Gate G2 & F8 review still pending.
+
 ### T3.1 Rain flag, state machine, Arabic templates (F6–F9), & Gate G2 evaluation (2026-12-27)
 - Done: Locked `CHECK_NOW_MIN_PLUME_WIDTH=0.50` strictly on `2018-2025` `M1` LOYO (`K=30`, zero `2026` tuning), implemented PRD F6–F9 in `src/tpw/rules/{rain_flag,state_machine,advisory,eta}.py` with `28` table-driven tests (`tests/test_rules.py`), built `scripts/run_g2_rules_eval.py`, generated `reports/g2_rules_evaluation.md` (Gate G2 Option A vs Option B for `M1` & `M3`, every April 2026 scene state, 5 Arabic advisory previews), updated `README.md`, logged `ADR-012` & `docs/journal.md`.
 - Files: `src/tpw/config.py`, `src/tpw/rules/{__init__,rain_flag,state_machine,advisory,eta}.py`, `scripts/run_g2_rules_eval.py`, `tests/test_{config,rules}.py`, `reports/g2_rules_evaluation.md`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
