@@ -1,6 +1,6 @@
 # AGENTS.md: Tigris Plume Watch
 
-Software-only monitoring of pollution plumes at the Diyala-Tigris confluence, with Arabic advisories for fish farmers. Current phase: **backend, data, AI**. Do not build any frontend until gate G3 is approved.
+Software-only monitoring of pollution plumes at the Diyala-Tigris confluence for water and environment specialists (v1 website ships without alerts and displays the unchanged farmer-directed Arabic advisory text under `"الإرشاد الموجه للمربي"`; a dedicated farmer app comes later per `ADR-015`/`ADR-016`). Current phase: **backend, data, AI**. Do not build any frontend until gate G3 is approved.
 
 Owner: Islam, solo student developer. Talk to him in simple Iraqi/standard Arabic. Code, commits and docs in English (exception: one plain Arabic presentation sentence per decision in `docs/journal.md`).
 

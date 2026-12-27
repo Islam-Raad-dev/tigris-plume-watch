@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.2  | Status: READY (STOPPED AFTER T3.1 SIGN-OFF PER OWNER INSTRUCTION)
-- Last done step: Recorded owner product/API decisions and complete Telegram removal in `ADR-015` (`docs/decisions.md`), updated `PRD.md`, `tasks.md` (removed `T4.2`/`FE-09` without renumbering), and `docs/frontend_api_needs.md`, removed `src/tpw/bot/`, Telegram settings/env vars, and ORM `Subscriber`/`Alert`, added Alembic migration `0003_drop_telegram_tables` (without editing `0001`), verified `ruff check .`, `pytest` (`115 passed`), and migrations on both empty DB and existing `0002` `data/tpw.db` (all 6 remaining tables & rows intact), logged in `docs/journal.md`, and pushed to `develop` (T3.2 not started; frontend still waits for Gate G3).
-- Next exact step (with command): Wait for owner instruction to start `T3.2` (read-only `/api/v1` endpoints per PRD P7, strictly causal April 2026 replay endpoint F10, contract tests, OpenAPI export, and PR #7 `develop` -> `main`).
+- Task: T3.1 + Pre-T3.2 Scope & Docs (`PR7a`)  | Status: BLOCKED (`WAITING FOR MERGE: PR #7`)
+- Last done step: Recorded owner decisions in `ADR-016` (no-alerts v1 website, no app now, later farmer app with human-approved Firebase push notifications and zero Firebase added now, true-color on-demand `blue` preview cached separately from `data/sentinel2_cache/` with measured storage & non-persistent hosting analysis, `AGENTS.md`/`README.md` wording alignment, and `PR7` split into `PR7a`/`PR7b`), updated `PRD.md`, `tasks.md`, `docs/frontend_api_needs.md`, `AGENTS.md`, `README.md`, and `docs/journal.md`, verified `ruff check .` and `pytest` (`115 passed`), and prepared PR #7 (`develop` -> `main`).
+- Next exact step (with command): After owner merges PR #7, run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then implement `T3.2` (`PR7b`) only, following `PRD.md`, `ADR-015`, `ADR-016`, and `docs/frontend_api_needs.md` (contract tests + OpenAPI export; no frontend code; no plume outline).
 - Uncommitted or running: None
-- Waiting on owner: Owner confirmation to begin `T3.2` (T3.1 Gate G2, PRD F8 Arabic templates, and rain-availability rule are all approved).
+- Waiting on owner: WAITING FOR MERGE: PR #7 (`develop` -> `main`)
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -25,8 +25,8 @@
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
 | T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
-| T3.1 | DONE | 2026-12-27 | `develop` | PR7 |
-| T3.2 | TODO | - | - | PR7 |
+| T3.1 | DONE | 2026-12-27 | `PR7a` | PR7a |
+| T3.2 | TODO | - | - | PR7b |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -51,6 +51,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### Pre-T3.2 Decisions (`ADR-016`), Wording Alignment, & `PR7a` Opening (2026-12-28)
+- Done: Recorded `ADR-016` (no-alerts v1 website, no app now, later farmer app with human-approved Firebase push notifications and zero Firebase added now, true-color on-demand `blue` preview cached separately from `data/sentinel2_cache/` with measured storage & non-persistent hosting impact, `AGENTS.md`/`README.md` wording alignment, and `PR7` split into `PR7a`/`PR7b`), updated `PRD.md`, `tasks.md`, `docs/frontend_api_needs.md`, `AGENTS.md`, `README.md`, and `docs/journal.md`, and opened PR #7 (`develop` -> `main`).
+- Files: `docs/{decisions,frontend_api_needs,journal}.md`, `PRD.md`, `tasks.md`, `AGENTS.md`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `115 passed`; read-only cache measurement -> `300x300` PNG mean `189.7 KiB` (`~19.4 MB`/100, `~194.0 MB`/999), WebP q85 `31.4 KiB`, `data/tpw.db` `4.80 MB`, `data/sentinel2_cache` `623.32 MB` untouched.
+- Problems / open: Waiting on owner to merge PR #7 (`PR7a`) before syncing `develop` and starting `T3.2` (`PR7b`). Non-persistent hosting wipes `data/preview_cache/` on restart (re-rendered on first view; core endpoints & model cache unaffected).
+
 ### Pre-T3.2 Decisions (`ADR-015`) & Complete Telegram Removal (2026-12-27)
 - Done: Recorded all 11 owner product/API decisions (`ADR-015`) across `docs/decisions.md`, `PRD.md`, `tasks.md`, and `docs/frontend_api_needs.md` (specialist website, unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, 10 m preview+bounds & river GeoJSON endpoints, plume outline proposal-only, no rain map toggle, Evidence rain chart + date list, Travel Time hours-only & Home `CHECK_NOW` non-expired windows, Replay carried alert + small rejected icon + distinct `STALE`, Home current-only, `"هذا لا يعني أن الماء آمن."` on `NORMAL`, `GAP-01/02/03/05/08/09/10/11/12/14` approved) and removed Telegram completely (`PRD` F11, `tasks.md` T4.2/`FE-09` without renumbering, `src/tpw/bot/`, config/env, ORM `Subscriber`/`Alert`, new migration `0003_drop_telegram_tables` leaving `0001` untouched).
 - Files: `docs/{decisions,frontend_api_needs,journal}.md`, `PRD.md`, `tasks.md`, `progress.md`, `.env.example`, `src/tpw/config.py`, `src/tpw/db/{__init__,models}.py`, `src/tpw/db/migrations/versions/0003_drop_telegram_tables.py`, `tests/test_{config,db}.py`, deleted `src/tpw/bot/__init__.py`
