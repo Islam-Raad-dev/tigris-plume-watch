@@ -1,6 +1,6 @@
 """Deterministic Arabic advisory templates for fish farmers (PRD P6 F8 & F9).
 
-Status: REVISED DRAFT FOR OWNER REVIEW (PRD F8 requires owner review before broadcast).
+Status: APPROVED BY OWNER (PRD F8, ADR-014).
 Zero LLM free-text generation: every message is constructed deterministically from
 fixed Arabic templates and verified numeric fields.
 """

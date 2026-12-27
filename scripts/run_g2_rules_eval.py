@@ -298,9 +298,9 @@ def _format_report(
             "stays active regardless."
         ),
         (
-            "- **Gate G2 status:** **ADOPTED BY OWNER: Option A (ungated image alerts, "
-            "rain = `WATCH`; ADR-013)** | **Arabic templates (PRD F8): REVISED DRAFT "
-            "PENDING OWNER APPROVAL**."
+            "- **Gate G2 & F8 status:** **APPROVED BY OWNER** — Gate G2 Option A (ungated "
+            "image alerts, rain = `WATCH`; ADR-013) + PRD F8 Arabic templates & `>=80% / <=2d` "
+            "rain-availability rule (ADR-014)."
         ),
         "",
         "## 1. Plume-Width Threshold Risk & Strictly `2018-2025` Selection (Zero 2026 Tuning)",
@@ -488,7 +488,7 @@ def _format_report(
     lines.extend(
         [
             "",
-            "## 5. Arabic Advisory Template Previews (PRD F8 & F9 — Draft for Owner Review)",
+            "## 5. Arabic Advisory Template Previews (PRD F8 & F9 — Approved by Owner, ADR-014)",
             (
                 "Deterministic Python templates only (zero LLM generation). Every state includes "
                 "state, reason, last valid image date (`Asia/Baghdad`), suggested field check, "
@@ -510,9 +510,10 @@ def _format_report(
                 "Option A (ungated image alerts + independent `WATCH` for rain)."
             ),
             (
-                "2. **Arabic template review (`PRD F8`):** **PENDING OWNER APPROVAL** after "
-                "revisions (expired ETA omission/notice, no rain-below-threshold claim when rain "
-                "unavailable, rain availability rule, removed technical `50%` threshold wording)."
+                "2. **Arabic template & rain-availability review (`PRD F8`):** **APPROVED BY "
+                "OWNER (ADR-014)** — revised templates + `>=80%` dual-window / `<=2d` "
+                "rain-availability rule (`NaN` treated as missing). Known limitations logged: "
+                "missing rain days count as `0.0 mm`; ETA expiry is date-level, not hour-level."
             ),
         ]
     )

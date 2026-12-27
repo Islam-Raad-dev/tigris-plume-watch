@@ -33,7 +33,11 @@ def build_eta_table(
     as_of_date: date | None = None,
     stations: tuple[DownstreamEta, ...] = DOWNSTREAM_ETA_TABLE,
 ) -> dict[str, Any]:
-    """Return the PRD F9 travel-time table, omitting any arrival window ended before as_of_date."""
+    """Return the PRD F9 travel-time table, omitting any arrival window ended before as_of_date.
+
+    Known limitation (ADR-014): expiry filtering is date-level (`end_bgd.date() < as_of_date`),
+    not hour-level within `as_of_date`.
+    """
     ref_utc = None if reference_utc is None else _normalize_utc(reference_utc)
     rows: list[dict[str, Any]] = []
     expired_count = 0

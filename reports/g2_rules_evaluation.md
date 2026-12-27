@@ -4,13 +4,13 @@
 
 > **SINGLE-EVENT LIMITATION (PRD P10):** Only **one documented Wasit mass fish-kill event (April 2026)** exists. Alert periods outside April 2026 are **not proven false** (for example, Winter-Spring 2019 scenes are consistent with heavy rain and regional/weekly reports, though not verified per scene).
 
-- **Generated (UTC):** `2026-12-27T13:11:46.138426+00:00`
+- **Generated (UTC):** `2026-12-27T13:20:46.124352+00:00`
 - **Adopted anomaly model (Gate G1, ADR-011):** `M1` (directional `IsolationForest` on `darkening_pos`, `seasonal_darkening_pos`, `ndti_shift_pos`, `rz_train >= 1.5` guard).
 - **Locked `CHECK_NOW` plume-width threshold (2018-2025 only):** `CHECK_NOW_MIN_PLUME_WIDTH = 0.50` (zero 2026 tuning).
 - **Provisional rain flag (PRD F6):** `17`-day rolling Hamrin sum `>= 100.0 mm` at any point in the prior `14` days.
 - **Stale image threshold (PRD F7):** `7` days (`image_age_days >= 7` or no valid image -> `STALE`, never shown as safe).
 - **Rain data availability rule (ADR-013):** requires `>=80%` non-null days in BOTH the full 30-day span (`>=24/30`) and trailing 17-day window (`>=14/17`) AND newest non-null record within `<=2` days; an already-triggered rain flag stays active regardless.
-- **Gate G2 status:** **ADOPTED BY OWNER: Option A (ungated image alerts, rain = `WATCH`; ADR-013)** | **Arabic templates (PRD F8): REVISED DRAFT PENDING OWNER APPROVAL**.
+- **Gate G2 & F8 status:** **APPROVED BY OWNER** — Gate G2 Option A (ungated image alerts, rain = `WATCH`; ADR-013) + PRD F8 Arabic templates & `>=80% / <=2d` rain-availability rule (ADR-014).
 
 ## 1. Plume-Width Threshold Risk & Strictly `2018-2025` Selection (Zero 2026 Tuning)
 **Risk noted before coding state rules:** Requiring cross-river plume width (`F4`) for `CHECK_NOW` (PRD F7) can downgrade genuine moderate-contrast or partially-mixed wide plumes whose pixel darkening sits near or above T2.4's `0.75` pixel cutoff (already observed on `2018-2025` with low-contrast `2019-04-04` at `pw=0.0417`) and could drop April 2026 alerts if set too high. The threshold was therefore locked **strictly on `2018-2025` `M1` LOYO alerts (`K=30`, zero 2026 data)** before evaluating any 2026 scene:
@@ -122,7 +122,7 @@ Config: `rolling_days=17`, `lookback_days=14`, `threshold_mm=100.0` (provisional
 | `2025-12-12` | `2026-01-06` | 26 | 111.4 | Outside April 2026 |
 | `2026-03-22` | `2026-04-20` | 30 | 204.3 | April 2026 event window |
 
-## 5. Arabic Advisory Template Previews (PRD F8 & F9 — Draft for Owner Review)
+## 5. Arabic Advisory Template Previews (PRD F8 & F9 — Approved by Owner, ADR-014)
 Deterministic Python templates only (zero LLM generation). Every state includes state, reason, last valid image date (`Asia/Baghdad`), suggested field check, and disclaimer (never predicts fish deaths, never measures toxicity/oxygen, never replaces lab tests; `STALE` never shown as safe; F9 ETA always marked approximate and uncalibrated).
 
 ### 5A. `CHECK_NOW` Same-Day (Example: `2026-04-05` — all 5 ETA windows active)
@@ -263,4 +263,4 @@ Deterministic Python templates only (zero LLM generation). Every state includes 
 
 ## 6. Owner Actions Status (Gate G2 & PRD F8)
 1. **Gate G2 decision (`tasks.md` T3.1):** **APPROVED BY OWNER (ADR-013)** — Option A (ungated image alerts + independent `WATCH` for rain).
-2. **Arabic template review (`PRD F8`):** **PENDING OWNER APPROVAL** after revisions (expired ETA omission/notice, no rain-below-threshold claim when rain unavailable, rain availability rule, removed technical `50%` threshold wording).
+2. **Arabic template & rain-availability review (`PRD F8`):** **APPROVED BY OWNER (ADR-014)** — revised templates + `>=80%` dual-window / `<=2d` rain-availability rule (`NaN` treated as missing). Known limitations logged: missing rain days count as `0.0 mm`; ETA expiry is date-level, not hour-level.

@@ -65,6 +65,9 @@ def evaluate_rain_flag(
         (2) freshness: newest non-null record is within `max_stale_days` (default `<= 2` days)
             of `as_of_date`.
       - Any record with `record_date > as_of_date` is ignored to guarantee zero future leakage.
+      - Non-finite values (`NaN`, `inf`, `-inf`) are treated identically to `None` (missing).
+      - Known limitation (ADR-014): missing/`NaN` rain days contribute `0.0 mm` to rolling sums
+        (mitigated by `data_available=False` and sticky `is_active` for already-triggered flags).
     """
     if rolling_days <= 0 or lookback_days <= 0:
         raise ValueError("rolling_days and lookback_days must be positive integers")
@@ -80,7 +83,11 @@ def evaluate_rain_flag(
     by_date: dict[date, float | None] = {}
     for rec_date, mm in rain_records:
         if window_start <= rec_date <= as_of_date:
-            by_date[rec_date] = None if mm is None else float(mm)
+            if mm is None:
+                by_date[rec_date] = None
+            else:
+                mm_float = float(mm)
+                by_date[rec_date] = mm_float if math.isfinite(mm_float) else None
 
     daily_mm: list[float] = []
     missing_days = 0

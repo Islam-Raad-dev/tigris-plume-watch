@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.1  | Status: BLOCKED (WAITING ON OWNER: PRD F8 REVISED ARABIC TEMPLATE APPROVAL)
-- Last done step: Recorded owner Gate G2 decision adopting **Option A (ungated image alerts, rain = `WATCH`; `ADR-013`)**; fixed all 4 owner-reported T3.1 defects via strict TDD (6 failing tests first -> `34` rules tests / `113` total passed) with zero changes to `M1`, detection/width/rain/stale thresholds, or labels: (1) omitted expired ETA arrival windows & added Arabic expiry non-safe notice, (2) removed contradictory rain-below-threshold claim when rain is unavailable, (3) enforced rain availability rule (`>= 80%` valid days in both 30d span & trailing 17d window + `<= 2d` freshness, keeping already-triggered rain flags active), and (4) removed `"العتبة المعتمدة 50%"` from farmer messages; verified all Gate G2 numbers unchanged in `reports/g2_rules_evaluation.md`; logged `ADR-013` & `docs/journal.md`; pushed to `develop`.
-- Next exact step (with command): Wait for owner to review the revised Arabic advisory messages (and confirm the proposed `80% / <=2d` rain-availability rule) for PRD F8 approval; after approval, start T3.2 (`src/tpw/api/`, `/api/v1` contract tests, April 2026 replay endpoint, OpenAPI export, and PR #7).
+- Task: T3.2  | Status: READY (STOPPED AFTER T3.1 SIGN-OFF PER OWNER INSTRUCTION)
+- Last done step: Recorded owner approval of revised PRD F8 Arabic templates and the `>=80%` (both 30d & 17d windows) / `<=2d` rain-availability rule (`ADR-014`), logged known limitations (`missing rain days count as 0 mm`; `ETA expiry is date-level, not hour-level`), fixed `evaluate_rain_flag` `NaN` bug via TDD (1 failing test first -> `35` rules tests / `114` total passed) with zero changes to `M1`, thresholds, or labels, marked `T3.1` `DONE`, and pushed to `develop`.
+- Next exact step (with command): Wait for owner instruction to start `T3.2` (read-only `/api/v1` endpoints per PRD P7, strictly causal April 2026 replay endpoint F10, contract tests, OpenAPI export, and PR #7 `develop` -> `main`).
 - Uncommitted or running: None
-- Waiting on owner: PRD F8 approval of the revised Arabic advisory templates (and confirmation of proposed `80% / <=2d` rain-availability rule). Gate G2 decision (`Option A`) is recorded (`ADR-013`).
+- Waiting on owner: Owner confirmation to begin `T3.2` (T3.1 Gate G2, PRD F8 Arabic templates, and rain-availability rule are all approved).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -25,7 +25,7 @@
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
 | T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
-| T3.1 | WAITING OWNER (F8) | 2026-12-27 | `develop` | PR7 |
+| T3.1 | DONE | 2026-12-27 | `develop` | PR7 |
 | T3.2 | TODO | - | - | PR7 |
 
 ## Available tools, skills & MCP servers (M0)
@@ -58,10 +58,10 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - Problems / open: Missing states/screens reported to owner (Home/Replay/ETA loading & error states, Home rain-layer & live/`WATCH+STALE` states, Replay `STALE` & desktop/mobile carried-state mismatch, `/observations/{id}` detail view, Telegram CTA, mobile open-menu state, PWA offline & 404). T3.1 Gate G2 & F8 review still pending.
 
 ### T3.1 Rain flag, state machine, Arabic templates (F6–F9), & Gate G2 evaluation (2026-12-27)
-- Done: Locked `CHECK_NOW_MIN_PLUME_WIDTH=0.50` strictly on `2018-2025` `M1` LOYO, implemented F6–F9 (`src/tpw/rules/*`) + `scripts/run_g2_rules_eval.py`, recorded owner Gate G2 decision (**Option A**, `ADR-013`), and fixed 4 owner-flagged defects via TDD (expired ETA filtering/notice, no below-threshold claim when rain unavailable, `>=80%` dual-window & `<=2d` rain availability with sticky active flag, removed `"العتبة المعتمدة 50%"`).
+- Done: Locked `CHECK_NOW_MIN_PLUME_WIDTH=0.50` strictly on `2018-2025` `M1` LOYO, implemented F6–F9 (`src/tpw/rules/*`) + `scripts/run_g2_rules_eval.py`, recorded owner Gate G2 Option A (`ADR-013`) & PRD F8 Arabic template + rain-availability approval (`ADR-014`), fixed ETA expiry, unavailable-rain wording, `80%/<=2d` availability, removed `"50%"` phrase, and fixed `NaN` rain-flag bug via TDD.
 - Files: `src/tpw/config.py`, `src/tpw/rules/{__init__,rain_flag,state_machine,advisory,eta}.py`, `scripts/run_g2_rules_eval.py`, `tests/test_{config,rules}.py`, `reports/g2_rules_evaluation.md`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `113 passed` (`34` in `tests/test_rules.py`, 6 new bugfix tests watched failing first); `scripts/run_g2_rules_eval.py` -> all Gate G2 numbers unchanged (Option A: `23` alerts, `7` non-Apr26 periods, `5` Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` inv).
-- Problems / open: Gate G2 Option A adopted (`ADR-013`). Waiting on owner approval of revised Arabic templates (PRD F8) and confirmation of `80% / <=2d` rain-availability rule before T3.2.
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `114 passed` (`35` in `tests/test_rules.py`); `scripts/run_g2_rules_eval.py` -> Gate G2 numbers unchanged (Option A: `23` alerts, `7` non-Apr26 periods, `5` Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` inv).
+- Problems / open: Known limitations logged (`ADR-014`): missing/`NaN` rain days count as `0.0 mm`; ETA expiry is date-level, not hour-level; F6 `100 mm` provisional & F9 ETA uncalibrated. Ready for T3.2 when owner says go.
 
 ### T2.6 Gate G1 evaluation, independent leakage review, & owner decision (2026-12-27)
 - Done: Locked ADR-009 G1 criteria in `PRD.md` P10 (`21eec9b`), ran locked once-only `scripts/run_g1_eval.py`, generated `reports/g1_evaluation.md`, completed fresh leakage review (`g1-leakage-reviewer`), added PR #6 ablations & 5-seed table (`3ca0c5f`), recorded owner Gate G1 decision adopting `M1` (`ADR-011`), added presentation journal rule to `AGENTS.md`, and supplemented past decisions in `docs/journal.md` from repo records only.
@@ -163,4 +163,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 | Gate | Decision | Date |
 |---|---|---|
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
-| G2 | ADOPTED Option A by owner (`ADR-013`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid (revised PRD F8 Arabic templates pending owner approval) | 2026-12-27 |
+| G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |

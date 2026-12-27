@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -617,6 +618,34 @@ def test_check_now_farmer_message_omits_technical_threshold_phrase() -> None:
     adv = render_arabic_advisory(assessment)
     assert "العتبة المعتمدة" not in adv.message_ar
     assert "50%" not in adv.reason_ar
+
+
+def test_rain_flag_treats_nan_as_missing_and_preserves_triggered_sum() -> None:
+    as_of = date(2026, 4, 20)
+    # 25 days of NaN + 5 valid 0.0 mm days -> NaN must count as missing, not valid,
+    # and must never poison rolling sums with NaN.
+    nan_heavy = [(as_of - timedelta(days=i), 0.0) for i in range(5)] + [
+        (as_of - timedelta(days=i), float("nan")) for i in range(5, 30)
+    ]
+    st_nan = evaluate_rain_flag(nan_heavy, as_of)
+    assert st_nan.valid_days_in_span == 5
+    assert st_nan.missing_days_in_window == 25
+    assert st_nan.data_available is False
+    assert math.isfinite(st_nan.rain_sum_17d_mm)
+    assert st_nan.rain_sum_17d_mm == 0.0
+    assert st_nan.is_active is False
+
+    # 150 mm storm followed by 5 days of NaN -> NaN must NOT poison peak sum or reset rain_age_days
+    storm_then_nan = [(date(2026, 3, 22), 150.0)] + [
+        (date(2026, 3, 23) + timedelta(days=i), float("nan")) for i in range(5)
+    ]
+    st_storm = evaluate_rain_flag(storm_then_nan, date(2026, 3, 27))
+    assert st_storm.is_active is True
+    assert st_storm.peak_17d_in_prior_14d_mm == pytest.approx(150.0)
+    assert st_storm.latest_rain_date == date(2026, 3, 22)
+    assert st_storm.rain_age_days == 5
+    assert st_storm.data_available is False
+
 
 
 
