@@ -2,7 +2,7 @@
 
 Software-only monitoring of pollution plumes at the Diyala-Tigris confluence, with Arabic advisories for fish farmers. Current phase: **backend, data, AI**. Do not build any frontend until gate G3 is approved.
 
-Owner: Islam, solo student developer. Talk to him in simple Iraqi/standard Arabic. Code, commits and docs in English.
+Owner: Islam, solo student developer. Talk to him in simple Iraqi/standard Arabic. Code, commits and docs in English (exception: one plain Arabic presentation sentence per decision in `docs/journal.md`).
 
 ## 1. Start of every session
 1. Read `progress.md`, section "Resume here".
@@ -51,7 +51,7 @@ Acceptance in `tasks.md` met, tests added and passing, `ruff check` clean, no se
 - Network code: timeouts, retries, cache. Tests never hit the network; use small fixtures.
 - Times stored in UTC; shown in Asia/Baghdad.
 - Non-obvious choices go in `docs/decisions.md`: date, decision, reason, rejected option.
-- Task journal in `docs/journal.md`: update with every task, recording (1) what was done, (2) problems/errors and how they were solved, (3) anomalies or unusual findings, and (4) decisions and their reasons. Record only verified facts that actually occurred; never invent entries or retroactively add things that did not happen (write `None recorded.` if nothing occurred).
+- Task journal in `docs/journal.md`: used by the owner to prepare the project presentation. Update with every task (append chronologically; never delete or rewrite old entries), recording (1) what was done, (2) problems/errors and how they were solved, (3) anomalies or unusual findings, and (4) every decision with all of the following fields: **date**, **what was decided and by whom**, **why**, **alternatives**, **key numbers**, **problems**, **mistakes**, **anomalies and limitations**, plus **one plain Arabic sentence** the owner can say to a non-specialist. Record only verified facts from repo records or actual execution; never invent reasons or entries (write `not recorded` / `None recorded.` if missing).
 - Commands (keep current): `pip install -e ".[dev]"`, `ruff check .`, `pytest -q`.
 
 ## 8. `progress.md` template

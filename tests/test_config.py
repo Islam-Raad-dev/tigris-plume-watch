@@ -40,6 +40,18 @@ def test_frozen_baseline_constants_match_prd_p4() -> None:
     assert config.BASELINE_RZ_ALERT_THRESHOLD == 1.5
 
 
+def test_gate_g1_and_model_constants_match_adr009() -> None:
+    assert config.G1_B0_MAX_NON_EVENT_EPISODES == 21
+    assert config.G1_ML_MAX_NON_EVENT_EPISODES == 14
+    assert config.G1_ML_MIN_WIDE_DETECTED == 16
+    assert config.G1_ML_MAX_INVALID_ALERTS == 0
+    assert config.G1_ML_MIN_VALID_SCENES == 861
+    assert config.MODEL_N_ESTIMATORS == 300
+    assert config.MODEL_RANDOM_STATE == 42
+    assert config.MODEL_CONTAMINATION_Q == 0.03
+    assert config.MODEL_MIN_DARKENING_RZ == 1.5
+
+
 def test_timezones_and_eta_table_match_spec() -> None:
     assert config.TIMEZONE_STORAGE == "UTC"
     assert config.TIMEZONE_DISPLAY == "Asia/Baghdad"
