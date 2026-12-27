@@ -42,6 +42,82 @@ BASELINE_MEDIAN_RATIO: float = 0.985
 BASELINE_MAD_RATIO: float = 0.105
 BASELINE_RZ_ALERT_THRESHOLD: float = 1.5
 
+# Static WGS84 Tigris channel corridor polygons inside UP_SLICE and DN_SLICE (T2.2, PRD P6 F2)
+# Origin: Permanent Tigris channel geometry traced from 2018-2025 clear-sky (<5% cloud) water
+# occurrence (pre-2026 only, zero 2026 leakage) with ~4 px levee margin to exclude off-channel
+# urban shadows, fish ponds, canals, and flooded fields while covering low-to-flood river stages.
+UPSTREAM_WATER_POLYGON_WGS84: tuple[tuple[float, float], ...] = (
+    (44.474754, 33.231218),
+    (44.481289, 33.231462),
+    (44.492184, 33.231507),
+    (44.495458, 33.230657),
+    (44.498735, 33.229159),
+    (44.498761, 33.224627),
+    (44.495484, 33.226125),
+    (44.492211, 33.226975),
+    (44.481311, 33.227793),
+    (44.474772, 33.228197),
+    (44.474754, 33.231218),
+)
+DOWNSTREAM_WATER_POLYGON_WGS84: tuple[tuple[float, float], ...] = (
+    (44.493619, 33.209500),
+    (44.491896, 33.206040),
+    (44.489084, 33.202576),
+    (44.486055, 33.199110),
+    (44.484109, 33.196512),
+    (44.481075, 33.193910),
+    (44.478047, 33.190444),
+    (44.487630, 33.190484),
+    (44.488916, 33.193942),
+    (44.489990, 33.196537),
+    (44.491500, 33.199133),
+    (44.494094, 33.202596),
+    (44.496688, 33.206060),
+    (44.499065, 33.209522),
+    (44.493619, 33.209500),
+)
+
+# Sentinel-2 L2A SCL invalid classes for optical river screening (T2.2, PRD P6 F2)
+# Origin: ESA Sentinel-2 L2A SCL ATBD — 0=NoData, 1=Saturated/Defective, 3=CloudShadow,
+# 8=CloudMediumProb, 9=CloudHighProb, 10=ThinCirrus, 11=Snow/Ice.
+# Class 2 (Dark Area/Shadow) is kept because Sen2Cor frequently flags dark Diyala plumes
+# as class 2. Class 6 (Water) is combined with NDWI>0.02 inside static river polygons so
+# hazy/hyper-turbid flood water (where NIR>Green makes NDWI<0) still resolves the channel.
+SCREENING_SCL_INVALID_CLASSES: frozenset[int] = frozenset({0, 1, 3, 8, 9, 10, 11})
+SCREENING_SCL_CLOUD_SHADOW_CLASS: int = 3
+SCREENING_SCL_WATER_CLASS: int = 6
+# Maximum allowed invalid-SCL fraction within either river corridor polygon -> SKIP_CLOUD_SCL
+SCREENING_MAX_CORRIDOR_INVALID_FRAC: float = 0.25
+# Maximum allowed SCL=3 cloud-shadow fraction across the surrounding UP_SLICE / DN_SLICE
+# land reach boxes -> SKIP_CLOUD_SHADOW_SCL (catches Sen2Cor shadow misses over dark water).
+SCREENING_MAX_REACH_SHADOW_FRAC: float = 0.10
+
+# Sunglint correction parameters (T2.3, ADR-008)
+# Origin: Hedley et al. (2005) SWIR16 regression over screened river water pixels plus
+# an asymmetric SWIR16 specular-glint safety guard (|up_swir - dn_swir| > 400.0 ->
+# SKIP_GLINT_ASYMMETRIC). Selected strictly on 2018-2025 data (achieves 0/19 labeled
+# invalid alerts and 17 non-event episodes across 2018-2025 without rejecting any
+# 2018-2025 wide scene; 2026 was held out and reported once afterward).
+GLINT_DEFAULT_METHOD: str = "hedley_swir"
+GLINT_MAX_DELTA_SWIR: float = 400.0
+GLINT_HEDLEY_MAX_SLOPE: float = 2.0
+GLINT_FLOOR_PERCENTILE: float = 5.0
+
+# Cross-river plume width transect constants (T2.4, PRD P6 F4)
+# Origin: Straight, island-free single-channel downstream Tigris reach inside
+# DOWNSTREAM_WATER_POLYGON_WGS84 (between small sandbar rows 215-224 and split island
+# rows 272-297), traced strictly from 2018-2025 clear-sky occurrence (zero 2026 leakage).
+# Dark ratio threshold 0.75 (>=25% darkening below upstream reference) orders 2018-2025
+# provisional class medians (normal 0.000, narrow 0.443, wide 0.710), though individual
+# scenes still overlap across classes (detailed in reports/plume_width_t24.md).
+PLUME_TRANSECT_START_RC: tuple[float, float] = (228.0, 87.0)
+PLUME_TRANSECT_END_RC: tuple[float, float] = (266.0, 58.0)
+PLUME_TRANSECT_HALF_WIDTH_PX: float = 12.0
+PLUME_N_TRANSECTS: int = 10
+PLUME_DARK_RATIO_THRESHOLD: float = 0.75
+PLUME_MIN_TRANSECT_WATER_PX: int = 4
+PLUME_MIN_VALID_TRANSECTS: int = 3
+
 # Upstream Hamrin rainfall point (origin: PRD P5 D2)
 HAMRIN_LAT: float = 34.12
 HAMRIN_LON: float = 44.97

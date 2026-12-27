@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T2.2  | Status: BLOCKED (WAITING FOR MERGE: PR #4)
-- Last done step: Completed PR4 tasks T1.6 (imported 220 provisional AI consensus labels from `labels_ai.csv` with `source=ai_consensus_5round`, migration `0002_add_label_source`, `PRD.md`/`tasks.md` updated, `reports/labels_summary.md`) and T2.1 (PRD P10 evaluation harness `src/tpw/model/eval.py` + `scripts/run_eval.py`, `reports/eval.md` comparing B0 vs B1 with dual `wide` metrics and `wide` date spread, ADR-006).
-- Next exact step (with command): After owner merges PR #4, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR5: T2.2 (water polygon and SCL screening), T2.3 (glint correction experiment), and T2.4 (plume width F4).
+- Task: T2.5  | Status: BLOCKED (WAITING FOR MERGE: PR #5)
+- Last done step: Applied all 5 owner PR #5 review fixes on `develop` (no label changes, `PRD.md` untouched): strict `2018-2025`-only SWIR cap selection (`400`) + once-only `2026` report and `300/400/500/600/none` table (`reports/glint_experiment_t23.md`, ADR-008), removed all plume-width "no overlap" claims and added explicit overlapping-scenes audit (`reports/plume_width_t24.md`), reworded 2019 findings as consistent with rain & regional reports (not verified per scene), and drafted G1 dual-baseline (`B0` vs `B0-prep`) proposal in `docs/decisions.md` & `reports/glint_experiment_t23.md`.
+- Next exact step (with command): Wait for owner to merge PR #5 and approve the proposed G1 dual-baseline protocol; after merge, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), then start PR6 (T2.5, T2.6).
 - Uncommitted or running: None
-- Waiting on owner: WAITING FOR MERGE: PR #4 (`develop` -> `main`, ADR-005 `0d966e0` + tasks T1.6 & T2.1).
+- Waiting on owner: WAITING FOR MERGE: PR #5 (`develop` -> `main`) and owner approval on proposed G1 dual-baseline comparison (`B0` vs `B0-prep`) before any `PRD.md` edit.
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -19,10 +19,11 @@
 | T1.4 | DONE | 2026-12-26 | `3bd8f81` | PR3 |
 | T1.5 | DONE | 2026-12-26 | `8ac55bb` | PR3 |
 | T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
-| T2.1 | DONE | 2026-12-26 | PR4 head | PR4 |
-| T2.2 | TODO | - | - | PR5 |
-| T2.3 | TODO | - | - | PR5 |
-| T2.4 | TODO | - | - | PR5 |
+| T2.1 | DONE | 2026-12-26 | `8293e2c` | PR4 |
+| T2.2 | DONE | 2026-12-27 | `5398e11` | PR5 |
+| T2.3 | DONE | 2026-12-27 | `d4aa8f8` | PR5 |
+| T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
+| T2.5 | TODO | - | - | PR6 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -47,6 +48,24 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.4 Cross-river plume width F4 (2026-12-27)
+- Done: Implemented 10 perpendicular bank-to-bank transects across the island-free downstream Tigris reach (`rows 228..266`, `plume_width.py`, `scripts/run_plume_width.py`), added 6 synthetic-raster & persistence unit tests (`tests/test_plume_width.py`), persisted `1,001` `plume_width_t24` rows (`861` valid), updated `README.md` & `docs/journal.md`, and generated `reports/plume_width_t24.md` comparing Summer 2018 vs April 2026.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,plume_width}.py`, `scripts/run_plume_width.py`, `tests/test_plume_width.py`, `reports/plume_width_t24.md`, `README.md`, `docs/journal.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `68 passed`; `scripts/run_plume_width.py` -> `861/1001` valid; pre-2026 class medians order cleanly (`normal 0.000`, `narrow 0.443`, `wide 0.710`) with substantial scene-level overlap (`6/19` `narrow` >= `0.5729`, `9/16` `wide` <= `0.7500`, `2019-04-04` at `0.0417`; `5/82` `normal` vs `4/19` `narrow` in `[0.1181, 0.3030]`); Summer 2018 all-valid `0.259` / B0-alerts `0.550` vs April 2026 `wide` `0.789` (peak `1.000` Apr 4, `0.933` Apr 5).
+- Problems / open: Provisional AI labels only (ADR-005). Waiting on owner to merge PR #5.
+
+### T2.3 Glint correction experiment (2026-12-27)
+- Done: Implemented clean-room `swir_direct`, `swir_floor`, `hedley_swir`, `hedley_nir`, and asymmetric SWIR16 guard (`glint.py`, `scripts/run_glint_experiment.py`), evaluated all 6 arms + B0 via T2.1 harness across 1,001 scenes, persisted `glint_t23` features, logged ADR-008 (**KEEP** `hedley_swir` + `|delta_swir| <= 400`), updated `docs/journal.md`, and wrote `reports/glint_experiment_t23.md`.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,glint}.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `67 passed` (`7` in `test_glint.py`); `scripts/run_glint_experiment.py` -> non-event episodes `18` (`2.00/yr`, `-58.1%` vs B0 `43`, `-52.6%` vs T2.2 `38`), `0/21` labeled-`invalid` alerts, `wide` Mode A/B P/R `0.516/0.842` & `0.400/0.842`, `2026-04-05` stays strong alert (`dn/up=0.550`, `rz=4.146`, `dSWIR=-12.0`).
+- Problems / open: Raw `swir_direct` failed (`59` episodes, haze over-subtraction) — reported & rejected; `2026-04-30` (`dSWIR=+447`) flagged `SKIP_GLINT_ASYMMETRIC`.
+
+### T2.2 Water polygon and SCL screening (2026-12-27)
+- Done: Cached `scl.tif` & `swir16.tif` for all 999 scenes (`0` errors); added static pre-2026 WGS84 Tigris channel polygons, `((NDWI > 0.02) | (SCL == 6)) & scl_valid` water mask, corridor SCL (`>25%`) + surrounding-reach `SCL=3` cloud-shadow (`>10%`) checks (`screening.py`, `scripts/run_screening.py`), persisted `screen_t22` features, logged ADR-007 & `docs/journal.md`, and generated `reports/screening_t22.md`.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,screening}.py`, `scripts/run_screening.py`, `tests/test_screening.py`, `reports/screening_t22.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `66 passed` (`9` new in `test_screening.py`); `scripts/run_screening.py` -> `valid=862/1001` (B0 `890`, `-28`), non-event episodes `38` (`4.22/yr`, B0 `43`), Apr 2026 first alert `2026-04-04` (`2026-04-05` measured in-channel `790 px`), `wide` Mode A P/R `0.425/0.895`, alerts on labeled `invalid` `6/21` (`0/6` cloud errors -> OmniCloudMask deferred).
+- Problems / open: All `6` remaining labeled-`invalid` alerts are `0.0-0.2%` cloud summer `R135` sunglint scenes (addressed in T2.3).
+
 ### T2.1 PRD P10 evaluation harness for B0 and B1 (2026-12-26)
 - Done: Populated 3,282 Hamrin rain days (`total_gaps=0`) in `data/tpw.db`, built reusable PRD P10 evaluation harness (`eval.py` + `scripts/run_eval.py`, LOYO + past-only splits, dual `wide` metrics, `wide` date spread), logged ADR-006, and generated `reports/eval.md`.
 - Files: `src/tpw/config.py`, `src/tpw/model/{__init__,eval}.py`, `scripts/run_eval.py`, `tests/test_eval.py`, `reports/eval.md`, `docs/decisions.md`, `README.md`, `progress.md`
