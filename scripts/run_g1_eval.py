@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import argparse
 import logging
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -19,10 +21,12 @@ from tpw.config import (
     EVAL_EPISODE_GAP_DAYS,
     EVAL_EVENT_END_DATE,
     EVAL_EVENT_START_DATE,
+    EVAL_TARGET_FIRST_ALERT_DATE,
     G1_ML_MAX_INVALID_ALERTS,
     G1_ML_MAX_NON_EVENT_EPISODES,
     G1_ML_MIN_VALID_SCENES,
     G1_ML_MIN_WIDE_DETECTED,
+    MODEL_MIN_DARKENING_RZ,
     configure_logging,
     get_settings,
 )
@@ -51,8 +55,12 @@ from tpw.model.eval import (
     cluster_alert_episodes,
     compute_rain_b1_series,
     evaluate_detector,
+    make_loyo_splits,
+    make_past_only_splits,
 )
 from tpw.process.features import FEATURE_VERSION_F3
+
+SEEDS_STABILITY: tuple[int, ...] = (42, 43, 44, 45, 46)
 
 logger = logging.getLogger(__name__)
 
@@ -123,6 +131,313 @@ def _pf(flag: bool) -> str:
     return "PASS" if flag else "FAIL"
 
 
+def _compute_loyo_fold_rz(frame: pd.DataFrame) -> pd.Series:
+    """Compute strictly training-fold robust darkening z-score (no IsolationForest)."""
+    splits = make_loyo_splits(frame, gap_days=EVAL_EPISODE_GAP_DAYS)
+    rz_s = pd.Series(np.nan, index=frame.index, dtype=float)
+    for sp in splits:
+        tr = frame[frame["id"].isin(sp.train_ids) & frame["valid"].astype(bool)]
+        te_mask = frame["id"].isin(sp.test_ids) & frame["valid"].astype(bool)
+        if tr.empty or not bool(te_mask.any()):
+            continue
+        ratios = tr["dn_over_up"].to_numpy(dtype=float)
+        med = float(np.median(ratios))
+        mad = float(np.median(np.abs(ratios - med)) * 1.4826)
+        rz_s.loc[te_mask] = (med - frame.loc[te_mask, "dn_over_up"].to_numpy(dtype=float)) / max(
+            mad, 1e-6
+        )
+    return rz_s
+
+
+def _compute_past_only_apr5_rz(frame: pd.DataFrame, rz_threshold: float) -> bool:
+    """Check whether a plain training-fold rz_train threshold alerts on 2026-04-05 causally."""
+    steps = make_past_only_splits(
+        frame, start_date=EVAL_EVENT_START_DATE, end_date=EVAL_EVENT_END_DATE
+    )
+    for step in steps:
+        if step.test_date != EVAL_TARGET_FIRST_ALERT_DATE:
+            continue
+        tr = frame[frame["id"].isin(step.train_ids) & frame["valid"].astype(bool)]
+        te = frame[frame["id"].isin(step.test_ids) & frame["valid"].astype(bool)]
+        if tr.empty or te.empty:
+            return False
+        ratios = tr["dn_over_up"].to_numpy(dtype=float)
+        med = float(np.median(ratios))
+        mad = float(np.median(np.abs(ratios - med)) * 1.4826)
+        rz_te = (med - te["dn_over_up"].to_numpy(dtype=float)) / max(mad, 1e-6)
+        return bool(np.any(rz_te >= rz_threshold))
+    return False
+
+
+def _eval_pred_slice(
+    *,
+    name: str,
+    frame: pd.DataFrame,
+    pred_mask: pd.Series,
+    years: list[int],
+    apr5_past_only: bool | None = None,
+) -> dict[str, Any]:
+    tmp = frame.copy()
+    tmp["pred"] = pred_mask.astype(bool).to_numpy()
+    tmp["invalid"] = ~tmp["valid"].astype(bool)
+    ev = evaluate_detector(
+        name=name,
+        description=name,
+        scenes_df=tmp,
+        pred_col="pred",
+        detector_invalid_col="invalid",
+        all_alert_dates=tmp.loc[tmp["pred"], "date"].tolist(),
+        years=years,
+    )
+    apr5_rows = tmp[tmp["date"] == EVAL_TARGET_FIRST_ALERT_DATE]
+    apr5_loyo = bool(apr5_rows["pred"].any()) if not apr5_rows.empty else None
+    apr_first = ev.april_2026_first_alert.isoformat() if ev.april_2026_first_alert else "None"
+    valid_scenes = ev.total_scenes - ev.detector_invalid_scenes
+    passes_g1: bool | None = None
+    if len(years) >= 9:
+        apr5_ok = bool(apr5_loyo) and (apr5_past_only is not False)
+        passes_g1 = (
+            ev.non_event_episodes <= G1_ML_MAX_NON_EVENT_EPISODES
+            and apr5_ok
+            and ev.wide_excl_uncertain.tp >= G1_ML_MIN_WIDE_DETECTED
+            and ev.alerts_on_labeled_invalid <= G1_ML_MAX_INVALID_ALERTS
+            and valid_scenes >= G1_ML_MIN_VALID_SCENES
+        )
+    return {
+        "name": name,
+        "valid": valid_scenes,
+        "total": ev.total_scenes,
+        "alerts": ev.total_alert_days,
+        "ep": ev.non_event_episodes,
+        "ep_yr": ev.non_event_episodes_per_year,
+        "apr5_loyo": apr5_loyo,
+        "apr5_po": apr5_past_only,
+        "apr_first": apr_first,
+        "wide_tp": ev.wide_excl_uncertain.tp,
+        "wide_tot": ev.wide_excl_uncertain.n_wide,
+        "pa": ev.wide_excl_uncertain.precision,
+        "ra": ev.wide_excl_uncertain.recall,
+        "pb": ev.wide_uncertain_as_non_wide.precision,
+        "rb": ev.wide_uncertain_as_non_wide.recall,
+        "inv": ev.alerts_on_labeled_invalid,
+        "inv_tot": ev.labeled_invalid_scenes,
+        "passes_g1": passes_g1,
+    }
+
+
+def _compute_diagnostic_ablations(
+    df: pd.DataFrame,
+    df_pre26: pd.DataFrame,
+    m1_pre26: ModelLoyoOutput,
+    m1_all: ModelLoyoOutput,
+    m1_apr5_po: bool,
+) -> dict[str, Any]:
+    """Compute Ablation A (guard-only rz>=1.5) & Ablation B (plain darkness matched to M1)."""
+    k_m1_pre26 = int(m1_pre26.predictions_df["pred_alert"].sum())
+    rz_pre26 = _compute_loyo_fold_rz(df_pre26)
+    rz_all = _compute_loyo_fold_rz(df)
+
+    # Match M1's exact 2018-2025 alert count using strictly 2018-2025 data
+    sorted_rz = np.sort(rz_pre26.dropna().to_numpy())[::-1]
+    tau_rz = float((sorted_rz[k_m1_pre26 - 1] + sorted_rz[k_m1_pre26]) / 2.0)
+
+    sorted_dn = np.sort(df_pre26.loc[df_pre26["valid"].astype(bool), "dn_over_up"].to_numpy(float))
+    tau_dn = float((sorted_dn[k_m1_pre26 - 1] + sorted_dn[k_m1_pre26]) / 2.0)
+
+    df_2026 = df[df["year"] == 2026].copy().reset_index(drop=True)
+    rz_2026 = rz_all[df["year"] == 2026].reset_index(drop=True)
+    m1_2026_pred = m1_all.predictions_df.loc[df["year"] == 2026, "pred_alert"].reset_index(
+        drop=True
+    )
+
+    apr5_po_a = _compute_past_only_apr5_rz(df, MODEL_MIN_DARKENING_RZ)
+    apr5_po_b1 = _compute_past_only_apr5_rz(df, tau_rz)
+    apr5_dn_rows = df_2026[
+        (df_2026["date"] == EVAL_TARGET_FIRST_ALERT_DATE) & df_2026["valid"].astype(bool)
+    ]
+    apr5_po_b2 = (
+        bool((apr5_dn_rows["dn_over_up"].to_numpy(dtype=float) <= tau_dn).any())
+        if not apr5_dn_rows.empty
+        else False
+    )
+
+    years_1825 = sorted(int(y) for y in df_pre26["year"].unique())
+    years_2026 = [2026]
+    years_all = sorted(int(y) for y in df["year"].unique())
+
+    name_a = f"Ablation A: Guard-only (rz >= {MODEL_MIN_DARKENING_RZ:.1f})"
+    name_b1 = f"Ablation B1: Plain rz >= {tau_rz:.3f} (K={k_m1_pre26})"
+    name_b2 = f"Ablation B2: Plain dn/up <= {tau_dn:.4f} (K={k_m1_pre26})"
+
+    rows_1825 = [
+        _eval_pred_slice(
+            name="B0-prep", frame=df_pre26, pred_mask=df_pre26["b0_prep_alert"], years=years_1825
+        ),
+        _eval_pred_slice(
+            name=name_a,
+            frame=df_pre26,
+            pred_mask=df_pre26["valid"] & (rz_pre26 >= MODEL_MIN_DARKENING_RZ),
+            years=years_1825,
+        ),
+        _eval_pred_slice(
+            name=name_b1,
+            frame=df_pre26,
+            pred_mask=df_pre26["valid"] & (rz_pre26 >= tau_rz),
+            years=years_1825,
+        ),
+        _eval_pred_slice(
+            name=name_b2,
+            frame=df_pre26,
+            pred_mask=df_pre26["valid"] & (df_pre26["dn_over_up"] <= tau_dn),
+            years=years_1825,
+        ),
+        _eval_pred_slice(
+            name="M1 (IsolationForest)",
+            frame=df_pre26,
+            pred_mask=m1_pre26.predictions_df["pred_alert"],
+            years=years_1825,
+        ),
+    ]
+
+    rows_2026 = [
+        _eval_pred_slice(
+            name="B0-prep", frame=df_2026, pred_mask=df_2026["b0_prep_alert"], years=years_2026
+        ),
+        _eval_pred_slice(
+            name=name_a,
+            frame=df_2026,
+            pred_mask=df_2026["valid"] & (rz_2026 >= MODEL_MIN_DARKENING_RZ),
+            years=years_2026,
+            apr5_past_only=apr5_po_a,
+        ),
+        _eval_pred_slice(
+            name=name_b1,
+            frame=df_2026,
+            pred_mask=df_2026["valid"] & (rz_2026 >= tau_rz),
+            years=years_2026,
+            apr5_past_only=apr5_po_b1,
+        ),
+        _eval_pred_slice(
+            name=name_b2,
+            frame=df_2026,
+            pred_mask=df_2026["valid"] & (df_2026["dn_over_up"] <= tau_dn),
+            years=years_2026,
+            apr5_past_only=apr5_po_b2,
+        ),
+        _eval_pred_slice(
+            name="M1 (IsolationForest)",
+            frame=df_2026,
+            pred_mask=m1_2026_pred,
+            years=years_2026,
+            apr5_past_only=m1_apr5_po,
+        ),
+    ]
+
+    rows_all = [
+        _eval_pred_slice(name="B0-prep", frame=df, pred_mask=df["b0_prep_alert"], years=years_all),
+        _eval_pred_slice(
+            name=name_a,
+            frame=df,
+            pred_mask=df["valid"] & (rz_all >= MODEL_MIN_DARKENING_RZ),
+            years=years_all,
+            apr5_past_only=apr5_po_a,
+        ),
+        _eval_pred_slice(
+            name=name_b1,
+            frame=df,
+            pred_mask=df["valid"] & (rz_all >= tau_rz),
+            years=years_all,
+            apr5_past_only=apr5_po_b1,
+        ),
+        _eval_pred_slice(
+            name=name_b2,
+            frame=df,
+            pred_mask=df["valid"] & (df["dn_over_up"] <= tau_dn),
+            years=years_all,
+            apr5_past_only=apr5_po_b2,
+        ),
+        _eval_pred_slice(
+            name="M1 (IsolationForest)",
+            frame=df,
+            pred_mask=m1_all.predictions_df["pred_alert"],
+            years=years_all,
+            apr5_past_only=m1_apr5_po,
+        ),
+    ]
+
+    # Identify exact 2018-2025 scenes where M1 differs from plain B2 (dn/up <= tau_dn)
+    m1_mask = m1_pre26.predictions_df["pred_alert"].to_numpy(dtype=bool)
+    b2_mask = (df_pre26["valid"] & (df_pre26["dn_over_up"] <= tau_dn)).to_numpy(dtype=bool)
+    only_b2 = df_pre26.loc[b2_mask & (~m1_mask), ["date", "label_cls", "dn_over_up", "ndti_shift"]]
+    only_m1 = df_pre26.loc[m1_mask & (~b2_mask), ["date", "label_cls", "dn_over_up", "ndti_shift"]]
+
+    return {
+        "k_m1_pre26": k_m1_pre26,
+        "tau_rz": tau_rz,
+        "tau_dn": tau_dn,
+        "rows_1825": rows_1825,
+        "rows_2026": rows_2026,
+        "rows_all": rows_all,
+        "only_b2": only_b2.to_dict(orient="records"),
+        "only_m1": only_m1.to_dict(orient="records"),
+    }
+
+
+def _compute_five_seed_table(
+    df: pd.DataFrame,
+    df_pre26: pd.DataFrame,
+    loyo_seed42_pre26: dict[str, ModelLoyoOutput],
+    loyo_seed42_all: dict[str, ModelLoyoOutput],
+) -> dict[str, list[dict[str, Any]]]:
+    """Run locked M1-M3 across seeds 42..46 on both 2018-2025 and full 2018-2026 LOYO."""
+    primary_specs = [s for s in DEFAULT_MODEL_SPECS if s.name in ("M1", "M2", "M3")]
+    out: dict[str, list[dict[str, Any]]] = {"1825": [], "all": []}
+    for spec in primary_specs:
+        for seed in SEEDS_STABILITY:
+            if seed == spec.random_state:
+                o_pre = loyo_seed42_pre26[spec.name]
+                o_all = loyo_seed42_all[spec.name]
+            else:
+                seeded = replace(spec, random_state=seed)
+                o_pre = evaluate_model_loyo(df_pre26, seeded)
+                o_all = evaluate_model_loyo(df, seeded)
+
+            ep_pre = o_pre.evaluation
+            out["1825"].append(
+                {
+                    "model": spec.name,
+                    "seed": seed,
+                    "alerts": ep_pre.total_alert_days,
+                    "ep": ep_pre.non_event_episodes,
+                    "wide_tp": ep_pre.wide_excl_uncertain.tp,
+                    "wide_tot": ep_pre.wide_excl_uncertain.n_wide,
+                    "pa": ep_pre.wide_excl_uncertain.precision,
+                    "pb": ep_pre.wide_uncertain_as_non_wide.precision,
+                    "inv": ep_pre.alerts_on_labeled_invalid,
+                }
+            )
+            ep_all = o_all.evaluation
+            apr5_rows = o_all.predictions_df[
+                o_all.predictions_df["date"] == EVAL_TARGET_FIRST_ALERT_DATE
+            ]
+            apr5_ok = bool(apr5_rows["pred_alert"].any()) if not apr5_rows.empty else False
+            out["all"].append(
+                {
+                    "model": spec.name,
+                    "seed": seed,
+                    "alerts": ep_all.total_alert_days,
+                    "ep": ep_all.non_event_episodes,
+                    "wide_tp": ep_all.wide_excl_uncertain.tp,
+                    "wide_tot": ep_all.wide_excl_uncertain.n_wide,
+                    "pa": ep_all.wide_excl_uncertain.precision,
+                    "pb": ep_all.wide_uncertain_as_non_wide.precision,
+                    "inv": ep_all.alerts_on_labeled_invalid,
+                    "apr5": apr5_ok,
+                }
+            )
+    return out
+
+
 def _format_failure_examples(
     df: pd.DataFrame,
     loyo_outputs: dict[str, ModelLoyoOutput],
@@ -183,6 +498,8 @@ def _render_report(
     loyo_outputs: dict[str, ModelLoyoOutput],
     replays: dict[str, list[PastOnlyPrediction]],
     pre26_summary: dict[str, dict[str, Any]],
+    ablations: dict[str, Any],
+    five_seed: dict[str, list[dict[str, Any]]],
 ) -> str:
     years = sorted(int(y) for y in df["year"].unique())
     eval_by_name = {e.name: e for e in evals}
@@ -231,12 +548,13 @@ def _render_report(
         "unsupervised (never reads `label` rows); every LOYO fold and April 2026 past-only replay "
         "step fits its median/MAD, monthly/orbit baseline, `RobustScaler`, `IsolationForest` "
         "(`n_estimators=300`, `random_state=42`), and `contamination_q = 0.03` threshold strictly "
-        "inside valid `train_ids`. **Design-set optimism caveat:** `2018–2025` LOYO (`N=878`, "
-        "evaluated with provisional `2018–2025` AI labels) served as the model/feature design "
-        "set before locking code (`91242ae`) and evaluating `2026` once; strictly held-out "
-        "`2026` (`N=123`) is therefore the only untouched out-of-sample split (`M1`: `0` "
-        "non-event episodes vs `B0-prep`'s `1`, `5/5` valid April 2026 `wide` scenes detected, "
-        "`2026-04-05` `True/True`, fading `2026-04-14` `narrow` skipped).",
+        "inside valid `train_ids`. **Design-set & non-blind-2026 caveat:** `2018–2025` LOYO "
+        "(`N=878`, evaluated with provisional `2018–2025` AI labels) served as the T2.5 "
+        "feature/hyperparameter design set before locking code (`91242ae`) and evaluating `2026` "
+        "once without further tuning; **however, `2026` is NOT an untouched or blind holdout**, "
+        "because `2026` scenes and results were already inspected in earlier tasks (T1.4 frozen "
+        "B0, T1.6 label summary, T2.2 `2026-04-05` `SCL=6` water-mask recovery, T2.3 glint "
+        "report, and T2.4 plume-width report).",
         "- **Shared preprocessing provenance caveat:** `M1`–`M3` use zero frozen B0 darkening "
         "constants (`0.985`/`0.105`) and zero 2026 model tuning, while sharing T2.2/T2.3 optical "
         "screening with `B0-prep` (`861/1001` valid), which retains `BASELINE_GLINT_MAX_BRIGHTNESS"
@@ -381,9 +699,144 @@ def _render_report(
     lines.append("")
     lines.extend(_format_failure_examples(df, loyo_outputs))
 
+    # Section 6: Diagnostic Ablation A (guard-only) & B (plain darkness matched to M1 on 2018-2025)
+    k_m1 = ablations["k_m1_pre26"]
+    tau_rz = ablations["tau_rz"]
+    tau_dn = ablations["tau_dn"]
     lines.extend(
         [
-            "## 6. Model Comparison, Ablation Findings & Gate G1 Recommendation for Owner",
+            "## 6. Diagnostic Ablation: Guard-Only (A) & Plain Darkness Threshold (B) vs `M1`",
+            "Tests whether `M1`'s `IsolationForest` adds real value over simpler rules with zero "
+            "changes to `M1`, G1 criteria, or labels:",
+            f"- **Ablation A (guard-only):** training-fold `rz_train >= "
+            f"{MODEL_MIN_DARKENING_RZ:.1f}` alone (no `IsolationForest`).",
+            f"- **Ablation B (plain darkness threshold matched to `M1`'s `2018–2025` alert count "
+            f"`K={k_m1}`):** shown in both training-fold z-score form (**B1:** `rz_train >= "
+            f"{tau_rz:.3f}`) and raw ratio form (**B2:** `dn_over_up <= {tau_dn:.4f}`), chosen "
+            "strictly on `2018–2025` with no `IsolationForest`, no `ndti_shift`, and no "
+            "month/orbit adjustment.",
+            "",
+            "### 6A. `2018–2025` Only (`N=878`, `valid=753`)",
+            "| Method | Valid | Alerts | Non-Event Ep | Ep/Yr | `wide` Detected | "
+            "Mode A P/R | Mode B P/R | Invalid Alerts |",
+            "|---|---:|---:|---:|---:|---|---|---|---:|",
+        ]
+    )
+    for row in ablations["rows_1825"]:
+        lines.append(
+            f"| **{row['name']}** | {row['valid']}/{row['total']} | {row['alerts']} "
+            f"| {row['ep']} | {row['ep_yr']:.2f} | {row['wide_tp']}/{row['wide_tot']} "
+            f"| {row['pa']:.3f} / {row['ra']:.3f} | {row['pb']:.3f} / {row['rb']:.3f} "
+            f"| {row['inv']}/{row['inv_tot']} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "### 6B. `2026` Only (`N=123`, `valid=108`; LOYO `2026` Fold + Causal Past-Only)",
+            "| Method | Valid | Alerts | Non-Event Ep | Ep/Yr | Apr 5 (LOYO) | "
+            "Apr 5 (Past-Only) | Apr 2026 1st Alert | `wide` Detected | Mode A P/R | "
+            "Mode B P/R | Invalid Alerts |",
+            "|---|---:|---:|---:|---:|---|---|---|---|---|---|---:|",
+        ]
+    )
+    for row in ablations["rows_2026"]:
+        po_s = "n/a" if row["apr5_po"] is None else f"`{row['apr5_po']}`"
+        lines.append(
+            f"| **{row['name']}** | {row['valid']}/{row['total']} | {row['alerts']} "
+            f"| {row['ep']} | {row['ep_yr']:.2f} | `{row['apr5_loyo']}` | {po_s} "
+            f"| `{row['apr_first']}` | {row['wide_tp']}/{row['wide_tot']} "
+            f"| {row['pa']:.3f} / {row['ra']:.3f} | {row['pb']:.3f} / {row['rb']:.3f} "
+            f"| {row['inv']}/{row['inv_tot']} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "### 6C. Full `2018–2026` (`N=1,001`, `valid=861`)",
+            "| Method | Valid | Alerts | Non-Event Ep | Ep/Yr | Apr 5 (LOYO/PO) | "
+            "`wide` Detected | Mode A P/R | Mode B P/R | Invalid Alerts | G1 (`<=14` & all 5) |",
+            "|---|---:|---:|---:|---:|---|---|---|---|---:|---|",
+        ]
+    )
+    for row in ablations["rows_all"]:
+        po_s = "n/a" if row["apr5_po"] is None else str(row["apr5_po"])
+        g1_s = "**PASS**" if row["passes_g1"] else "**FAIL**"
+        lines.append(
+            f"| **{row['name']}** | {row['valid']}/{row['total']} | {row['alerts']} "
+            f"| {row['ep']} | {row['ep_yr']:.2f} | `{row['apr5_loyo']}/{po_s}` "
+            f"| {row['wide_tp']}/{row['wide_tot']} | {row['pa']:.3f} / {row['ra']:.3f} "
+            f"| {row['pb']:.3f} / {row['rb']:.3f} | {row['inv']}/{row['inv_tot']} | {g1_s} |"
+        )
+
+    only_b2_txt = ", ".join(
+        f"`{r['date']}` ({r['label_cls'] if pd.notna(r['label_cls']) else 'unlab'}, "
+        f"dn/up={r['dn_over_up']:.3f}, ndti={r['ndti_shift']:+.3f})"
+        for r in ablations["only_b2"]
+    )
+    only_m1_txt = ", ".join(
+        f"`{r['date']}` ({r['label_cls'] if pd.notna(r['label_cls']) else 'unlab'}, "
+        f"dn/up={r['dn_over_up']:.3f}, ndti={r['ndti_shift']:+.3f})"
+        for r in ablations["only_m1"]
+    )
+    lines.extend(
+        [
+            "",
+            "- **Diagnostic takeaway:**",
+            "  - **Ablation A fails badly (`44` ep on `2018–2025`, `2` ep on `2026`, `46` full):** "
+            "proves the `rz_train >= 1.5` directional guard is **not** doing the filtering; "
+            "training-fold MAD (`~0.05`) makes `rz >= 1.5` fire on `96` scenes.",
+            "  - **Ablation B vs `M1` on `2018–2025` & full `2018–2026`:** At the exact same "
+            f"`K={k_m1}` alert count on `2018–2025`, `M1` cuts non-event episodes from `13` (B1) "
+            "and `15` (B2) down to **`10`**; across full `2018–2026`, both plain thresholds "
+            "**FAIL Gate G1** (`16 > 14` for B1, `15 > 14` for B2) while `M1` achieves `10`. "
+            f"Specifically on `2018–2025`, plain B2 alerted on {len(ablations['only_b2'])} "
+            f"scattered negative-NDTI dry-summer scenes that `M1` skipped ({only_b2_txt}), while "
+            f"`M1` instead alerted on {len(ablations['only_m1'])} clustered/positive-NDTI scenes "
+            f"({only_m1_txt}).",
+            "  - **Honest `2026` caveat:** On `2026` alone (`N=123`), both plain darkness "
+            "thresholds (B1 and B2) produce the **exact same `2026` predictions as `M1`** (`5` "
+            "alerts, `0` non-event episodes, `5/6` `wide`, `1.000/1.000` precision, `2026-04-05` "
+            "`True/True`), because all 5 valid April 2026 `wide` scenes sit below `dn/up <= 0.744` "
+            "while `2026-04-14` (`narrow`) sits at `0.815`.",
+            "",
+            "## 7. 5-Seed Stability Table (`seeds 42, 43, 44, 45, 46`)",
+            "Exact per-seed LOYO results for locked `M1`, `M2`, and `M3` (`n_estimators=300`, "
+            "`contamination_q=0.03`, `min_darkening_rz=1.5`) backing the 5-seed stability claim:",
+            "",
+            "### 7A. `2018–2025` LOYO (`N=878`, `valid=753`)",
+            "| Model | Seed | Alerts | Non-Event Ep | `wide` Detected | Mode A P | Mode B P | "
+            "Invalid Alerts |",
+            "|---|---:|---:|---:|---|---:|---:|---:|",
+        ]
+    )
+    for row in five_seed["1825"]:
+        lines.append(
+            f"| **{row['model']}** | {row['seed']} | {row['alerts']} | {row['ep']} "
+            f"| {row['wide_tp']}/{row['wide_tot']} | {row['pa']:.3f} | {row['pb']:.3f} "
+            f"| {row['inv']} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "### 7B. Full `2018–2026` LOYO (`N=1,001`, `valid=861`)",
+            "| Model | Seed | Alerts | Non-Event Ep | Apr 5 (LOYO) | `wide` Detected | "
+            "Mode A P | Mode B P | Invalid Alerts |",
+            "|---|---:|---:|---:|---|---|---:|---:|---:|",
+        ]
+    )
+    for row in five_seed["all"]:
+        lines.append(
+            f"| **{row['model']}** | {row['seed']} | {row['alerts']} | {row['ep']} "
+            f"| `{row['apr5']}` | {row['wide_tp']}/{row['wide_tot']} | {row['pa']:.3f} "
+            f"| {row['pb']:.3f} | {row['inv']} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 8. Model Comparison, Ablation Findings & Gate G1 Recommendation for Owner",
             "- **`M1` vs `M2` (plume-width overlap & episode bridging):** Both `M1` and `M2` "
             "pass all five ADR-009 criteria (`10` non-event episodes each, `16/19` `wide`, `0` "
             "invalid, `861` valid, `2026-04-05` `True/True`), **but `M2` does not improve over "
@@ -493,11 +946,13 @@ def main() -> int:
         }
 
         # 3. Full 2018-2026 LOYO + Strictly Causal April 2026 Past-Only Replay (RUN ONCE!)
+        loyo_pre26_outputs: dict[str, ModelLoyoOutput] = {}
         loyo_outputs: dict[str, ModelLoyoOutput] = {}
         replays: dict[str, list[PastOnlyPrediction]] = {}
         for spec in DEFAULT_MODEL_SPECS:
             if spec.name in ("M1", "M2", "M3", "M1_raw_f3"):
                 pre_out = evaluate_model_loyo(df_pre26, spec)
+                loyo_pre26_outputs[spec.name] = pre_out
                 pe = pre_out.evaluation
                 pre26_summary[spec.name] = {
                     "valid": pe.total_scenes - pe.detector_invalid_scenes,
@@ -554,6 +1009,21 @@ def main() -> int:
                 "passes_all_g1": chk.passes_all_g1,
             }
 
+        # Diagnostic Ablations A & B (guard-only and plain darkness matched to M1) + 5-seed table
+        ablations = _compute_diagnostic_ablations(
+            df=df,
+            df_pre26=df_pre26,
+            m1_pre26=loyo_pre26_outputs["M1"],
+            m1_all=loyo_outputs["M1"],
+            m1_apr5_po=bool(checks["M1"].alert_on_apr5_past_only),
+        )
+        five_seed = _compute_five_seed_table(
+            df=df,
+            df_pre26=df_pre26,
+            loyo_seed42_pre26=loyo_pre26_outputs,
+            loyo_seed42_all=loyo_outputs,
+        )
+
         # Persist versioned ModelRun rows (PRD P6 F5, P8)
         persist_model_runs(
             session,
@@ -569,6 +1039,8 @@ def main() -> int:
             loyo_outputs=loyo_outputs,
             replays=replays,
             pre26_summary=pre26_summary,
+            ablations=ablations,
+            five_seed=five_seed,
         )
         args.report_md.parent.mkdir(parents=True, exist_ok=True)
         args.report_md.write_text(report_text, encoding="utf-8")

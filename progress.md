@@ -1,7 +1,7 @@
 # Progress
 ## Resume here
 - Task: T3.1  | Status: BLOCKED (WAITING FOR MERGE: PR #6 & OWNER GATE G1 DECISION)
-- Last done step: Completed T2.5 (`91242ae`) and T2.6 Gate G1 once-only evaluation (`reports/g1_evaluation.md`, `ADR-010`, `docs/journal.md`), passed fresh independent leakage & claims review (`g1-leakage-reviewer`: 0 critical findings; all 4 moderate + 4 minor disclosure/test notes applied without modifying any locked model parameter or threshold), and verified `ruff check .` clean + `79 passed`.
+- Last done step: Added PR #6 diagnostic ablations (Ablation A guard-only `rz>=1.5` [`46` ep FAIL], Ablation B plain darkness matched to `M1` `K=30` on `2018-2025` [`16`/`15` full ep FAIL; identical to `M1` on `2026` alone]), full 5-seed stability table (`42..46`), and removed all "2026 untouched" claims (`reports/g1_evaluation.md`, `ADR-010`, `docs/journal.md`) with zero changes to `M1`, `PRD.md`, or labels.
 - Next exact step (with command): Wait for owner to review `reports/g1_evaluation.md`, record Gate G1 decision (`M1`, `M2`, or `B0-prep`), and merge PR #6; after merge, sync develop (`git switch develop && git fetch origin && git merge --ff-only origin/main`), log owner's Gate G1 decision in `progress.md` & `docs/decisions.md`, then start M3 (T3.1).
 - Uncommitted or running: None
 - Waiting on owner: WAITING FOR MERGE: PR #6 (`develop` -> `main`) and owner Gate G1 decision (`M1` vs `M2` vs `B0-prep`).
