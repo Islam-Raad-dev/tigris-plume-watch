@@ -22,16 +22,7 @@ from collections.abc import Callable, Mapping
 from contextlib import nullcontext, suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
-
-import numpy as np
-import rasterio
-from PIL import Image
-from pyproj import Transformer
-from rasterio.enums import Resampling
-from rasterio.transform import from_bounds
-from rasterio.warp import reproject
-from rasterio.windows import from_bounds as window_from_bounds
+from typing import TYPE_CHECKING, Any
 
 from tpw.config import (
     CONFLUENCE_BBOX,
@@ -48,7 +39,9 @@ from tpw.config import (
     PREVIEW_STRETCH_LOW,
     PREVIEW_WARP_PAD_DEG,
 )
-from tpw.ingest.sentinel2 import build_gdal_env_options
+
+if TYPE_CHECKING:
+    import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +50,7 @@ _PREVIEW_SUFFIX = "_10m_rgb.png"
 
 RgbFetcher = Callable[
     ...,
-    tuple[np.ndarray, np.ndarray, np.ndarray],
+    tuple[Any, Any, Any],
 ]
 PrecomputedPreviewLoader = Callable[[str], bytes | None]
 
@@ -102,6 +95,8 @@ def _stretch_channel(
     high: float = PREVIEW_STRETCH_HIGH,
     gamma: float = PREVIEW_STRETCH_GAMMA,
 ) -> np.ndarray:
+    import numpy as np
+
     denom = max(high - low, 1e-6)
     norm = np.clip((arr.astype(np.float32) - low) / denom, 0.0, 1.0)
     return np.clip((norm**gamma) * 255.0, 0.0, 255.0).astype(np.uint8)
@@ -113,6 +108,9 @@ def render_true_color_png(
     blue: np.ndarray,
 ) -> bytes:
     """Encode native 10 m reflectance arrays into an optimized lossless true-color RGB PNG."""
+    import numpy as np
+    from PIL import Image
+
     if not (red.shape == green.shape == blue.shape):
         raise ValueError(
             f"RGB preview band shapes must match, got {red.shape}, {green.shape}, {blue.shape}"
@@ -141,6 +139,16 @@ def fetch_native_10m_rgb_window(
     """Read native 10 m red/green/blue COG windows in memory and warp to exact WGS84 bbox."""
     if not has_downloadable_preview_assets(assets):
         raise PreviewUnavailableError("Scene lacks downloadable COG red/green/blue assets.")
+
+    import numpy as np
+    import rasterio
+    from pyproj import Transformer
+    from rasterio.enums import Resampling
+    from rasterio.transform import from_bounds
+    from rasterio.warp import reproject
+    from rasterio.windows import from_bounds as window_from_bounds
+
+    from tpw.ingest.sentinel2 import build_gdal_env_options
 
     dst_h, dst_w = out_shape
     dst_transform = from_bounds(bbox[0], bbox[1], bbox[2], bbox[3], dst_w, dst_h)

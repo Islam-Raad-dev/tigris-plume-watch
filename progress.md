@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.3 (Render Free + Neon Free PostgreSQL, precomputation, LRU cache, CORS, Dockerfile, deploy config)  | Status: IN PROGRESS
-- Last done step: Added `pg8000==1.31.8` (`BSD-3-Clause`), PostgreSQL/Neon TLS URL normalization & Alembic `%`-password safety (`src/tpw/db/session.py`, `env.py`), `0004_add_precomputed_tables` migration (`precomputed_artifact` + `precomputed_preview`), safe read-only SQLite->Postgres copy (`src/tpw/db/migrate_data.py`, `scripts/copy_sqlite_to_postgres.py`), and `100 MB` LRU / CORS config settings (`22 passed` in `test_config.py` + `test_db.py`).
-- Next exact step (with command): Implement precomputation module + CLI (`src/tpw/db/precompute.py`, `scripts/precompute_cache.py`), `100 MB` LRU preview cache + DB preview hydration (`src/tpw/api/preview.py`), precomputed fast paths in `src/tpw/api/services.py`, read-only CORS in `src/tpw/api/app.py`, and offline parity/LRU/CORS tests.
-- Uncommitted or running: Committing DB & Postgres support before starting precomputation/API layer.
-- Waiting on owner: None until PR #9 (`develop -> main`) is opened.
+- Task: T3.3 (PR #9 `PR8a` opened `develop -> main`; awaiting owner merge, then `main -> release` & Render/Neon deploy)  | Status: WAITING FOR MERGE: PR #9
+- Last done step: Completed T3.3 implementation (`ADR-018`): corrected `reports/t33_hosting_research.md` from official pages, added PostgreSQL/Neon support (`pg8000==1.31.8`), migration `0004_add_precomputed_tables`, safe read-only SQLite->Postgres copy (`scripts/copy_sqlite_to_postgres.py`), precomputation (`scripts/precompute_cache.py`) with 100% byte-for-byte parity (`0` ML fits, `0` S3 fetches on `11` curated previews = `10.05 MB`), `100 MB` LRU cap, read-only CORS, lazy ML/GIS imports, `Dockerfile` (with `libexpat1` + `--workers 1`), `.dockerignore`, and `render.yaml`; verified `139 passed`, `ruff check .` clean, and real Docker `--cpus=0.1 --memory=512m` smoke test (`77.32 MiB` RAM, `308 ms` `/status`, `398 ms` `/replay`, `199–302 ms` `PRECOMPUTED` -> `99 ms` `HIT`).
+- Next exact step (with command): After owner merges PR #9 (`develop -> main`), run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then open PR `main -> release` (`gh pr create --base release --head main`), stop for owner merge, and guide Neon/Render account setup, safe `copy_sqlite_to_postgres.py`, and live public `/api/v1/health` verification.
+- Uncommitted or running: None (PR #9 open on `develop`).
+- Waiting on owner: Review & merge PR #9 (`develop -> main`), and follow Arabic instructions to create Neon Free & Render Free accounts without a credit card (stopping if a card is requested).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -27,7 +27,7 @@
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
 | T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
-| T3.3 | IN PROGRESS | 2026-12-28 | - | PR8 |
+| T3.3 | IN PROGRESS | 2026-12-28 | PR #9 | PR8a |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -52,6 +52,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T3.3 Render Free + Neon PostgreSQL, Precomputation, LRU Cap, CORS, & Docker Deploy Skeleton (2026-12-28)
+- Done: Corrected `reports/t33_hosting_research.md` from official pages (Koyeb free closed; Railway historical `$1/mo` vs Dec 4 `$5/mo`; Render & Neon limits/card rules), recorded `ADR-018`, split `PR8` -> `PR8a`/`PR8b`, added `pg8000==1.31.8` + Neon TLS/pooling + migration `0004_add_precomputed_tables`, safe read-only SQLite->Postgres copy, DB-backed precomputation (`health_summary`, `status_snapshot` incl. day-advanced zero-ML `STALE`, `april_2026_replay`, `11` curated native 10 m PNGs), `100 MB` LRU cap, read-only CORS, lazy ML/GIS imports, `Dockerfile` (`libexpat1`, `--workers 1`), `.dockerignore`, `render.yaml`, and opened PR #9 (`develop -> main`).
+- Files: `Dockerfile`, `.dockerignore`, `render.yaml`, `pyproject.toml`, `.env.example`, `README.md`, `tasks.md`, `reports/t33_hosting_research.md`, `docs/{decisions,journal}.md`, `progress.md`, `src/tpw/{config,rules/rain_flag}.py`, `src/tpw/db/{__init__,models,session,migrate_data,precompute,migrations/env,migrations/versions/0004_add_precomputed_tables}.py`, `src/tpw/api/{app,preview,services}.py`, `scripts/{precompute_cache,copy_sqlite_to_postgres}.py`, `tests/test_{api,config,db,deploy}.py`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `139 passed`; real-DB parity (`0` ML fits, `0` S3 fetches, `11` previews `10.05 MB`) -> `/status` `32.8 ms` (`21.0 ms` `STALE`), `/replay` `31.0 ms`, preview `14.1 ms`/`8.3 ms`; Docker `--cpus=0.1 --memory=512m` (`950 MB` img) -> cold boot `35.22 s`, `77.32 MiB/512 MiB` RAM, `/health` `297 ms`, `/status` `308 ms`, `/replay` `398 ms`, preview `199–302 ms` (`PRECOMPUTED`) -> `99 ms` (`HIT`).
+- Problems / open: Fixed missing `libexpat1` in `python:3.12-slim` caught during Docker smoke test; transient S3 `502` on `2026-04-24` recovered via retries. `WAITING FOR MERGE: PR #9` (`develop -> main`), then `main -> release` PR + Neon/Render deploy + live `/api/v1/health` verification to close T3.3.
+
 ### T3.2 Follow-up Fixes & T3.3 Hosting/Persistence Research Only (2026-12-28)
 - Done: Fixed preview temp-file race with unique `tempfile.NamedTemporaryFile` (`preview.py`) and enforced `ADR-013`/`ADR-014` availability rule (`>=14/17` valid & `<=2d` fresh, sticky `>=100 mm`) on `rolling_17d_mm` (`services.py`, `schemas.py`, `docs/openapi.json`) with 2 TDD tests; completed T3.3 research-only report (`reports/t33_hosting_research.md`) comparing verified free hosts, DB persistence, `100 MB` LRU preview cache cap, same-origin vs CORS, and real API memory/latency benchmarks (zero deploy, zero accounts, no PR yet).
 - Files: `src/tpw/api/{preview,schemas,services}.py`, `docs/{openapi.json,journal.md}`, `tests/test_api.py`, `reports/t33_hosting_research.md`, `progress.md`

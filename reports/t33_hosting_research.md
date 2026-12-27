@@ -115,3 +115,17 @@ Because Render Free gives only **`0.1 CPU`** and wipes its local filesystem on e
      - `/api/v1/observations/{id}/preview` for any April or latest scene reads the precomputed PNG from Neon `precomputed_preview` (~`150 ms` Frankfurt-to-Frankfurt, **0** S3 reads, **0** GDAL RAM/CPU), hydrates Render's local `100 MB` LRU `data/preview_cache/` atomically (`X-TPW-Cache-Status: PRECOMPUTED`), and serves all subsequent hits from local disk in `~14 ms` (`X-TPW-Cache-Status: HIT`, `0` Neon egress).
      - Any other historical scene (the remaining `~988` scenes) remains strictly on-demand from Element 84 / S3 COGs into local `data/preview_cache/` (never written into Neon, keeping Neon `< 20 MB` forever).
      - If a database has no precomputed rows (e.g., fresh SQLite in tests or clean local clones), every endpoint transparently falls back to exact live computation with identical outputs.
+
+### 6.1 Verified Post-Precomputation & `0.1 CPU / 512 MB` Docker Container Measurements (`2026-12-28`)
+
+- **Local real-DB parity verification (`data/tpw.db` upgraded to `0004`, `11` curated previews = `10,051,758` B / `10.05 MB`, total `data/tpw.db` = `15 MB`, `data/sentinel2_cache/` untouched):**
+  - `100%` byte-for-byte JSON parity between live computation and precomputed responses with `fit_plume_detector` and remote S3 fetching disabled (`0` ML fits, `0` S3 fetches):
+  - `GET /api/v1/status` (`2026-12-28` `NORMAL`): `970.5 ms` live -> **`32.8 ms`** precomputed (`21.0 ms` on day-advanced `2026-12-30` `STALE`, `0` ML fits).
+  - `GET /api/v1/replay/april-2026`: `6,920.9 ms` live -> **`31.0 ms`** precomputed (`0` ML fits).
+  - Curated native 10 m previews (`11` scenes): `22,454.8 ms` live S3 -> **`14.1 ms`** median DB hydration (`PRECOMPUTED`), **`8.3 ms`** median local disk `HIT`.
+  - Lazy-importing `rasterio`/`pyproj`/`PIL`/`pandas`/`scikit-learn` reduced bare `import tpw.api.app` RSS from `230.3 MB` (`4.47 s`) to **`72.4 MB` (`1.35 s`)**.
+- **Real Docker container smoke test constrained to Render Free limits (`docker run --cpus=0.1 --memory=512m`, `python:3.12-slim` + `libexpat1`, `--workers 1`, `PORT=10000`, read-only mounted precomputed DB, empty `/tmp/tpw_preview_cache`):**
+  - Docker image size: `950 MB` (build context `169 KB`–`1.02 MB`; zero `data/`, `.env`, or private files included).
+  - Cold boot to `/api/v1/health` HTTP `200` on `0.1 CPU`: **`35.22 s`**.
+  - Endpoint latencies on `0.1 CPU`: `/api/v1/health` **`297.0 ms`**, `/api/v1/status` **`308.4 ms`**, `/api/v1/replay/april-2026` **`397.7 ms`**, `2026-04-05` preview **`301.6 ms`** (`PRECOMPUTED`) -> **`99.0 ms`** (`HIT`), `2026-12-23` latest preview **`199.3 ms`** (`PRECOMPUTED`).
+  - Live container memory (`docker stats`): **`77.32 MiB / 512 MiB` (`15.10%`)** — leaving **`~434 MiB`** headroom inside Render Free's `512 MB` limit. All on-demand ML/GIS libraries (`rasterio`, `pyproj`, `PIL`, `sklearn`, `pandas`, `pg8000`) verified importable inside the container (`libexpat1` added after initial slim-image smoke test caught `ImportError: libexpat.so.1`).

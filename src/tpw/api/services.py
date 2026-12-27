@@ -8,11 +8,15 @@ import logging
 import math
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import pandas as pd
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from tpw.model.detector import FittedPlumeDetector, ModelSpec
 
 from tpw.api.preview import PreviewCacheService, has_downloadable_preview_assets
 from tpw.api.schemas import (
@@ -66,8 +70,6 @@ from tpw.db.models import (
     Scene,
     utc_now,
 )
-from tpw.model.detector import DEFAULT_MODEL_SPECS, ModelSpec, fit_plume_detector
-from tpw.process.features import FEATURE_VERSION_F3
 from tpw.rules.advisory import ArabicAdvisory, render_arabic_advisory
 from tpw.rules.eta import ETA_EXPIRED_AR, build_eta_table
 from tpw.rules.rain_flag import RainFlagStatus, evaluate_rain_flag
@@ -77,6 +79,7 @@ logger = logging.getLogger(__name__)
 
 APP_SERVICE_NAME = "tigris-plume-watch"
 APP_VERSION = "0.1.0"
+FEATURE_VERSION_F3 = "f3_v1"
 
 ARTIFACT_KEY_HEALTH = "health_summary"
 ARTIFACT_KEY_STATUS = "status_snapshot"
@@ -91,9 +94,18 @@ _REJECT_REASON_AR_MAP: dict[str, str] = {
     "ERR": "تعذّر قراءة بيانات الصورة الفضائية",
 }
 
-_ADOPTED_M1_SPEC: ModelSpec = next(
-    spec for spec in DEFAULT_MODEL_SPECS if spec.run_id == ACTIVE_MODEL_RUN_ID
-)
+
+def fit_plume_detector(train_df: pd.DataFrame, spec: ModelSpec) -> FittedPlumeDetector:
+    """Lazy wrapper around `tpw.model.detector.fit_plume_detector` so cold boot skips sklearn."""
+    from tpw.model.detector import fit_plume_detector as _fit_plume_detector
+
+    return _fit_plume_detector(train_df, spec)
+
+
+def _get_adopted_m1_spec() -> ModelSpec:
+    from tpw.model.detector import DEFAULT_MODEL_SPECS
+
+    return next(spec for spec in DEFAULT_MODEL_SPECS if spec.run_id == ACTIVE_MODEL_RUN_ID)
 
 
 def translate_reject_reason_ar(reject_reason: str | None) -> str | None:
@@ -266,6 +278,8 @@ def _load_scene_f3_rows(
 def _build_m1_dataframe(
     scene_f3_pairs: list[tuple[Scene, dict[str, Any] | None]],
 ) -> pd.DataFrame:
+    import pandas as pd
+
     records: list[dict[str, Any]] = []
     for sc, f3 in scene_f3_pairs:
         is_valid, reject_reason = _resolve_scene_validity(sc.valid, sc.reject_reason, f3)
@@ -317,7 +331,9 @@ def _score_scene_causally_m1(
         )
         return False, None
 
-    fitted = fit_plume_detector(train_df, _ADOPTED_M1_SPEC)
+    import pandas as pd
+
+    fitted = fit_plume_detector(train_df, _get_adopted_m1_spec())
     scored = fitted.score_dataframe(target_rows)
     alert = bool(scored["alert"].iloc[0])
     raw_score = scored["anomaly_score"].iloc[0]
@@ -331,6 +347,8 @@ def _to_optical_observation(
     is_anomalous: bool,
     anomaly_score: float | None,
 ) -> OpticalObservation:
+    import pandas as pd
+
     pw = _safe_float(row.get("plume_width_fraction"))
     dn = _safe_float(row.get("dn_over_up"))
     ndti = _safe_float(row.get("ndti_shift"))
