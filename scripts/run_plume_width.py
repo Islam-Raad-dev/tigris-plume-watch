@@ -73,6 +73,13 @@ def _fmt_iqr(series: pd.Series) -> str:
     return f"{med:.3f} [{q25:.2f}, {q75:.2f}]"
 
 
+def _fmt_range(series: pd.Series) -> str:
+    clean = series.dropna()
+    if clean.empty:
+        return "n/a"
+    return f"{float(clean.min()):.3f}..{float(clean.max()):.3f}"
+
+
 def _write_report(report_path: Path, df: pd.DataFrame) -> None:
     report_path.parent.mkdir(parents=True, exist_ok=True)
     valid_df = df[df["valid"]].copy()
@@ -114,16 +121,19 @@ def _write_report(report_path: Path, df: pd.DataFrame) -> None:
         f"({100.0 * len(valid_df) / max(1, len(df)):.1f}%).",
         "",
         "## 2. Summer 2018 vs April 2026 (and Winter-Spring 2019 Reference)",
-        "| Cohort | Valid Scenes | `plume_width_fraction` Med [IQR] | "
+        "| Cohort | Valid Scenes | `plume_width_fraction` Med [IQR] | Min..Max | "
         "`contiguous_width` Med [IQR] | `west_half` Med | `east_half` Med | River Width (px) |",
-        "|---|---:|---|---|---:|---:|---:|",
+        "|---|---:|---|---|---|---|---:|---:|",
     ]
 
     cohorts = [
         ("Summer 2018 (all valid Jun-Sep)", summer18_all),
         ("Summer 2018 (B0 alert scenes)", summer18_b0_alerts),
         ("Summer 2018 (AI-labeled `narrow`)", summer18_narrow),
-        ("Winter-Spring 2019 (AI `wide`, documented wet flush)", winter19_wide),
+        (
+            "Winter-Spring 2019 (AI `wide`, consistent with rain & regional reports)",
+            winter19_wide,
+        ),
         ("April 2026 (all valid scenes)", apr26_all),
         ("**April 2026 (AI `wide`, peak Apr 4-7 + Apr 22-24)**", apr26_wide),
     ]
@@ -133,17 +143,19 @@ def _write_report(report_path: Path, df: pd.DataFrame) -> None:
         px_med = f"{sub['median_transect_water_px'].median():.1f}" if not sub.empty else "n/a"
         lines.append(
             f"| {label} | {len(sub)} | {_fmt_iqr(sub['plume_width_fraction'])} | "
+            f"{_fmt_range(sub['plume_width_fraction'])} | "
             f"{_fmt_iqr(sub['contiguous_width_fraction'])} | {w_med} | {e_med} | {px_med} |"
         )
 
     lines.extend(
         [
             "",
-            "## 3. Separation Across Provisional AI Label Classes",
+            "## 3. Distribution Across Provisional AI Label Classes (Medians Order Cleanly, "
+            "With Substantial Scene-Level Overlap)",
             "### A. Strictly Pre-2026 (`2018-2025`, Zero 2026 Data)",
-            "| Class | N | `plume_width_fraction` Med [IQR] | `contiguous_width` Med [IQR] "
-            "| `west_half` Med | `east_half` Med |",
-            "|---|---:|---|---|---:|---:|",
+            "| Class | N | `plume_width_fraction` Med [IQR] | Min..Max | "
+            "`contiguous_width` Med [IQR] | `west_half` Med | `east_half` Med |",
+            "|---|---:|---|---|---|---|---:|",
         ]
     )
     for cls in ("normal", "uncertain", "narrow", "wide"):
@@ -152,6 +164,7 @@ def _write_report(report_path: Path, df: pd.DataFrame) -> None:
         e_med = f"{sub['east_half_dark_fraction'].median():.3f}" if not sub.empty else "n/a"
         lines.append(
             f"| `{cls}` | {len(sub)} | {_fmt_iqr(sub['plume_width_fraction'])} | "
+            f"{_fmt_range(sub['plume_width_fraction'])} | "
             f"{_fmt_iqr(sub['contiguous_width_fraction'])} | {w_med} | {e_med} |"
         )
 
@@ -159,9 +172,9 @@ def _write_report(report_path: Path, df: pd.DataFrame) -> None:
         [
             "",
             "### B. Full Archive (`2018-2026`)",
-            "| Class | N | `plume_width_fraction` Med [IQR] | `contiguous_width` Med [IQR] "
-            "| `west_half` Med | `east_half` Med |",
-            "|---|---:|---|---|---:|---:|",
+            "| Class | N | `plume_width_fraction` Med [IQR] | Min..Max | "
+            "`contiguous_width` Med [IQR] | `west_half` Med | `east_half` Med |",
+            "|---|---:|---|---|---|---|---:|",
         ]
     )
     for cls in ("normal", "uncertain", "narrow", "wide"):
@@ -170,13 +183,105 @@ def _write_report(report_path: Path, df: pd.DataFrame) -> None:
         e_med = f"{sub['east_half_dark_fraction'].median():.3f}" if not sub.empty else "n/a"
         lines.append(
             f"| `{cls}` | {len(sub)} | {_fmt_iqr(sub['plume_width_fraction'])} | "
+            f"{_fmt_range(sub['plume_width_fraction'])} | "
             f"{_fmt_iqr(sub['contiguous_width_fraction'])} | {w_med} | {e_med} |"
+        )
+
+    # Section 4: Explicit class overlap audit (all overlapping scenes)
+    normal_df = valid_df[valid_df["label_cls"] == "normal"]
+    narrow_df = valid_df[valid_df["label_cls"] == "narrow"]
+    wide_df = valid_df[valid_df["label_cls"] == "wide"]
+
+    min_wide = float(wide_df["plume_width_fraction"].min()) if not wide_df.empty else 0.0
+    max_narrow = float(narrow_df["plume_width_fraction"].max()) if not narrow_df.empty else 0.0
+    min_narrow = float(narrow_df["plume_width_fraction"].min()) if not narrow_df.empty else 0.0
+    max_normal = float(normal_df["plume_width_fraction"].max()) if not normal_df.empty else 0.0
+    wide_excl_outlier = wide_df[wide_df["plume_width_fraction"] > 0.10]
+    core_min_wide = (
+        float(wide_excl_outlier["plume_width_fraction"].min())
+        if not wide_excl_outlier.empty
+        else min_wide
+    )
+
+    nar_high = narrow_df[narrow_df["plume_width_fraction"] >= core_min_wide].sort_values(
+        "plume_width_fraction", ascending=False
+    )
+    wide_low = wide_df[wide_df["plume_width_fraction"] <= max_narrow].sort_values(
+        "plume_width_fraction"
+    )
+    norm_in_nar = normal_df[normal_df["plume_width_fraction"] >= min_narrow].sort_values(
+        "plume_width_fraction", ascending=False
+    )
+    nar_in_norm = narrow_df[narrow_df["plume_width_fraction"] <= max_normal].sort_values(
+        "plume_width_fraction"
+    )
+
+    lines.extend(
+        [
+            "",
+            "## 4. Class Overlap Audit (Individual Overlapping Scenes)",
+            "Plume width alone does **not** cleanly separate `narrow` from `wide` or `normal` "
+            "from `narrow` at the scene level:",
+            f"- **`narrow` vs `wide` full overlap range:** `[{min_wide:.4f}, {max_narrow:.4f}]` "
+            f"(pulled down to `{min_wide:.4f}` by low-contrast `wide` scene `2019-04-04`, whose "
+            "overall `dn/up=0.784` sits above the `0.75` pixel cutoff; excluding `2019-04-04`, the "
+            f"remaining `wide` scenes start at `{core_min_wide:.4f}` on `2026-04-22`, where "
+            f"**{len(nar_high)}/{len(narrow_df)}** `narrow` scenes reach `>= {core_min_wide:.4f}` "
+            f"and **{len(wide_low)}/{len(wide_df)}** `wide` scenes fall `<= {max_narrow:.4f}`).",
+            f"- **`normal` vs `narrow` overlap range:** `[{min_narrow:.4f}, {max_normal:.4f}]` "
+            f"(**{len(norm_in_nar)}/{len(normal_df)}** `normal` scenes `>= {min_narrow:.4f}` and "
+            f"**{len(nar_in_norm)}/{len(narrow_df)}** `narrow` scenes `<= {max_normal:.4f}`).",
+            "",
+            f"### A. `narrow` Scenes Reaching the Core `wide` Band (`>= {core_min_wide:.4f}`)",
+            "| Date | Scene ID | AI Class | Plume Width | Contiguous | West Half | East Half |",
+            "|---|---|---|---:|---:|---:|---:|",
+        ]
+    )
+    for r in nar_high.itertuples(index=False):
+        lines.append(
+            f"| {r.date_str} | `{r.id}` | `{r.label_cls}` | {r.plume_width_fraction:.4f} | "
+            f"{r.contiguous_width_fraction:.4f} | {r.west_half_dark_fraction:.4f} | "
+            f"{r.east_half_dark_fraction:.4f} |"
         )
 
     lines.extend(
         [
             "",
-            "## 4. April 2026 Date-by-Date Plume Width Profile",
+            f"### B. `wide` Scenes Within the `narrow` Range (`<= {max_narrow:.4f}`)",
+            "| Date | Scene ID | AI Class | Plume Width | Contiguous | West Half | East Half |",
+            "|---|---|---|---:|---:|---:|---:|",
+        ]
+    )
+    for r in wide_low.itertuples(index=False):
+        lines.append(
+            f"| {r.date_str} | `{r.id}` | `{r.label_cls}` | {r.plume_width_fraction:.4f} | "
+            f"{r.contiguous_width_fraction:.4f} | {r.west_half_dark_fraction:.4f} | "
+            f"{r.east_half_dark_fraction:.4f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            f"### C. `normal` vs `narrow` Overlapping Scenes "
+            f"(`[{min_narrow:.4f}, {max_normal:.4f}]`)",
+            "| Date | Scene ID | AI Class | Plume Width | Contiguous |",
+            "|---|---|---|---:|---:|",
+        ]
+    )
+    for r in (
+        pd.concat([norm_in_nar, nar_in_norm])
+        .sort_values(["label_cls", "plume_width_fraction"], ascending=[True, False])
+        .itertuples(index=False)
+    ):
+        lines.append(
+            f"| {r.date_str} | `{r.id}` | `{r.label_cls}` | {r.plume_width_fraction:.4f} | "
+            f"{r.contiguous_width_fraction:.4f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 5. April 2026 Date-by-Date Plume Width Profile",
             "| Date | Scene ID | AI Class | Status | Transects | River W (px) "
             "| Plume Width | Contiguous | West Half | East Half |",
             "|---|---|---|---|---:|---:|---:|---:|---:|---:|",
@@ -195,7 +300,7 @@ def _write_report(report_path: Path, df: pd.DataFrame) -> None:
     lines.extend(
         [
             "",
-            "## 5. Summer 2018 (Jun-Sep) B0-Alert Scenes Plume Width Profile",
+            "## 6. Summer 2018 (Jun-Sep) B0-Alert Scenes Plume Width Profile",
             "| Date | Scene ID | AI Class | Status | River W (px) "
             "| Plume Width | Contiguous | West Half | East Half |",
             "|---|---|---|---|---:|---:|---:|---:|---:|",

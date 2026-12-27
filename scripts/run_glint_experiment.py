@@ -1,4 +1,8 @@
-"""Run T2.3 sunglint correction experiment across all 1,001 scenes and write report."""
+"""Run T2.3 sunglint correction experiment across all 1,001 scenes and write report.
+
+Selects the SWIR16 asymmetry cap strictly on 2018-2025 scenes (zero 2026 tuning),
+then reports held-out 2026 once alongside the full 300/400/500/600/none cap table.
+"""
 
 from __future__ import annotations
 
@@ -44,6 +48,7 @@ from tpw.process.screening import (
 logger = logging.getLogger(__name__)
 
 SELECTED_ARM_KEY = "hedley_swir_asym400"
+CAP_GRID: tuple[float | None, ...] = (300.0, 400.0, 500.0, 600.0, None)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -63,31 +68,61 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _fmt_rejected_list(rows: pd.DataFrame) -> str:
+    if rows.empty:
+        return "None"
+    items: list[str] = []
+    for r in rows.sort_values("date_str").itertuples(index=False):
+        dsw = f", dSWIR={r.dswir:+.0f}" if pd.notna(r.dswir) else ""
+        items.append(f"`{r.date_str}` ({r.reason}{dsw})")
+    return ", ".join(items)
+
+
+def _cap_label(cap: float | None) -> str:
+    return "none" if cap is None else f"{int(cap)}"
+
+
 def _write_report(
     report_path: Path,
     evals: list[tuple[str, DetectorEvaluation, bool, GlintCorrectionResult | None]],
     b0_eval: DetectorEvaluation,
+    cap_records: dict[float | None, pd.DataFrame],
     apr26_rows: list[dict[str, Any]],
     invalid_audit_rows: list[dict[str, Any]],
 ) -> None:
     report_path.parent.mkdir(parents=True, exist_ok=True)
     selected_eval = next(ev for key, ev, _, _ in evals if key == SELECTED_ARM_KEY)
     selected_apr5 = next(ok for key, _, ok, _ in evals if key == SELECTED_ARM_KEY)
-    b0_drop_pct = (
-        100.0
-        * (b0_eval.non_event_episodes - selected_eval.non_event_episodes)
-        / max(1, b0_eval.non_event_episodes)
-    )
     t22_eval = next(ev for key, ev, _, _ in evals if key == "t22_no_deglint")
-    t22_drop_pct = (
-        100.0
-        * (t22_eval.non_event_episodes - selected_eval.non_event_episodes)
-        / max(1, t22_eval.non_event_episodes)
-    )
 
     b0_ep = b0_eval.non_event_episodes
     t22_ep = t22_eval.non_event_episodes
     sel_ep = selected_eval.non_event_episodes
+    b0_drop_pct = 100.0 * (b0_ep - sel_ep) / max(1, b0_ep)
+    t22_drop_pct = 100.0 * (t22_ep - sel_ep) / max(1, t22_ep)
+
+    # Pre-2026 (2018-2025) selection stats for selected cap
+    df_sel_18 = cap_records[GLINT_MAX_DELTA_SWIR]
+    df_sel_18_only = df_sel_18[df_sel_18["year"] <= 2025]
+    ev_sel_18 = evaluate_detector(
+        name="selected_2018_2025",
+        description="",
+        scenes_df=df_sel_18_only,
+        pred_col="alert",
+        detector_invalid_col="invalid",
+        all_alert_dates=df_sel_18_only.loc[df_sel_18_only["alert"], "date"].tolist(),
+        years=list(range(2018, 2026)),
+    )
+    df_sel_26 = df_sel_18[df_sel_18["year"] == 2026]
+    ev_sel_26 = evaluate_detector(
+        name="selected_2026",
+        description="",
+        scenes_df=df_sel_26,
+        pred_col="alert",
+        detector_invalid_col="invalid",
+        all_alert_dates=df_sel_26.loc[df_sel_26["alert"], "date"].tolist(),
+        years=[2026],
+    )
 
     lines = [
         "# T2.3 Sunglint Correction Experiment Report",
@@ -100,29 +135,136 @@ def _write_report(
         "- **Rule:** Keep glint correction **only if false alarms drop AND 5 April 2026 stays**.",
         f"- **Decision:** **KEEP** (`{GLINT_DEFAULT_METHOD}` + asymmetric SWIR16 guard "
         f"`|delta_swir| <= {GLINT_MAX_DELTA_SWIR:.0f}`, logged in **ADR-008**).",
-        f"- **False-alarm reduction:** Non-event alert episodes dropped from **{b0_ep}** "
+        "- **Zero-2026-leakage cap selection:** The `400` cap was selected **strictly on "
+        "`2018-2025` scenes (`N=878`)** (Section 2 below), achieving `0/19` labeled `invalid` "
+        f"alerts, `{ev_sel_18.non_event_episodes}` non-event episodes "
+        f"(`{ev_sel_18.non_event_episodes_per_year:.2f}/yr`), and the highest `2018-2025` `wide` "
+        "Mode A/B precision without rejecting any `2018-2025` `wide` scene. Held-out **`2026` was "
+        "evaluated once afterward** (Section 3); the cap was **not** raised to `500` or `600` to "
+        "retain `2026-04-30`.",
+        f"- **Full-archive (`2018-2026`) impact:** Non-event episodes dropped from **{b0_ep}** "
         f"(`{b0_eval.non_event_episodes_per_year:.2f}/yr`, B0) and **{t22_ep}** "
         f"(`{t22_eval.non_event_episodes_per_year:.2f}/yr`, T2.2) to **{sel_ep}** "
         f"(`{selected_eval.non_event_episodes_per_year:.2f}/yr`, **-{b0_drop_pct:.1f}% vs B0**, "
-        f"**-{t22_drop_pct:.1f}% vs T2.2**). Alerts on labeled `invalid` scenes dropped from "
-        f"`{b0_eval.alerts_on_labeled_invalid}/21` (B0) and "
-        f"`{t22_eval.alerts_on_labeled_invalid}/21` (T2.2) to "
+        f"**-{t22_drop_pct:.1f}% vs T2.2**). Alerts on labeled `invalid` dropped to "
         f"**`{selected_eval.alerts_on_labeled_invalid}/21`**.",
-        f"- **5 April 2026 preserved:** **`{selected_apr5}`** (`dn/up=0.550`, `rz_dark=4.146`, "
-        "`up_br=2128.5`, `delta_swir=-12.0`); April 2026 first alert remains **`2026-04-04`**.",
+        f"- **Held-out 2026 result (reported once):** `{int((~df_sel_26['invalid']).sum())}/123` "
+        f"valid, `{int(df_sel_26['invalid'].sum())}` rejected, "
+        f"`{ev_sel_26.non_event_episodes}` non-event episode, `0/2` labeled `invalid` alerts, "
+        f"April 2026 first alert **`{ev_sel_26.april_2026_first_alert}`**, and **`2026-04-05` "
+        f"preserved = `{selected_apr5}`** (`dn/up=0.550`, `rz_dark=4.146`, `dSWIR=-12.0`).",
         "",
-        "## 2. Full Comparison Across All Experimental Runs (Including Failures)",
-        "| Arm | Valid | Alerts | Non-Event Ep | Ep/Yr | Apr 5 Stays? | 1st Apr Alert "
-        "| Invalid Alerts | `wide` P/R (Mode A) | `wide` P/R (Mode B) |",
-        "|---|---:|---:|---:|---:|---|---|---:|---|---|",
-        f"| `B0 (frozen)` | {b0_eval.total_scenes - b0_eval.detector_invalid_scenes} "
-        f"| {b0_eval.total_alert_days} | {b0_eval.non_event_episodes} "
-        f"| {b0_eval.non_event_episodes_per_year:.2f} | `True` "
-        f"| `{b0_eval.april_2026_first_alert}` | {b0_eval.alerts_on_labeled_invalid}/21 "
-        f"| {b0_eval.wide_excl_uncertain.precision:.3f} / {b0_eval.wide_excl_uncertain.recall:.3f} "
-        f"| {b0_eval.wide_uncertain_as_non_wide.precision:.3f} / "
-        f"{b0_eval.wide_uncertain_as_non_wide.recall:.3f} |",
+        "## 2. SWIR16 Asymmetry Cap Selection Strictly on `2018-2025` (`N=878`, No 2026 Data)",
+        "Applied on top of T2.2 screening + `hedley_swir` deglinting. Only `2018-2025` scenes "
+        "were used to choose `GLINT_MAX_DELTA_SWIR`.",
+        "",
+        "| Cap (`|dSWIR|`) | Valid (18-25) | Rejected (Asym) | Non-Event Ep | Ep/Yr "
+        "| Invalid Alerts | `wide` P/R (Mode A) | `wide` P/R (Mode B) "
+        "| Rejected `2018-2025` `wide` Scenes |",
+        "|---|---:|---|---:|---:|---:|---|---|---|",
     ]
+
+    for cap in CAP_GRID:
+        df18 = cap_records[cap]
+        df18 = df18[df18["year"] <= 2025]
+        ev18 = evaluate_detector(
+            name=f"cap_{_cap_label(cap)}_18_25",
+            description="",
+            scenes_df=df18,
+            pred_col="alert",
+            detector_invalid_col="invalid",
+            all_alert_dates=df18.loc[df18["alert"], "date"].tolist(),
+            years=list(range(2018, 2026)),
+        )
+        valid_n = int((~df18["invalid"]).sum())
+        rej_n = int(df18["invalid"].sum())
+        asym_n = int((df18["reason"] == "SKIP_GLINT_ASYMMETRIC").sum())
+        rej_w18 = df18[(df18["label_cls"] == "wide") & df18["invalid"]]
+        lbl = f"**`{_cap_label(cap)}`**" if cap == GLINT_MAX_DELTA_SWIR else f"`{_cap_label(cap)}`"
+        lines.append(
+            f"| {lbl} | {valid_n} | {rej_n} ({asym_n}) | {ev18.non_event_episodes} "
+            f"| {ev18.non_event_episodes_per_year:.2f} | {ev18.alerts_on_labeled_invalid}/19 "
+            f"| {ev18.wide_excl_uncertain.precision:.3f} / {ev18.wide_excl_uncertain.recall:.3f} "
+            f"| {ev18.wide_uncertain_as_non_wide.precision:.3f} / "
+            f"{ev18.wide_uncertain_as_non_wide.recall:.3f} "
+            f"| {_fmt_rejected_list(rej_w18)} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "- **Why `400` wins on `2018-2025` alone:** `none` leaves labeled `invalid` alert "
+            "`2018-07-16` (`dSWIR=+732`) and extreme glint `2019-06-16` (`dSWIR=-1915`, `19` ep). "
+            "`600` and `500` leave summer-glint false-alarm episodes (`2025-07-24` `dSWIR=+416`, "
+            "`2025-07-29` `dSWIR=+572`, `2018-08-20` `dSWIR=+410`; `18` ep). `300` drops only `1` "
+            "more episode (`2019-08-20`) while rejecting `2018-08-10` (`wide`, `dSWIR=+332`) and "
+            "lowering `2018-2025` `wide` P/R. `400` reaches `0/19` invalid alerts, `17` non-event "
+            "episodes, and the best `2018-2025` `wide` P/R (`0.440/0.846` Mode A, `0.333/0.846` "
+            "Mode B) with zero extra `2018-2025` `wide` rejections.",
+            "",
+            "## 3. Held-Out `2026` (Reported Once) & Full `2018-2026` Cap Table "
+            "(`300/400/500/600/none`)",
+            "Shown for transparency after selecting `400` on `2018-2025`. The cap was **not** "
+            "adjusted based on `2026`.",
+            "",
+            "| Cap (`|dSWIR|`) | Valid (All / 26) | Rejected (All / 26) | "
+            "Non-Event Ep (All / 26) | Apr 5 Stays? | Rejected April 2026 Scenes | "
+            "Rejected `wide` Scenes (All 2018-2026) |",
+            "|---|---|---|---|---|---|---|",
+        ]
+    )
+
+    for cap in CAP_GRID:
+        df_all = cap_records[cap]
+        df26 = df_all[df_all["year"] == 2026]
+        ev_all = evaluate_detector(
+            name=f"cap_{_cap_label(cap)}_all",
+            description="",
+            scenes_df=df_all,
+            pred_col="alert",
+            detector_invalid_col="invalid",
+            all_alert_dates=df_all.loc[df_all["alert"], "date"].tolist(),
+            years=list(range(2018, 2027)),
+        )
+        ev26 = evaluate_detector(
+            name=f"cap_{_cap_label(cap)}_26",
+            description="",
+            scenes_df=df26,
+            pred_col="alert",
+            detector_invalid_col="invalid",
+            all_alert_dates=df26.loc[df26["alert"], "date"].tolist(),
+            years=[2026],
+        )
+        v_all, r_all = int((~df_all["invalid"]).sum()), int(df_all["invalid"].sum())
+        v_26, r_26 = int((~df26["invalid"]).sum()), int(df26["invalid"].sum())
+        apr5_alert = bool(df26.loc[df26["date_str"] == "2026-04-05", "alert"].any())
+        rej_apr = df26[df26["date_str"].str.startswith("2026-04") & df26["invalid"]]
+        rej_wide_all = df_all[(df_all["label_cls"] == "wide") & df_all["invalid"]]
+        lbl = f"**`{_cap_label(cap)}`**" if cap == GLINT_MAX_DELTA_SWIR else f"`{_cap_label(cap)}`"
+        lines.append(
+            f"| {lbl} | {v_all} / {v_26} | {r_all} / {r_26} "
+            f"| {ev_all.non_event_episodes} ({ev_all.non_event_episodes_per_year:.2f}/yr) "
+            f"/ {ev26.non_event_episodes} | `{apr5_alert}` "
+            f"| {_fmt_rejected_list(rej_apr)} | {_fmt_rejected_list(rej_wide_all)} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 4. Full Comparison Across Deglinting Methods (Including Failures, `2018-2026`)",
+            "| Arm | Valid | Alerts | Non-Event Ep | Ep/Yr | Apr 5 Stays? | 1st Apr Alert "
+            "| Invalid Alerts | `wide` P/R (Mode A) | `wide` P/R (Mode B) |",
+            "|---|---:|---:|---:|---:|---|---|---:|---|---|",
+            f"| `B0 (frozen)` | {b0_eval.total_scenes - b0_eval.detector_invalid_scenes} "
+            f"| {b0_eval.total_alert_days} | {b0_eval.non_event_episodes} "
+            f"| {b0_eval.non_event_episodes_per_year:.2f} | `True` "
+            f"| `{b0_eval.april_2026_first_alert}` | {b0_eval.alerts_on_labeled_invalid}/21 "
+            f"| {b0_eval.wide_excl_uncertain.precision:.3f} / "
+            f"{b0_eval.wide_excl_uncertain.recall:.3f} "
+            f"| {b0_eval.wide_uncertain_as_non_wide.precision:.3f} / "
+            f"{b0_eval.wide_uncertain_as_non_wide.recall:.3f} |",
+        ]
+    )
 
     for key, ev, apr5_ok, _ in evals:
         valid_n = ev.total_scenes - ev.detector_invalid_scenes
@@ -149,16 +291,16 @@ def _write_report(
             "non-event episodes to `30` and invalid alerts to `2/21`, assuming fixed `1.0` gain.",
             "- **`hedley_swir` (STRONG):** Fitting per-scene OLS slope against `swir16` rescues "
             "`+55` valid scenes (`917`), cuts non-event episodes to `23` (`-46.5%` vs B0), leaving "
-            "only `2/21` extreme nonlinear mirror-glint alerts (`2018-07-16` `dSWIR=+732`, "
+            "`2/21` extreme nonlinear mirror-glint alerts (`2018-07-16` `dSWIR=+732`, "
             "`2026-05-10` `dSWIR=+1195`).",
-            "- **`hedley_swir_asym400` (SELECTED / KEPT):** Combines `hedley_swir` for moderate "
-            "glint with an asymmetric SWIR16 guard (`|up_swir - dn_swir| > 400.0` -> "
-            "`SKIP_GLINT_ASYMMETRIC`), rejecting extreme mirror glint while passing uniform "
-            "haze (`2026-04-05`: `dSWIR=-12.0`) and documented wet-season plumes (`|dSWIR|<=50`). "
-            "Cuts non-event episodes to `18` (`2.00/yr`), achieves `0/21` invalid alerts, and "
-            "raises `wide` Mode A/B precision to `0.516 / 0.400` at `0.842` recall.",
+            "- **`hedley_swir_asym400` (SELECTED / KEPT):** Combines `hedley_swir` with the "
+            "`2018-2025`-selected asymmetric SWIR16 guard (`|up_swir - dn_swir| > 400.0` -> "
+            "`SKIP_GLINT_ASYMMETRIC`), rejecting extreme mirror glint while passing uniform haze "
+            "(`2026-04-05`: `dSWIR=-12.0`) and 2019/April-2026 wet-season `wide` scenes "
+            "(`|dSWIR| <= 50`). Cuts full-archive non-event episodes to `18` (`2.00/yr`) with "
+            "`0/21` invalid alerts.",
             "",
-            "### Non-Event Alert Episodes by Year (Selected Arm vs B0)",
+            "### Non-Event Alert Episodes by Year",
             "| Model | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | Total |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
@@ -167,7 +309,7 @@ def _write_report(
     year_rows = [
         ("B0 (frozen)", b0_eval),
         ("T2.2 (no deglint)", t22_eval),
-        ("T2.3 (`hedley_swir_asym400`)", selected_eval),
+        ("B0-prep (`hedley_swir_asym400`)", selected_eval),
     ]
     for label, ev in year_rows:
         vals = " | ".join(str(ev.non_event_episodes_by_year.get(y, 0)) for y in years)
@@ -176,7 +318,8 @@ def _write_report(
     lines.extend(
         [
             "",
-            "## 3. April 2026 Scenes Under Selected T2.3 Glint Correction",
+            "## 5. April 2026 Scenes & T2.2 `R135` Glint Audit",
+            "### A. April 2026 Scenes Under Selected `hedley_swir_asym400` (`B0-prep`)",
             "| Date | Scene ID | Status | UP SWIR | DN SWIR | dSWIR | UP br | DN br "
             "| DN/UP | rz_dark | Alert |",
             "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
@@ -192,7 +335,7 @@ def _write_report(
     lines.extend(
         [
             "",
-            "## 4. Effect on the 6 Remaining T2.2 Summer `R135` Sunglint `invalid` Alerts",
+            "### B. Effect on the 6 Remaining T2.2 Summer `R135` Sunglint `invalid` Alerts",
             "| Date | Scene ID | dSWIR | T2.2 (No Deglint) | Pure `hedley_swir` | "
             "`hedley_swir_asym400` |",
             "|---|---|---:|---|---|---|",
@@ -203,6 +346,37 @@ def _write_report(
             f"| {r['date']} | `{r['id']}` | {r['delta_swir']} | `{r['t22']}` "
             f"| `{r['hedley']}` | `{r['selected']}` |"
         )
+
+    lines.extend(
+        [
+            "",
+            "## 6. Proposed Gate G1 Dual-Baseline Comparison (Pending Owner Approval)",
+            "> **NOTE:** `PRD.md` has **not** been modified. This section proposes how Gate G1 "
+            "(T2.6) should evaluate `M1`, `M2`, and `M3` once T2.5 runs.",
+            "",
+            "- **Why a second baseline is needed:** T2.2 + T2.3 preprocessing alone (`B0-prep`, "
+            "using the frozen B0 darkness rule with zero ML) already lowers non-event episodes "
+            "from `43` (`4.78/yr`) to `18` (`2.00/yr`, `-58.1%`), which already exceeds PRD P10's "
+            "original `>= 50%` reduction target against raw B0. Comparing ML models **only** "
+            "against raw `B0 (43)` would let a model that adds zero value over preprocessing "
+            "appear to pass.",
+            "- **Proposed G1 comparison table:** Evaluate every candidate (`M1`, `M2`, `M3`) "
+            "side by side against **both** baselines (plus `B1` rain-only) on identical LOYO and "
+            "past-only splits:",
+            "  1. **`B0` (frozen, `43` non-event ep, `4.78/yr`):** Original PRD P10 anchor "
+            "(`>= 50%` reduction + `2026-04-05` alert preserved).",
+            "  2. **`B0-prep` (T2.2 + T2.3 + frozen B0 rule, `18` non-event ep, `2.00/yr`, `0/21` "
+            "invalid alerts):** Preprocessing-only baseline isolating the true marginal value of "
+            "anomaly modeling (`M1`), plume width (`M2`), and rain (`M3`).",
+            "- **Proposed G1 pass criteria for adopting ML over `B0-prep`:** Report deltas vs "
+            "**both** `B0` and `B0-prep` on (a) non-event episodes/yr (especially dry-season "
+            "`narrow`/summer false alarms, e.g., `2018`), (b) `2026-04-05` detection and April "
+            "2026 delay, and (c) dual `wide` precision/recall (Mode A & Mode B). Adopt an ML "
+            "model only if it improves measurably over `B0-prep` without losing `2026-04-05` "
+            "or degrading `wide` recall materially; otherwise report honestly at G1 and let the "
+            "owner decide between `B0-prep` (+ width/rain rules) vs ML.",
+        ]
+    )
 
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -269,6 +443,7 @@ def main() -> None:
         dn_poly = None
         b0_records: list[dict[str, Any]] = []
         arm_records: dict[str, list[dict[str, Any]]] = {key: [] for key, _, _ in arms}
+        cap_raw_records: dict[float | None, list[dict[str, Any]]] = {cap: [] for cap in CAP_GRID}
         selected_results: dict[str, GlintCorrectionResult] = {}
         apr5_results: dict[str, GlintCorrectionResult | None] = {key: None for key, _, _ in arms}
         apr26_rows: list[dict[str, Any]] = []
@@ -322,6 +497,20 @@ def main() -> None:
                             "label_cls": cls,
                             "invalid": True,
                             "alert": False,
+                        }
+                    )
+                for cap in CAP_GRID:
+                    cap_raw_records[cap].append(
+                        {
+                            "id": scene.id,
+                            "date": d,
+                            "date_str": d_str,
+                            "year": yr,
+                            "label_cls": cls,
+                            "invalid": True,
+                            "alert": False,
+                            "reason": "ERR",
+                            "dswir": None,
                         }
                     )
                 continue
@@ -385,6 +574,20 @@ def main() -> None:
                             "alert": False,
                         }
                     )
+                for cap in CAP_GRID:
+                    cap_raw_records[cap].append(
+                        {
+                            "id": scene.id,
+                            "date": d,
+                            "date_str": d_str,
+                            "year": yr,
+                            "label_cls": cls,
+                            "invalid": True,
+                            "alert": False,
+                            "reason": cloud_reason,
+                            "dswir": None,
+                        }
+                    )
                 if d_str.startswith("2026-04"):
                     apr26_rows.append(
                         {
@@ -421,6 +624,39 @@ def main() -> None:
                 )
                 if d_str == "2026-04-05":
                     apr5_results[key] = res
+
+            for cap in CAP_GRID:
+                if cap is None:
+                    cap_res = per_scene["hedley_swir"]
+                elif cap == GLINT_MAX_DELTA_SWIR:
+                    cap_res = per_scene[SELECTED_ARM_KEY]
+                else:
+                    cap_res = compute_deglinted_contrast(
+                        g,
+                        r,
+                        n,
+                        swir,
+                        masks.up_water,
+                        masks.dn_water,
+                        method=GLINT_DEFAULT_METHOD,
+                        glint_max_brightness=BASELINE_GLINT_MAX_BRIGHTNESS,
+                        max_delta_swir=cap,
+                    )
+                cap_raw_records[cap].append(
+                    {
+                        "id": scene.id,
+                        "date": d,
+                        "date_str": d_str,
+                        "year": yr,
+                        "label_cls": cls,
+                        "invalid": not cap_res.valid,
+                        "alert": cap_res.b0_rule_alert,
+                        "reason": "VALID"
+                        if cap_res.valid
+                        else (cap_res.reject_reason or "INVALID"),
+                        "dswir": cap_res.delta_swir,
+                    }
+                )
 
             sel = per_scene[SELECTED_ARM_KEY]
             selected_results[scene.id] = sel
@@ -502,11 +738,13 @@ def main() -> None:
             apr5_ok = bool(apr5_r is not None and apr5_r.b0_rule_alert)
             evals.append((key, ev, apr5_ok, apr5_r))
 
+        cap_dfs = {cap: pd.DataFrame(cap_raw_records[cap]) for cap in CAP_GRID}
+
         out_csv = args.output_csv or (settings.data_dir / "glint_t23.csv")
         out_csv.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(selected_csv_rows).to_csv(out_csv, index=False)
 
-        _write_report(args.report_md, evals, b0_eval, apr26_rows, invalid_audit_rows)
+        _write_report(args.report_md, evals, b0_eval, cap_dfs, apr26_rows, invalid_audit_rows)
         logger.info("Wrote T2.3 glint experiment report to %s", args.report_md)
     finally:
         engine.dispose()

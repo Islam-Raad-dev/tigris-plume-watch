@@ -95,8 +95,9 @@ SCREENING_MAX_REACH_SHADOW_FRAC: float = 0.10
 # Sunglint correction parameters (T2.3, ADR-008)
 # Origin: Hedley et al. (2005) SWIR16 regression over screened river water pixels plus
 # an asymmetric SWIR16 specular-glint safety guard (|up_swir - dn_swir| > 400.0 ->
-# SKIP_GLINT_ASYMMETRIC). Normal/wet-plume scenes have |delta_swir| <= 50; extreme
-# summer R135 specular mirror glint spans 534-2174 where linear deglinting breaks down.
+# SKIP_GLINT_ASYMMETRIC). Selected strictly on 2018-2025 data (achieves 0/19 labeled
+# invalid alerts and 17 non-event episodes across 2018-2025 without rejecting any
+# 2018-2025 wide scene; 2026 was held out and reported once afterward).
 GLINT_DEFAULT_METHOD: str = "hedley_swir"
 GLINT_MAX_DELTA_SWIR: float = 400.0
 GLINT_HEDLEY_MAX_SLOPE: float = 2.0
@@ -106,8 +107,9 @@ GLINT_FLOOR_PERCENTILE: float = 5.0
 # Origin: Straight, island-free single-channel downstream Tigris reach inside
 # DOWNSTREAM_WATER_POLYGON_WGS84 (between small sandbar rows 215-224 and split island
 # rows 272-297), traced strictly from 2018-2025 clear-sky occurrence (zero 2026 leakage).
-# Dark ratio threshold 0.75 (>=25% darkening below upstream reference) yields non-overlapping
-# pre-2026 class IQRs: normal [0.00, 0.00], narrow [0.35, 0.61], wide [0.67, 1.00].
+# Dark ratio threshold 0.75 (>=25% darkening below upstream reference) orders 2018-2025
+# provisional class medians (normal 0.000, narrow 0.443, wide 0.710), though individual
+# scenes still overlap across classes (detailed in reports/plume_width_t24.md).
 PLUME_TRANSECT_START_RC: tuple[float, float] = (228.0, 87.0)
 PLUME_TRANSECT_END_RC: tuple[float, float] = (266.0, 58.0)
 PLUME_TRANSECT_HALF_WIDTH_PX: float = 12.0

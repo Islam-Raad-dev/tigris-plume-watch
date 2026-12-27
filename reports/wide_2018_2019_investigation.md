@@ -10,15 +10,15 @@ Local visual review boards (gitignored, generated from unmodified label-pack chi
 
 ## 1. Executive Summary
 
-The 13 non-2026 `wide` scenes split cleanly into **two physically distinct regimes**:
+The 13 non-2026 `wide` scenes split cleanly into **two distinct seasonal/hydrological regimes**:
 
-1. **Winter–Spring 2019 (9 scenes: 8 in Jan–Feb 2019 + 1 on 2019-04-04) — Real wet-season flood/sewage flushes:**
+1. **Winter–Spring 2019 (9 scenes: 8 in Jan–Feb 2019 + 1 on 2019-04-04) — Consistent with heavy seasonal rainfall and regional pollution/flood reports (not verified per scene):**
    - **Rainfall:** Heavy cumulative rain across the Hamrin basin (**454.6 mm** from Nov 2018 to Apr 2019, 30 days >= 5 mm), including **43.8 mm in two days (27–28 Jan 2019)** immediately before the `2019-01-29`..`2019-02-23` cluster, and **89.7 mm over 17 days (124.8 mm over 30 days)** right before `2019-04-04`.
-   - **Documented pollution & flood evidence:**
-     - **Direct match (Feb 2019):** Human Rights Watch (*Basra is Thirsty*, 22 July 2019) cites the Iraqi Ministry of Health and Environment's **Second (8–14 Feb 2019) and Third (15–21 Feb 2019) Weekly Water Quality Reports**, which documented a sharp rise in organic pollutants, fecal coliform, and pathogenic bacteria in the Tigris, attributing it to **rain and flooding sweeping accumulated contaminants from the Al-Rustamiyah sewage treatment plant into the Diyala and Tigris rivers near Baghdad, Wasit, Maysan, and Basra**.
-     - **Direct match (early Apr 2019):** OCHA Iraq Floods Updates (3 & 10 Apr 2019) and Baghdad Today (5 Apr 2019) report Diyala dams near/above capacity, with **Lake Hamrin exceeding design capacity by 330 million m³** on 5 April 2019 (1 day after the `2019-04-04` scene).
-   - **Visual check:** All 9 scenes show a prominent, wide dark plume pouring out of the Diyala River and spanning most or all of the downstream Tigris width (unanimous 5/5 AI consensus on 8 of 9 scenes; 4/5 on `2019-01-29`).
-   - **Important distinction:** No documented mass fish-kill report in Wasit was found for Feb–Apr 2019; April 2026 remains the only documented Wasit mass fish-kill event (PRD P10).
+   - **Regional/weekly pollution & flood reports (context, not per-scene ground truth):**
+     - **Weekly report overlap (Feb 2019):** Human Rights Watch (*Basra is Thirsty*, 22 July 2019) cites the Iraqi Ministry of Health and Environment's **Second (8–14 Feb 2019) and Third (15–21 Feb 2019) Weekly Water Quality Reports**, which reported a sharp rise in organic pollutants, fecal coliform, and pathogenic bacteria in the Tigris, linking it to **rain and flooding sweeping accumulated contaminants from the Al-Rustamiyah sewage treatment plant into the Diyala and Tigris rivers near Baghdad, Wasit, Maysan, and Basra**. These weekly regional bulletins are consistent with the February 2019 `wide` cluster, but do **not** verify each individual Sentinel-2 overpass date.
+     - **Regional flood overlap (early Apr 2019):** OCHA Iraq Floods Updates (3 & 10 Apr 2019) and Baghdad Today (5 Apr 2019) report Diyala dams near/above capacity, with **Lake Hamrin exceeding design capacity by 330 million m³** on 5 April 2019 (1 day after the `2019-04-04` scene). Again, this provides regional hydrological context consistent with the scene rather than per-scene water-quality verification.
+   - **Visual check:** All 9 scenes visually show a wide dark plume extending from the Diyala River across most or all of the downstream Tigris width (unanimous 5/5 AI consensus on 8 of 9 scenes; 4/5 on `2019-01-29`).
+   - **Important distinction:** No documented mass fish-kill report in Wasit was found for Feb–Apr 2019; April 2026 remains the only documented Wasit mass fish-kill event (PRD P10), and none of the 9 2019 scenes are verified per scene by local laboratory measurements.
 
 2. **Summer 2018 (4 scenes: `2018-07-18`, `2018-08-02`, `2018-08-05`, `2018-08-10`) — Zero-rain drought regime + R135 sunglint:**
    - **Rainfall:** **0.0 mm** at both Hamrin and the confluence across the prior 30 days (Jun–Aug 2018 total = `0.4 mm`; local daytime max temperature `41.2–45.6 °C`).
@@ -56,42 +56,42 @@ Hamrin rainfall is read from `data/tpw.db` (`rain_day`, ERA5 archive at `34.12N,
 
 ---
 
-## 3. Verified External Reports & Links
+## 3. External Reports & Links (Regional/Weekly Context — Not Per-Scene Verification)
 
-### Winter–Spring 2019 (Pollution, Sewage Flush, & Diyala/Hamrin Floods)
+### Winter–Spring 2019 (Regional Pollution, Sewage Flush, & Diyala/Hamrin Flood Reports)
 1. **Human Rights Watch — *Basra is Thirsty: Iraq's Failure to Manage the Water Crisis* (22 July 2019):**
    - English: https://www.hrw.org/report/2019/07/22/basra-thirsty/iraqs-failure-manage-water-crisis
    - Arabic: https://www.hrw.org/ar/report/2019/07/22/331987
-   - *Verified finding (Section III, footnotes 149–152):* Cites the Iraqi Ministry of Health and Environment's **Second Weekly Water Quality Report (8–14 February 2019)** and **Third Weekly Water Quality Report (15–21 February 2019)**: recorded a sharp rise in organic pollutants, fecal coliform, and pathogenic bacteria in the Tigris caused by **rain and flooding sweeping accumulated contaminants from the Al-Rustamiyah sewage treatment plant into the Tigris**, with significant sewage levels in the **Diyala and Tigris rivers near Baghdad, Wasit, Maysan, and Basra**. Also cites the Iraqi Prime Minister's Feb 2019 press conference figure of ~5 million m³/day of raw sewage entering the Tigris.
+   - *Report summary (Section III, footnotes 149–152):* Cites the Iraqi Ministry of Health and Environment's **Second Weekly Water Quality Report (8–14 February 2019)** and **Third Weekly Water Quality Report (15–21 February 2019)**: recorded a sharp rise in organic pollutants, fecal coliform, and pathogenic bacteria in the Tigris linked by the report to **rain and flooding sweeping accumulated contaminants from the Al-Rustamiyah sewage treatment plant into the Tigris**, with significant sewage levels in the **Diyala and Tigris rivers near Baghdad, Wasit, Maysan, and Basra**. Also cites the Iraqi Prime Minister's Feb 2019 press conference figure of ~5 million m³/day of raw sewage entering the Tigris.
 2. **UN OCHA — *Iraq: Humanitarian Bulletin, January/February/March 2019* (26 March 2019):**
    - https://www.unocha.org/publications/report/iraq/iraq-humanitarian-bulletin-januaryfebruarymarch-2019-issued-26-march-2019-enarku
-   - *Verified finding:* Documents heavy seasonal rainfalls in early February and March 2019 causing Tigris river levels to rise above banks and damage river infrastructure.
+   - *Report summary:* Documents heavy seasonal rainfalls in early February and March 2019 causing Tigris river levels to rise above banks and damage river infrastructure.
 3. **Euronews Arabic — Darbandikhan Dam releases on the upper Diyala River (1 March 2019):**
    - https://arabic.euronews.com/2019/03/01/officials-empty-darbandikhan-dam-in-kurdistan-from-water-after-heavy-rains
-   - *Verified finding:* Authorities released large water volumes from Darbandikhan Dam (upstream of Hamrin on the Diyala River) due to heavy rains.
+   - *Report summary:* Authorities released large water volumes from Darbandikhan Dam (upstream of Hamrin on the Diyala River) due to heavy rains.
 4. **UN OCHA — *Iraq Floods Update No. 1* (3 April 2019) & *Update No. 2* (10 April 2019):**
    - https://unocha.org/publications/report/iraq/iraq-floods-update-no-1-3-april-2019
    - https://www.unocha.org/publications/report/iraq/iraq-floods-update-no-2-10-april-2019
-   - *Verified finding:* Late March / early April storms impacted Diyala, Wasit, and the Tigris corridor; dams in Diyala governorate operated at or near capacity, with rising water levels causing flooding and evacuations across Diyala, Wasit, and Maysan.
+   - *Report summary:* Late March / early April storms impacted Diyala, Wasit, and the Tigris corridor; dams in Diyala governorate operated at or near capacity, with rising water levels causing flooding and evacuations across Diyala, Wasit, and Maysan.
 5. **Baghdad Today — Diyala Crisis Cell report on Lake Hamrin storage (5 April 2019):**
    - https://baghdadtoday.news/80232-.html
-   - *Verified finding:* Reported on 5 April 2019 that Lake Hamrin storage exceeded its design capacity by **330 million m³** (one day after the `2019-04-04` `wide` scene).
+   - *Report summary:* Reported on 5 April 2019 that Lake Hamrin storage exceeded its design capacity by **330 million m³** (one day after the `2019-04-04` `wide` scene).
 
 ### Summer 2018 (Drought, Low Flows, Chronic Sewage — No Specific Jul–Aug Confluence Event Found)
 6. **Al Jazeera — *Iraq's farmers hit hard by water shortages* (3 August 2018):**
    - https://www.aljazeera.com/news/2018/8/3/iraqs-farmers-hit-hard-by-water-shortages
-   - *Verified finding:* Documents severe summer 2018 drought and unusually shallow Tigris river levels near Baghdad following low winter rainfall and upstream dam impoundment (Ilisu Dam filling began 1 July 2018).
+   - *Report summary:* Documents severe summer 2018 drought and unusually shallow Tigris river levels near Baghdad following low winter rainfall and upstream dam impoundment (Ilisu Dam filling began 1 July 2018).
 7. **UNICEF — *Iraq Monthly Humanitarian Situation Report, July 2018* (31 July 2018):**
    - https://reliefweb.int/report/iraq/unicef-iraq-monthly-humanitarian-situation-report-july-2018
-   - *Verified finding:* Confirms rapidly declining Tigris/Euphrates water levels and severe rainfall deficit across Iraq in July 2018.
+   - *Report summary:* Confirms rapidly declining Tigris/Euphrates water levels and severe rainfall deficit across Iraq in July 2018.
 8. **Save the Tigris Campaign — *Tigris River Pollution in Baghdad* (released Feb / posted 5 April 2018) & Applied Water Science (24 May 2018):**
    - https://savethetigris.org/new-report-addresses-pollution-of-the-tigris-river-in-baghdad
    - https://link.springer.com/article/10.1007/s13201-018-0707-9
-   - *Verified finding:* Documents chronic municipal/industrial sewage discharge from Al-Rustamiyah WWTP into the Diyala and Tigris rivers in Baghdad (background condition, not a specific Jul–Aug 2018 acute spike).
+   - *Report summary:* Documents chronic municipal/industrial sewage discharge from Al-Rustamiyah WWTP into the Diyala and Tigris rivers in Baghdad (background condition, not a specific Jul–Aug 2018 acute spike).
 9. **WHO EMRO (20 November 2018) & Al-Sabah (9 November 2018) — Late-2018 Fish Kill Timing Check:**
    - https://www.emro.who.int/ar/press-releases/2018-arabic/whoandministryofhealthinvestigatethemassivedeathoffishiniraq.html
    - https://alsabaah.iq/1189-.html
-   - *Verified finding:* Confirms the major 2018 Iraqi mass fish kill occurred in **late October–November 2018** (primarily Euphrates/Babil/Al-Hindiyah, plus Kut and north of Baghdad) — **not** during our July–August 2018 `wide` dates.
+   - *Report summary:* Confirms the major 2018 Iraqi mass fish kill occurred in **late October–November 2018** (primarily Euphrates/Babil/Al-Hindiyah, plus Kut and north of Baghdad) — **not** during our July–August 2018 `wide` dates.
 
 ---
 
