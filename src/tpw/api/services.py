@@ -1,4 +1,4 @@
-"""Read-only domain service functions backing `/api/v1` endpoints (T3.2, PRD P7, F10)."""
+"""Read-only domain service functions backing `/api/v1` endpoints (T3.2/T3.3, PRD P7, F10)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import math
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
@@ -55,7 +56,16 @@ from tpw.config import (
     STALE_AFTER_DAYS,
     UPSTREAM_WATER_POLYGON_WGS84,
 )
-from tpw.db.models import Assessment, Feature, ModelRun, RainDay, Scene, utc_now
+from tpw.db.models import (
+    Assessment,
+    Feature,
+    ModelRun,
+    PrecomputedArtifact,
+    PrecomputedPreview,
+    RainDay,
+    Scene,
+    utc_now,
+)
 from tpw.model.detector import DEFAULT_MODEL_SPECS, ModelSpec, fit_plume_detector
 from tpw.process.features import FEATURE_VERSION_F3
 from tpw.rules.advisory import ArabicAdvisory, render_arabic_advisory
@@ -67,6 +77,10 @@ logger = logging.getLogger(__name__)
 
 APP_SERVICE_NAME = "tigris-plume-watch"
 APP_VERSION = "0.1.0"
+
+ARTIFACT_KEY_HEALTH = "health_summary"
+ARTIFACT_KEY_STATUS = "status_snapshot"
+ARTIFACT_KEY_APRIL_REPLAY = "april_2026_replay"
 
 _REJECT_REASON_AR_MAP: dict[str, str] = {
     "SKIP_CLOUD_SCL": "غيوم تغطي ممر النهر",
@@ -97,7 +111,8 @@ def translate_reject_reason_ar(reject_reason: str | None) -> str | None:
 
 
 def _resolve_scene_validity(
-    scene: Scene,
+    scene_valid: bool | None,
+    scene_reject_reason: str | None,
     f3_values: dict[str, Any] | None,
 ) -> tuple[bool, str | None]:
     """Use authoritative `f3_v1` screening status when present, else fall back to `scene`."""
@@ -106,8 +121,8 @@ def _resolve_scene_validity(
         reject_raw = f3_values.get("reject_reason")
         reject_reason = None if is_valid else (str(reject_raw) if reject_raw else "INVALID_SCENE")
         return is_valid, reject_reason
-    is_valid = bool(scene.valid)
-    reject_reason = None if is_valid else (scene.reject_reason or "INVALID_SCENE")
+    is_valid = bool(scene_valid)
+    reject_reason = None if is_valid else (scene_reject_reason or "INVALID_SCENE")
     return is_valid, reject_reason
 
 
@@ -119,6 +134,50 @@ def _safe_float(val: Any) -> float | None:
     except (TypeError, ValueError):
         return None
     return num if math.isfinite(num) else None
+
+
+def _iso_or_none(value: date | datetime | None) -> str:
+    if value is None:
+        return ""
+    return value.isoformat()
+
+
+def _end_of_utc_day(day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, 23, 59, 59, 999999, tzinfo=UTC)
+
+
+def _serialize_optical_obs(obs: OpticalObservation | None) -> dict[str, Any] | None:
+    if obs is None:
+        return None
+    return {
+        "scene_id": obs.scene_id,
+        "acquired_at": obs.acquired_at.astimezone(UTC).isoformat(),
+        "valid": obs.valid,
+        "reject_reason": obs.reject_reason,
+        "is_anomalous": obs.is_anomalous,
+        "anomaly_score": obs.anomaly_score,
+        "plume_width_fraction": obs.plume_width_fraction,
+        "dn_over_up": obs.dn_over_up,
+        "ndti_shift": obs.ndti_shift,
+    }
+
+
+def _deserialize_optical_obs(raw: dict[str, Any] | None) -> OpticalObservation | None:
+    if raw is None:
+        return None
+    acq = datetime.fromisoformat(str(raw["acquired_at"]))
+    acq = acq.replace(tzinfo=UTC) if acq.tzinfo is None else acq.astimezone(UTC)
+    return OpticalObservation(
+        scene_id=str(raw["scene_id"]),
+        acquired_at=acq,
+        valid=bool(raw["valid"]),
+        reject_reason=None if raw.get("reject_reason") is None else str(raw["reject_reason"]),
+        is_anomalous=bool(raw["is_anomalous"]),
+        anomaly_score=_safe_float(raw.get("anomaly_score")),
+        plume_width_fraction=_safe_float(raw.get("plume_width_fraction")),
+        dn_over_up=_safe_float(raw.get("dn_over_up")),
+        ndti_shift=_safe_float(raw.get("ndti_shift")),
+    )
 
 
 def _serialize_rain_status(rain_st: RainFlagStatus) -> RainFlagStatusResponse:
@@ -188,10 +247,7 @@ def _load_scene_f3_rows(
     """Load `(Scene, f3_v1_values)` pairs chronologically, optionally capped `<= max_date`."""
     stmt = select(Scene).order_by(Scene.acquired_at.asc(), Scene.id.asc())
     if max_date is not None:
-        cutoff = datetime(
-            max_date.year, max_date.month, max_date.day, 23, 59, 59, 999999, tzinfo=UTC
-        )
-        stmt = stmt.where(Scene.acquired_at <= cutoff)
+        stmt = stmt.where(Scene.acquired_at <= _end_of_utc_day(max_date))
     scenes = list(session.scalars(stmt).all())
     if not scenes:
         return []
@@ -212,7 +268,7 @@ def _build_m1_dataframe(
 ) -> pd.DataFrame:
     records: list[dict[str, Any]] = []
     for sc, f3 in scene_f3_pairs:
-        is_valid, reject_reason = _resolve_scene_validity(sc, f3)
+        is_valid, reject_reason = _resolve_scene_validity(sc.valid, sc.reject_reason, f3)
         sc_date = sc.acquired_at.date()
         f3_dict = f3 or {}
         dn_over_up = _safe_float(f3_dict.get("dn_over_up"))
@@ -310,22 +366,241 @@ def _compute_last_updated_at(session: Session) -> datetime | None:
     return max(non_null) if non_null else None
 
 
+def _hash_parts(*parts: Any) -> str:
+    hasher = hashlib.sha256()
+    for part in parts:
+        hasher.update(str(part).encode("utf-8"))
+        hasher.update(b"|")
+    return hasher.hexdigest()
+
+
+def compute_health_sql_fingerprint(session: Session) -> tuple[str, int, datetime | None]:
+    """Compute a lightweight SQL aggregate fingerprint for `/health` (< 500 B DB transfer)."""
+    scene_count, latest_scene_acq, max_scene_ingested = session.execute(
+        select(
+            func.count(Scene.id),
+            func.max(Scene.acquired_at),
+            func.max(Scene.ingested_at),
+        )
+    ).one()
+    f3_count, max_f3_computed = session.execute(
+        select(func.count(Feature.scene_id), func.max(Feature.computed_at)).where(
+            Feature.version == FEATURE_VERSION_F3
+        )
+    ).one()
+    fp = _hash_parts(
+        "health_v1",
+        int(scene_count or 0),
+        _iso_or_none(latest_scene_acq),
+        _iso_or_none(max_scene_ingested),
+        int(f3_count or 0),
+        _iso_or_none(max_f3_computed),
+    )
+    return fp, int(scene_count or 0), latest_scene_acq
+
+
+def compute_status_sql_fingerprints(
+    session: Session,
+    *,
+    as_of_date: date,
+) -> tuple[str, str, str, datetime | None]:
+    """Return `(scene_f3_fp, full_status_fp, model_run_id, last_updated_at)` using tiny SQL."""
+    cutoff_dt = _end_of_utc_day(as_of_date)
+    model_run_id = _active_model_run_id(session)
+
+    scene_count_le, latest_scene_acq_le, max_scene_ingested_le = session.execute(
+        select(
+            func.count(Scene.id),
+            func.max(Scene.acquired_at),
+            func.max(Scene.ingested_at),
+        ).where(Scene.acquired_at <= cutoff_dt)
+    ).one()
+    latest_scene_id_le = session.scalar(
+        select(Scene.id)
+        .where(Scene.acquired_at <= cutoff_dt)
+        .order_by(Scene.acquired_at.desc(), Scene.id.desc())
+        .limit(1)
+    )
+    f3_count_le, max_f3_computed_le = session.execute(
+        select(func.count(Feature.scene_id), func.max(Feature.computed_at))
+        .select_from(Feature)
+        .join(Scene, Scene.id == Feature.scene_id)
+        .where(
+            Feature.version == FEATURE_VERSION_F3,
+            Scene.acquired_at <= cutoff_dt,
+        )
+    ).one()
+
+    scene_f3_fp = _hash_parts(
+        "status_scene_f3_v1",
+        model_run_id,
+        int(scene_count_le or 0),
+        latest_scene_id_le or "",
+        _iso_or_none(latest_scene_acq_le),
+        _iso_or_none(max_scene_ingested_le),
+        int(f3_count_le or 0),
+        _iso_or_none(max_f3_computed_le),
+    )
+
+    span_days = RAIN_ROLLING_WINDOW_DAYS + RAIN_TRIGGER_LOOKBACK_DAYS - 1
+    rain_window_start = as_of_date - timedelta(days=span_days - 1)
+    rain_count_win, rain_nonnull_win, latest_rain_win, rain_sum_win, max_rain_upd_win = (
+        session.execute(
+            select(
+                func.count(RainDay.date),
+                func.count(RainDay.mm),
+                func.max(RainDay.date),
+                func.sum(RainDay.mm),
+                func.max(RainDay.updated_at),
+            ).where(RainDay.date >= rain_window_start, RainDay.date <= as_of_date)
+        ).one()
+    )
+    last_updated_at = _compute_last_updated_at(session)
+    rain_sum_str = "" if rain_sum_win is None else f"{float(rain_sum_win):.6f}"
+    full_status_fp = _hash_parts(
+        "status_full_v1",
+        as_of_date.isoformat(),
+        scene_f3_fp,
+        int(rain_count_win or 0),
+        int(rain_nonnull_win or 0),
+        _iso_or_none(latest_rain_win),
+        rain_sum_str,
+        _iso_or_none(max_rain_upd_win),
+        _iso_or_none(last_updated_at),
+    )
+    return scene_f3_fp, full_status_fp, model_run_id, last_updated_at
+
+
+def compute_april_replay_sql_fingerprint(session: Session) -> tuple[str, str]:
+    """Return `(sql_fingerprint, model_run_id)` strictly for `<= 2026-04-30` (< 500 B SQL)."""
+    cutoff_dt = _end_of_utc_day(EVAL_EVENT_END_DATE)
+    model_run_id = _active_model_run_id(session)
+
+    scene_count, max_scene_acq, max_scene_ingested = session.execute(
+        select(
+            func.count(Scene.id),
+            func.max(Scene.acquired_at),
+            func.max(Scene.ingested_at),
+        ).where(Scene.acquired_at <= cutoff_dt)
+    ).one()
+    latest_scene_id = session.scalar(
+        select(Scene.id)
+        .where(Scene.acquired_at <= cutoff_dt)
+        .order_by(Scene.acquired_at.desc(), Scene.id.desc())
+        .limit(1)
+    )
+    f3_count, max_f3_computed = session.execute(
+        select(func.count(Feature.scene_id), func.max(Feature.computed_at))
+        .select_from(Feature)
+        .join(Scene, Scene.id == Feature.scene_id)
+        .where(
+            Feature.version == FEATURE_VERSION_F3,
+            Scene.acquired_at <= cutoff_dt,
+        )
+    ).one()
+    rain_count, rain_nonnull, max_rain_date, rain_sum, max_rain_updated = session.execute(
+        select(
+            func.count(RainDay.date),
+            func.count(RainDay.mm),
+            func.max(RainDay.date),
+            func.sum(RainDay.mm),
+            func.max(RainDay.updated_at),
+        ).where(RainDay.date <= EVAL_EVENT_END_DATE)
+    ).one()
+    rain_sum_str = "" if rain_sum is None else f"{float(rain_sum):.6f}"
+    fp = _hash_parts(
+        "april_replay_v1",
+        model_run_id,
+        int(scene_count or 0),
+        latest_scene_id or "",
+        _iso_or_none(max_scene_acq),
+        _iso_or_none(max_scene_ingested),
+        int(f3_count or 0),
+        _iso_or_none(max_f3_computed),
+        int(rain_count or 0),
+        int(rain_nonnull or 0),
+        _iso_or_none(max_rain_date),
+        rain_sum_str,
+        _iso_or_none(max_rain_updated),
+    )
+    return fp, model_run_id
+
+
+def get_precomputed_preview_sizes(
+    session: Session,
+    scene_ids: Sequence[str],
+) -> dict[str, int]:
+    """Fetch `size_bytes` only (never `png_bytes`) for any precomputed previews in DB."""
+    if not scene_ids:
+        return {}
+    rows = session.execute(
+        select(PrecomputedPreview.scene_id, PrecomputedPreview.size_bytes).where(
+            PrecomputedPreview.scene_id.in_(list(scene_ids))
+        )
+    ).all()
+    return {str(sid): int(size) for sid, size in rows}
+
+
+def load_precomputed_preview_bytes(session: Session, scene_id: str) -> bytes | None:
+    """Return raw PNG bytes for one precomputed preview if present in DB, else `None`."""
+    row = session.scalar(
+        select(PrecomputedPreview.png_bytes).where(PrecomputedPreview.scene_id == scene_id)
+    )
+    return bytes(row) if row is not None else None
+
+
+def compute_authoritative_valid_counts(session: Session) -> tuple[int, datetime | None]:
+    """Compute authoritative `f3_v1` valid scene count and latest valid timestamp (no assets)."""
+    scene_rows = session.execute(
+        select(Scene.id, Scene.acquired_at, Scene.valid, Scene.reject_reason).order_by(
+            Scene.acquired_at.asc(), Scene.id.asc()
+        )
+    ).all()
+    if not scene_rows:
+        return 0, None
+    f3_rows = session.execute(
+        select(Feature.scene_id, Feature.values).where(Feature.version == FEATURE_VERSION_F3)
+    ).all()
+    f3_map = {str(sid): vals for sid, vals in f3_rows}
+    valid_count = 0
+    latest_valid_acq: datetime | None = None
+    for sid, acq, sc_valid, sc_rej in scene_rows:
+        is_valid, _ = _resolve_scene_validity(sc_valid, sc_rej, f3_map.get(str(sid)))
+        if is_valid:
+            valid_count += 1
+            latest_valid_acq = acq
+    return valid_count, latest_valid_acq
+
+
 def compute_health(
     session: Session,
     *,
     preview_service: PreviewCacheService,
 ) -> HealthResponse:
-    """Assemble `/api/v1/health` DB connectivity and freshness summary (GAP-14)."""
+    """Assemble `/api/v1/health` DB connectivity and freshness summary (GAP-14, ADR-018)."""
     session.execute(text("SELECT 1"))
-    pairs = _load_scene_f3_rows(session)
-    scene_count = len(pairs)
-    valid_pairs = [(sc, f3) for sc, f3 in pairs if _resolve_scene_validity(sc, f3)[0]]
-    latest_scene_acquired_at = pairs[-1][0].acquired_at if pairs else None
-    latest_valid_acquired_at = valid_pairs[-1][0].acquired_at if valid_pairs else None
+    health_fp, scene_count, latest_scene_acquired_at = compute_health_sql_fingerprint(session)
+
+    valid_scene_count: int
+    latest_valid_acquired_at: datetime | None
+    artifact = session.get(PrecomputedArtifact, ARTIFACT_KEY_HEALTH)
+    if artifact is not None and artifact.fingerprint == health_fp:
+        valid_scene_count = int(artifact.payload["valid_scene_count"])
+        raw_lv = artifact.payload.get("latest_valid_scene_acquired_at")
+        latest_valid_acquired_at = None if raw_lv is None else datetime.fromisoformat(str(raw_lv))
+    else:
+        valid_scene_count, latest_valid_acquired_at = compute_authoritative_valid_counts(session)
+
     rain_day_count = int(session.scalar(select(func.count()).select_from(RainDay)) or 0)
     latest_rain_date = session.scalar(select(func.max(RainDay.date)))
     latest_assessment_date = session.scalar(select(func.max(Assessment.date)))
     last_run_at = _compute_last_updated_at(session)
+
+    disk_preview_ids = preview_service.list_cached_scene_ids()
+    db_preview_ids = {
+        str(sid) for sid in session.scalars(select(PrecomputedPreview.scene_id)).all()
+    }
+    preview_cache_count = len(disk_preview_ids | db_preview_ids)
 
     return HealthResponse(
         status="ok",
@@ -334,7 +609,7 @@ def compute_health(
         checked_at=utc_now(),
         database_ok=True,
         scene_count=scene_count,
-        valid_scene_count=len(valid_pairs),
+        valid_scene_count=valid_scene_count,
         rain_day_count=rain_day_count,
         latest_scene_acquired_at=latest_scene_acquired_at,
         latest_valid_scene_acquired_at=latest_valid_acquired_at,
@@ -342,49 +617,34 @@ def compute_health(
         latest_assessment_date=latest_assessment_date,
         last_run_at=last_run_at,
         active_model_run_id=_active_model_run_id(session),
-        preview_cache_count=preview_service.count_cached_previews(),
+        preview_cache_count=preview_cache_count,
     )
 
 
-def compute_live_status(
+def _load_rain_window_records(
     session: Session,
     *,
     as_of_date: date,
-) -> StatusResponse:
-    """Compute current operational status strictly causally as of `as_of_date` (ADR-015/016)."""
-    pairs = _load_scene_f3_rows(session, max_date=as_of_date)
-    df = _build_m1_dataframe(pairs)
-
-    rain_rows = session.scalars(
-        select(RainDay).where(RainDay.date <= as_of_date).order_by(RainDay.date.asc())
+) -> list[tuple[date, float | None]]:
+    span_days = RAIN_ROLLING_WINDOW_DAYS + RAIN_TRIGGER_LOOKBACK_DAYS - 1
+    window_start = as_of_date - timedelta(days=span_days - 1)
+    rain_rows = session.execute(
+        select(RainDay.date, RainDay.mm)
+        .where(RainDay.date >= window_start, RainDay.date <= as_of_date)
+        .order_by(RainDay.date.asc())
     ).all()
-    rain_records: list[tuple[date, float | None]] = [(r.date, r.mm) for r in rain_rows]
-    rain_status = evaluate_rain_flag(rain_records, as_of_date)
+    return [(d, mm) for d, mm in rain_rows]
 
-    latest_valid_obs: OpticalObservation | None = None
-    latest_attempted_obs: OpticalObservation | None = None
 
-    if not df.empty:
-        valid_df = df[df["screen_valid"]]
-        if not valid_df.empty:
-            latest_valid_row = valid_df.iloc[-1]
-            is_anom, score = _score_scene_causally_m1(df, str(latest_valid_row["id"]))
-            latest_valid_obs = _to_optical_observation(
-                latest_valid_row,
-                is_anomalous=is_anom,
-                anomaly_score=score,
-            )
-
-        latest_row = df.iloc[-1]
-        if latest_valid_obs is not None and str(latest_row["id"]) == latest_valid_obs.scene_id:
-            latest_attempted_obs = latest_valid_obs
-        else:
-            latest_attempted_obs = _to_optical_observation(
-                latest_row,
-                is_anomalous=False,
-                anomaly_score=None,
-            )
-
+def _build_status_response(
+    *,
+    as_of_date: date,
+    latest_valid_obs: OpticalObservation | None,
+    latest_attempted_obs: OpticalObservation | None,
+    rain_status: RainFlagStatus,
+    model_run_id: str,
+    last_updated_at: datetime | None,
+) -> StatusResponse:
     assessment = assess_risk_state(
         as_of_date=as_of_date,
         latest_valid_scene=latest_valid_obs,
@@ -407,8 +667,8 @@ def compute_live_status(
     return StatusResponse(
         mode="live",
         as_of_date=as_of_date,
-        last_updated_at=_compute_last_updated_at(session),
-        model_run_id=_active_model_run_id(session),
+        last_updated_at=last_updated_at,
+        model_run_id=model_run_id,
         state=assessment.state.value,  # type: ignore[arg-type]
         is_safe_claim=False,
         non_safety_note_ar=(
@@ -441,17 +701,131 @@ def compute_live_status(
     )
 
 
+def compute_status_with_observations(
+    session: Session,
+    *,
+    as_of_date: date,
+) -> tuple[StatusResponse, OpticalObservation | None, OpticalObservation | None]:
+    """Run exact causal M1 + rules status computation and return `(status, valid_obs, att_obs)`."""
+    pairs = _load_scene_f3_rows(session, max_date=as_of_date)
+    df = _build_m1_dataframe(pairs)
+    rain_records = _load_rain_window_records(session, as_of_date=as_of_date)
+    rain_status = evaluate_rain_flag(rain_records, as_of_date)
+
+    latest_valid_obs: OpticalObservation | None = None
+    latest_attempted_obs: OpticalObservation | None = None
+
+    if not df.empty:
+        valid_df = df[df["screen_valid"]]
+        if not valid_df.empty:
+            latest_valid_row = valid_df.iloc[-1]
+            is_anom, score = _score_scene_causally_m1(df, str(latest_valid_row["id"]))
+            latest_valid_obs = _to_optical_observation(
+                latest_valid_row,
+                is_anomalous=is_anom,
+                anomaly_score=score,
+            )
+
+        latest_row = df.iloc[-1]
+        if latest_valid_obs is not None and str(latest_row["id"]) == latest_valid_obs.scene_id:
+            latest_attempted_obs = latest_valid_obs
+        else:
+            latest_attempted_obs = _to_optical_observation(
+                latest_row,
+                is_anomalous=False,
+                anomaly_score=None,
+            )
+
+    status = _build_status_response(
+        as_of_date=as_of_date,
+        latest_valid_obs=latest_valid_obs,
+        latest_attempted_obs=latest_attempted_obs,
+        rain_status=rain_status,
+        model_run_id=_active_model_run_id(session),
+        last_updated_at=_compute_last_updated_at(session),
+    )
+    return status, latest_valid_obs, latest_attempted_obs
+
+
+def compute_live_status(
+    session: Session,
+    *,
+    as_of_date: date,
+    cache: dict[str, StatusResponse] | None = None,
+) -> StatusResponse:
+    """Serve precomputed operational status (0 ML fits) or compute strictly causally on demand.
+
+    Zero-ML fast paths (ADR-018):
+    1. Exact snapshot match (`as_of_date` + full SQL fingerprint) -> returns stored snapshot.
+    2. Day-advanced match (scenes/f3 unchanged on a later calendar date) -> reuses stored causal
+       `M1` score for `latest_valid_obs`, queries only the 30-day `rain_day` window, and runs pure
+       Python rules so `STALE` after 7 days, rain staleness, and ETA expiry stay 100% exact.
+    3. Fallback when DB has no precomputed snapshot or scenes changed -> exact live computation.
+    """
+    scene_f3_fp, full_status_fp, model_run_id, last_updated_at = compute_status_sql_fingerprints(
+        session,
+        as_of_date=as_of_date,
+    )
+
+    if cache is not None and full_status_fp in cache:
+        return cache[full_status_fp]
+
+    artifact = session.get(PrecomputedArtifact, ARTIFACT_KEY_STATUS)
+    if artifact is not None and artifact.model_run_id == model_run_id:
+        if (
+            artifact.fingerprint == full_status_fp
+            and artifact.payload.get("as_of_date") == as_of_date.isoformat()
+            and "status" in artifact.payload
+        ):
+            status = StatusResponse.model_validate(artifact.payload["status"])
+            if cache is not None:
+                cache.clear()
+                cache[full_status_fp] = status
+            return status
+
+        if artifact.payload.get("scene_f3_fingerprint") == scene_f3_fp:
+            latest_valid_obs = _deserialize_optical_obs(artifact.payload.get("latest_valid_obs"))
+            latest_attempted_obs = _deserialize_optical_obs(
+                artifact.payload.get("latest_attempted_obs")
+            )
+            rain_records = _load_rain_window_records(session, as_of_date=as_of_date)
+            rain_status = evaluate_rain_flag(rain_records, as_of_date)
+            status = _build_status_response(
+                as_of_date=as_of_date,
+                latest_valid_obs=latest_valid_obs,
+                latest_attempted_obs=latest_attempted_obs,
+                rain_status=rain_status,
+                model_run_id=model_run_id,
+                last_updated_at=last_updated_at,
+            )
+            if cache is not None:
+                cache.clear()
+                cache[full_status_fp] = status
+            return status
+
+    status, _, _ = compute_status_with_observations(session, as_of_date=as_of_date)
+    if cache is not None:
+        cache.clear()
+        cache[full_status_fp] = status
+    return status
+
+
 def _scene_to_observation_summary(
     scene: Scene,
     f3_values: dict[str, Any] | None,
     preview_service: PreviewCacheService,
+    *,
+    precomputed_size_bytes: int | None = None,
 ) -> ObservationSummaryResponse:
-    is_valid, reject_reason = _resolve_scene_validity(scene, f3_values)
+    is_valid, reject_reason = _resolve_scene_validity(scene.valid, scene.reject_reason, f3_values)
     f3 = f3_values or {}
     pw = _safe_float(f3.get("plume_width_fraction")) if is_valid else None
     is_wide = None if pw is None else bool(pw >= CHECK_NOW_MIN_PLUME_WIDTH)
     b1_raw = f3.get("b1_rain_alert")
-    cached, _ = preview_service.get_cache_info(scene.id)
+    cached, _ = preview_service.get_cache_info(
+        scene.id,
+        precomputed_size_bytes=precomputed_size_bytes,
+    )
     preview_available = cached or has_downloadable_preview_assets(scene.assets_json)
     return ObservationSummaryResponse(
         scene_id=scene.id,
@@ -485,17 +859,52 @@ def list_observations(
     valid: bool | None = None,
 ) -> ObservationsListResponse:
     """List newest-first observations with optional date range & authoritative validity filter."""
-    stmt = select(Scene).order_by(Scene.acquired_at.desc(), Scene.id.desc())
+    filters = []
     if from_date is not None:
         start_dt = datetime(from_date.year, from_date.month, from_date.day, 0, 0, 0, tzinfo=UTC)
-        stmt = stmt.where(Scene.acquired_at >= start_dt)
+        filters.append(Scene.acquired_at >= start_dt)
     if to_date is not None:
-        end_dt = datetime(
-            to_date.year, to_date.month, to_date.day, 23, 59, 59, 999999, tzinfo=UTC
-        )
-        stmt = stmt.where(Scene.acquired_at <= end_dt)
+        filters.append(Scene.acquired_at <= _end_of_utc_day(to_date))
 
-    scenes = list(session.scalars(stmt).all())
+    if valid is None:
+        total = int(
+            session.scalar(select(func.count(Scene.id)).where(*filters)) or 0
+        )
+        if total == 0:
+            return ObservationsListResponse(total=0, limit=limit, items=[])
+        scenes = list(
+            session.scalars(
+                select(Scene)
+                .where(*filters)
+                .order_by(Scene.acquired_at.desc(), Scene.id.desc())
+                .limit(limit)
+            ).all()
+        )
+        scene_ids = [sc.id for sc in scenes]
+        f3_rows = session.scalars(
+            select(Feature).where(
+                Feature.version == FEATURE_VERSION_F3,
+                Feature.scene_id.in_(scene_ids),
+            )
+        ).all()
+        f3_map = {f.scene_id: f.values for f in f3_rows}
+        precomputed_sizes = get_precomputed_preview_sizes(session, scene_ids)
+        items = [
+            _scene_to_observation_summary(
+                sc,
+                f3_map.get(sc.id),
+                preview_service,
+                precomputed_size_bytes=precomputed_sizes.get(sc.id),
+            )
+            for sc in scenes
+        ]
+        return ObservationsListResponse(total=total, limit=limit, items=items)
+
+    scenes = list(
+        session.scalars(
+            select(Scene).where(*filters).order_by(Scene.acquired_at.desc(), Scene.id.desc())
+        ).all()
+    )
     if not scenes:
         return ObservationsListResponse(total=0, limit=limit, items=[])
 
@@ -507,19 +916,26 @@ def list_observations(
     ).all()
     f3_map = {f.scene_id: f.values for f in f3_rows}
 
-    matched: list[ObservationSummaryResponse] = []
+    matched_scenes: list[tuple[Scene, dict[str, Any] | None]] = []
     for sc in scenes:
         f3_vals = f3_map.get(sc.id)
-        is_valid, _ = _resolve_scene_validity(sc, f3_vals)
-        if valid is not None and is_valid != valid:
+        is_valid, _ = _resolve_scene_validity(sc.valid, sc.reject_reason, f3_vals)
+        if is_valid != valid:
             continue
-        matched.append(_scene_to_observation_summary(sc, f3_vals, preview_service))
+        matched_scenes.append((sc, f3_vals))
 
-    return ObservationsListResponse(
-        total=len(matched),
-        limit=limit,
-        items=matched[:limit],
-    )
+    top_scenes = matched_scenes[:limit]
+    precomputed_sizes = get_precomputed_preview_sizes(session, [sc.id for sc, _ in top_scenes])
+    items = [
+        _scene_to_observation_summary(
+            sc,
+            f3_vals,
+            preview_service,
+            precomputed_size_bytes=precomputed_sizes.get(sc.id),
+        )
+        for sc, f3_vals in top_scenes
+    ]
+    return ObservationsListResponse(total=len(matched_scenes), limit=limit, items=items)
 
 
 def get_observation_detail(
@@ -534,12 +950,19 @@ def get_observation_detail(
         return None
     f3_row = session.get(Feature, (scene.id, FEATURE_VERSION_F3))
     f3_vals = None if f3_row is None else dict(f3_row.values)
-    summary = _scene_to_observation_summary(scene, f3_vals, preview_service)
+    precomputed_size = get_precomputed_preview_sizes(session, [scene.id]).get(scene.id)
+    summary = _scene_to_observation_summary(
+        scene,
+        f3_vals,
+        preview_service,
+        precomputed_size_bytes=precomputed_size,
+    )
     meta = preview_service.build_bounds_metadata(
         scene_id=scene.id,
         acquired_at=scene.acquired_at,
         image_url=f"/api/v1/observations/{scene.id}/preview",
         assets=scene.assets_json,
+        precomputed_size_bytes=precomputed_size,
     )
     return ObservationDetailResponse(
         **summary.model_dump(),
@@ -640,7 +1063,7 @@ def compute_rain_history(
     )
 
 
-def _april_replay_fingerprint(
+def _april_replay_content_fingerprint(
     pairs: list[tuple[Scene, dict[str, Any] | None]],
     rain_records: list[tuple[date, float | None]],
     model_run_id: str,
@@ -665,19 +1088,8 @@ def _april_replay_fingerprint(
     return hasher.hexdigest()
 
 
-def compute_april_2026_replay(
-    session: Session,
-    *,
-    cache: dict[str, AprilReplayResponse] | None = None,
-) -> AprilReplayResponse:
-    """Compute strictly causal day-by-day April 2026 replay (`2026-04-01..2026-04-30`, PRD F10).
-
-    Strict causality guarantees:
-    - Never queries scenes or rainfall rows after `2026-04-30`.
-    - Never queries `label` rows.
-    - Every scored scene (both the last pre-April valid scene and every April 2026 valid scene)
-      is scored by adopted `M1` fitted strictly on valid scenes with `date < scene_date`.
-    """
+def compute_april_2026_replay_live(session: Session) -> AprilReplayResponse:
+    """Always compute strictly causal April 2026 replay directly from DB rows (zero cache)."""
     pairs = _load_scene_f3_rows(session, max_date=EVAL_EVENT_END_DATE)
     rain_rows = session.scalars(
         select(RainDay)
@@ -686,11 +1098,14 @@ def compute_april_2026_replay(
     ).all()
     rain_records: list[tuple[date, float | None]] = [(r.date, r.mm) for r in rain_rows]
     model_run_id = _active_model_run_id(session)
+    return _compute_april_2026_replay_from_rows(pairs, rain_records, model_run_id)
 
-    fingerprint = _april_replay_fingerprint(pairs, rain_records, model_run_id)
-    if cache is not None and fingerprint in cache:
-        return cache[fingerprint]
 
+def _compute_april_2026_replay_from_rows(
+    pairs: list[tuple[Scene, dict[str, Any] | None]],
+    rain_records: list[tuple[date, float | None]],
+    model_run_id: str,
+) -> AprilReplayResponse:
     df = _build_m1_dataframe(pairs)
     pre_apr_df = df[df["date"] < EVAL_EVENT_START_DATE] if not df.empty else df
     apr_df = (
@@ -823,7 +1238,7 @@ def compute_april_2026_replay(
             )
         )
 
-    result = AprilReplayResponse(
+    return AprilReplayResponse(
         event_id="april-2026",
         start_date=EVAL_EVENT_START_DATE,
         end_date=EVAL_EVENT_END_DATE,
@@ -833,9 +1248,53 @@ def compute_april_2026_replay(
         total_days=len(day_responses),
         days=day_responses,
     )
+
+
+def compute_april_2026_replay(
+    session: Session,
+    *,
+    cache: dict[str, AprilReplayResponse] | None = None,
+) -> AprilReplayResponse:
+    """Serve precomputed strictly causal April 2026 replay (0 ML fits) or compute on demand.
+
+    Strict causality guarantees:
+    - Never queries scenes or rainfall rows after `2026-04-30`.
+    - Never queries `label` rows.
+    - Every scored scene uses adopted `M1` fitted strictly on valid scenes `date < scene_date`.
+    """
+    sql_fp, model_run_id = compute_april_replay_sql_fingerprint(session)
+    mem_precomputed_key = f"precomputed:{sql_fp}"
+    if cache is not None and mem_precomputed_key in cache:
+        return cache[mem_precomputed_key]
+
+    artifact = session.get(PrecomputedArtifact, ARTIFACT_KEY_APRIL_REPLAY)
+    if (
+        artifact is not None
+        and artifact.fingerprint == sql_fp
+        and artifact.model_run_id == model_run_id
+    ):
+        result = AprilReplayResponse.model_validate(artifact.payload)
+        if cache is not None:
+            cache.clear()
+            cache[mem_precomputed_key] = result
+        return result
+
+    pairs = _load_scene_f3_rows(session, max_date=EVAL_EVENT_END_DATE)
+    rain_rows = session.scalars(
+        select(RainDay)
+        .where(RainDay.date <= EVAL_EVENT_END_DATE)
+        .order_by(RainDay.date.asc())
+    ).all()
+    rain_records: list[tuple[date, float | None]] = [(r.date, r.mm) for r in rain_rows]
+
+    content_fp = _april_replay_content_fingerprint(pairs, rain_records, model_run_id)
+    if cache is not None and content_fp in cache:
+        return cache[content_fp]
+
+    result = _compute_april_2026_replay_from_rows(pairs, rain_records, model_run_id)
     if cache is not None:
         cache.clear()
-        cache[fingerprint] = result
+        cache[content_fp] = result
     return result
 
 
