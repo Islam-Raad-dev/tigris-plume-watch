@@ -127,6 +127,16 @@ RAIN_ROLLING_WINDOW_DAYS: int = 17
 RAIN_TRIGGER_LOOKBACK_DAYS: int = 14
 RAIN_TRIGGER_THRESHOLD_MM: float = 100.0
 
+# Rain data availability safeguards (T3.1, ADR-013)
+# Origin: A 17-day/14-day rain flag cannot claim rainfall is below threshold if rain data is
+# mostly missing or outdated. Requires >= 80% non-null daily records in BOTH the full 30-day
+# evaluation span (>= 24/30 days) and the trailing 17-day storm window (>= 14/17 days, at most
+# 3 missing days), plus latest non-null record within <= 2 days of as_of_date (tolerates a
+# brief 1-2 day Open-Meteo archive/forecast delay while catching >= 3-day outages).
+# An already-triggered rain flag stays active regardless of subsequent missing/outdated days.
+RAIN_MIN_VALID_FRACTION: float = 0.80
+RAIN_MAX_STALE_DAYS: int = 2
+
 # Freshness threshold for STALE state (origin: PRD P6 F7)
 STALE_AFTER_DAYS: int = 7
 
@@ -140,7 +150,8 @@ STALE_AFTER_DAYS: int = 7
 CHECK_NOW_MIN_PLUME_WIDTH: float = 0.50
 
 # Gate G2 toggle: whether the provisional B1 rain flag gates image CHECK_NOW alerts (T3.1)
-# Origin: PRD P6 F6/F7 & tasks.md T3.1 Gate G2 (default False = ungated pending owner decision).
+# Origin: PRD P6 F6/F7 & ADR-013 (owner approved Option A: False = ungated image alerts,
+# rain = WATCH).
 RAIN_GATES_IMAGE_ALERTS_DEFAULT: bool = False
 
 # Evaluation protocol constants (origin: PRD P4, P10, ADR-009)

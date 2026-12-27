@@ -477,3 +477,146 @@ def test_arabic_advisory_surfaces_rain_unavailable_and_suppressed_notes() -> Non
     assert "(اليوم)" in adv.last_valid_image_ar
 
 
+def test_eta_omits_arrival_windows_ended_before_assessment_date() -> None:
+    # Image on 2026-04-05 08:00 UTC (11:00 Baghdad):
+    # - Suwaira (17.5-29.2h) ends 2026-04-06 16:12 Baghdad -> ended before 2026-04-07 (must omit)
+    # - Aziziyah (26.1-43.5h) ends 2026-04-07 06:30 Baghdad -> active on 2026-04-07 (must keep)
+    ref_utc = datetime(2026, 4, 5, 8, 0, tzinfo=UTC)
+    eta = build_eta_table(reference_utc=ref_utc, as_of_date=date(2026, 4, 7))
+    assert eta["all_expired"] is False
+    assert eta["expired_count"] == 1
+    assert [s["station_en"] for s in eta["stations"]] == [
+        "Aziziyah",
+        "Zubaydiyah",
+        "Numaniyah",
+        "Kut",
+    ]
+
+    obs = OpticalObservation(
+        scene_id="S2C_38SMB_20260405_0_L2A",
+        acquired_at=ref_utc,
+        valid=True,
+        is_anomalous=True,
+        plume_width_fraction=0.93,
+    )
+    assessment = assess_risk_state(
+        as_of_date=date(2026, 4, 7),
+        latest_valid_scene=obs,
+        rain_status=_rain_status(date(2026, 4, 7), active=True),
+    )
+    adv = render_arabic_advisory(assessment)
+    assert adv.eta_summary_ar is not None
+    assert "الصويرة" not in adv.eta_summary_ar
+    for station_ar in ("العزيزية", "الزبيدية", "النعمانية", "الكوت"):
+        assert station_ar in adv.eta_summary_ar
+
+
+def test_eta_all_windows_expired_shows_arabic_expiry_and_not_safe_notice() -> None:
+    # Image on 2026-04-07 08:00 UTC (11:00 Baghdad): Kut max 101.1h ends 2026-04-11 16:06 Baghdad.
+    # On 2026-04-12 (carried forward during clouds), all 5 arrival windows ended before 2026-04-12.
+    ref_utc = datetime(2026, 4, 7, 8, 0, tzinfo=UTC)
+    eta = build_eta_table(reference_utc=ref_utc, as_of_date=date(2026, 4, 12))
+    assert eta["all_expired"] is True
+    assert eta["expired_count"] == 5
+    assert eta["stations"] == []
+
+    obs = OpticalObservation(
+        scene_id="S2B_38SMB_20260407_1_L2A",
+        acquired_at=ref_utc,
+        valid=True,
+        is_anomalous=True,
+        plume_width_fraction=0.79,
+    )
+    assessment = assess_risk_state(
+        as_of_date=date(2026, 4, 12),
+        latest_valid_scene=obs,
+        rain_status=_rain_status(date(2026, 4, 12), active=True),
+    )
+    adv = render_arabic_advisory(assessment)
+    assert adv.eta_summary_ar is not None
+    assert "انتهت" in adv.eta_summary_ar
+    assert "لا يعني أن النهر آمن" in adv.eta_summary_ar
+    for station_ar in ("الصويرة", "العزيزية", "الزبيدية", "النعمانية", "الكوت"):
+        assert station_ar not in adv.eta_summary_ar
+
+
+def test_advisory_never_states_rain_below_threshold_when_rain_unavailable() -> None:
+    as_of = date(2026, 4, 21)
+    assessment = assess_risk_state(
+        as_of_date=as_of,
+        latest_valid_scene=_obs(as_of, anomalous=False, width=0.05),
+        rain_status=_rain_status(as_of, active=False, available=False),
+    )
+    assert assessment.state == RiskState.NORMAL
+    adv = render_arabic_advisory(assessment)
+    assert "دون عتبة" not in adv.message_ar
+    assert "أقل من عتبة" not in adv.message_ar
+    assert "غير متوفرة" in adv.reason_ar or "غير مكتملة" in adv.reason_ar
+
+
+def test_rain_flag_mostly_missing_or_outdated_counts_as_unavailable() -> None:
+    as_of = date(2026, 4, 20)
+
+    # Case A: mostly missing (only 5 of 30 days present, even including today)
+    sparse = [(as_of - timedelta(days=i), 0.0) for i in range(5)]
+    st_sparse = evaluate_rain_flag(sparse, as_of)
+    assert st_sparse.data_available is False
+    assert st_sparse.is_active is False
+
+    # Case B: outdated (full history up to d-3, missing last 3 days -> rain_age_days=3 > 2)
+    outdated = [(as_of - timedelta(days=i), 0.0) for i in range(3, 35)]
+    st_outdated = evaluate_rain_flag(outdated, as_of)
+    assert st_outdated.data_available is False
+    assert st_outdated.rain_age_days == 3
+
+    # Case C: brief 2-day lag with high coverage (28/30 span, 15/17 rolling) still counts available
+    brief_lag = [(as_of - timedelta(days=i), 0.0) for i in range(2, 35)]
+    st_lag = evaluate_rain_flag(brief_lag, as_of)
+    assert st_lag.data_available is True
+    assert st_lag.rain_age_days == 2
+
+    # Case D: 24/30 (80%) overall span, but trailing 17-day storm window has only 11/17 (64.7%)
+    rolling_gap = [(as_of - timedelta(days=i), 0.0) for i in range(17, 30)] + [
+        (as_of - timedelta(days=i), 0.0) for i in range(11)
+    ]
+    st_rolling_gap = evaluate_rain_flag(rolling_gap, as_of)
+    assert st_rolling_gap.valid_days_in_span == 24
+    assert st_rolling_gap.valid_days_in_rolling_window == 11
+    assert st_rolling_gap.data_available is False
+    assert st_rolling_gap.data_unavailable_reason == "RAIN_DATA_MOSTLY_MISSING"
+
+
+def test_rain_flag_already_triggered_stays_active_when_recent_data_missing_or_outdated() -> None:
+    as_of = date(2026, 3, 27)
+    # 150 mm storm on 2026-03-22 (5 days ago), then 5 consecutive missing days -> outdated & sparse
+    records = [(date(2026, 3, 22), 150.0)]
+    st = evaluate_rain_flag(records, as_of)
+    assert st.data_available is False
+    assert st.is_active is True
+    assert st.peak_17d_in_prior_14d_mm == pytest.approx(150.0)
+
+    assessment = assess_risk_state(
+        as_of_date=as_of,
+        latest_valid_scene=_obs(as_of, anomalous=False, width=0.05),
+        rain_status=st,
+    )
+    assert assessment.state == RiskState.WATCH
+    assert "RAIN_DATA_UNAVAILABLE" in assessment.reasons
+    adv = render_arabic_advisory(assessment)
+    assert "دون عتبة" not in adv.message_ar
+    assert "تبقى مفعّلة" in adv.reason_ar or "غير مكتملة" in adv.reason_ar
+
+
+def test_check_now_farmer_message_omits_technical_threshold_phrase() -> None:
+    as_of = date(2026, 4, 5)
+    assessment = assess_risk_state(
+        as_of_date=as_of,
+        latest_valid_scene=_obs(as_of, anomalous=True, width=0.93),
+        rain_status=_rain_status(as_of, active=True),
+    )
+    adv = render_arabic_advisory(assessment)
+    assert "العتبة المعتمدة" not in adv.message_ar
+    assert "50%" not in adv.reason_ar
+
+
+

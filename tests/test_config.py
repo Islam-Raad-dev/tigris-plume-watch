@@ -52,6 +52,8 @@ def test_gate_g1_and_model_constants_match_adr009() -> None:
     assert config.MODEL_MIN_DARKENING_RZ == 1.5
     assert config.CHECK_NOW_MIN_PLUME_WIDTH == 0.50
     assert config.RAIN_GATES_IMAGE_ALERTS_DEFAULT is False
+    assert config.RAIN_MIN_VALID_FRACTION == 0.80
+    assert config.RAIN_MAX_STALE_DAYS == 2
 
 
 def test_timezones_and_eta_table_match_spec() -> None:

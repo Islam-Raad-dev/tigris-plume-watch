@@ -10,6 +10,7 @@ from tpw.rules.advisory import (
 from tpw.rules.eta import (
     ETA_DISCLAIMER_AR,
     ETA_DISCLAIMER_EN,
+    ETA_EXPIRED_AR,
     build_eta_table,
     format_eta_summary_ar,
 )
@@ -30,6 +31,7 @@ __all__ = [
     "DISCLAIMER_AR",
     "ETA_DISCLAIMER_AR",
     "ETA_DISCLAIMER_EN",
+    "ETA_EXPIRED_AR",
     "FIELD_CHECK_AR",
     "OpticalObservation",
     "RainFlagStatus",

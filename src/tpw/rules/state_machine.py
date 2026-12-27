@@ -131,6 +131,8 @@ def assess_risk_state(
 
     if not rain_status.data_available:
         reasons.append("RAIN_DATA_UNAVAILABLE")
+        if rain_status.data_unavailable_reason:
+            reasons.append(rain_status.data_unavailable_reason)
 
     is_anomalous = False
     is_wide = False
@@ -192,9 +194,15 @@ def assess_risk_state(
         plume_width_threshold=float(min_plume_width),
         is_anomalous=is_anomalous,
         is_wide=is_wide,
-        rain_sum_17d_mm=rain_status.rain_sum_17d_mm if rain_status.data_available else None,
+        rain_sum_17d_mm=(
+            rain_status.rain_sum_17d_mm
+            if (rain_status.data_available or rain_active)
+            else None
+        ),
         rain_peak_17d_in_prior_14d_mm=(
-            rain_status.peak_17d_in_prior_14d_mm if rain_status.data_available else None
+            rain_status.peak_17d_in_prior_14d_mm
+            if (rain_status.data_available or rain_active)
+            else None
         ),
         reasons=tuple(reasons),
     )

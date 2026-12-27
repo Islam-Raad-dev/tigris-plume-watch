@@ -1,6 +1,6 @@
 """Deterministic Arabic advisory templates for fish farmers (PRD P6 F8 & F9).
 
-Status: DRAFT FOR OWNER REVIEW (PRD F8 requires owner review before broadcast).
+Status: REVISED DRAFT FOR OWNER REVIEW (PRD F8 requires owner review before broadcast).
 Zero LLM free-text generation: every message is constructed deterministically from
 fixed Arabic templates and verified numeric fields.
 """
@@ -90,16 +90,26 @@ def _build_reason_ar(assessment: StateAssessment) -> str:
             if assessment.plume_width_fraction is None
             else assessment.plume_width_fraction * 100.0
         )
-        thr_pct = assessment.plume_width_threshold * 100.0
         parts.append(
             f"رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب "
-            f"{width_pct:.0f}% من عرض النهر (العتبة المعتمدة {thr_pct:.0f}%)."
+            f"{width_pct:.0f}% من عرض النهر."
         )
         if assessment.rain_flag_active and assessment.rain_peak_17d_in_prior_14d_mm is not None:
             parts.append(
                 f"كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين "
                 f"(ذروة تراكم 17 يوماً بلغت {assessment.rain_peak_17d_in_prior_14d_mm:.1f} ملم)."
             )
+        if not assessment.rain_data_available:
+            if assessment.rain_flag_active:
+                parts.append(
+                    "ملاحظة بيانات: أحدث قراءات أمطار حمرين غير مكتملة أو غير محدّثة، "
+                    "لكن راية الترقّب تبقى مفعّلة بناءً على الأمطار المسجّلة سابقاً."
+                )
+            else:
+                parts.append(
+                    "ملاحظة بيانات: تعذّر تحديث قراءات أمطار حمرين "
+                    "(البيانات غير متوفرة أو غير مكتملة حالياً)."
+                )
     elif assessment.state == RiskState.WATCH:
         peak_mm = assessment.rain_peak_17d_in_prior_14d_mm
         if peak_mm is not None:
@@ -110,6 +120,11 @@ def _build_reason_ar(assessment: StateAssessment) -> str:
             )
         else:
             parts.append("راية أمطار حوض حمرين مفعّلة حالياً مما يستدعي الترقّب الميداني.")
+        if not assessment.rain_data_available:
+            parts.append(
+                "تنبيه بيانات: أحدث قراءات أمطار حمرين غير مكتملة أو غير محدّثة، "
+                "لكن راية الترقّب تبقى مفعّلة بناءً على الأمطار المسجّلة سابقاً."
+            )
         if assessment.is_stale:
             parts.append(
                 "تنبيه إضافي: لا توجد صورة فضائية صالحة خلال آخر 7 أيام (بسبب الغيوم أو تعذّر "
@@ -124,11 +139,22 @@ def _build_reason_ar(assessment: StateAssessment) -> str:
             "لم تتوفر صورة فضائية صالحة لنهر دجلة خلال آخر 7 أيام (بسبب الغيوم أو انعكاس الشمس "
             "أو تأخر البيانات). هذه الحالة لا تعني أن النهر آمن، بل تعني تعذّر الرصد الفضائي."
         )
+        if not assessment.rain_data_available:
+            parts.append(
+                "كما تعذّر تحديث قراءات أمطار حمرين (البيانات غير متوفرة أو غير مكتملة حالياً)."
+            )
     else:  # NORMAL
-        parts.append(
-            "آخر صورة فضائية صالحة لم تُظهر بقعة داكنة واسعة تعبر معظم النهر، "
-            "وأمطار حوض حمرين دون عتبة الترقّب."
-        )
+        if assessment.rain_data_available:
+            parts.append(
+                "آخر صورة فضائية صالحة لم تُظهر بقعة داكنة واسعة تعبر معظم النهر، "
+                "وأمطار حوض حمرين دون عتبة الترقّب."
+            )
+        else:
+            parts.append(
+                "آخر صورة فضائية صالحة لم تُظهر بقعة داكنة واسعة تعبر معظم النهر، "
+                "لكن تعذّر تحديث قراءات أمطار حمرين (البيانات غير متوفرة أو غير مكتملة حالياً)؛ "
+                "لذا لا يمكن تأكيد غياب الخطر المطري."
+            )
         if "ANOMALOUS_BELOW_WIDTH_THRESHOLD" in assessment.reasons:
             parts.append(
                 "ملاحظة: وُجد تغيّر لوني محدود بعرض أقل من نصف النهر في آخر صورة، "
@@ -145,8 +171,6 @@ def _build_reason_ar(assessment: StateAssessment) -> str:
             "ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً "
             "(غيوم أو ظلال أو انعكاس شمس قوي)."
         )
-    if not assessment.rain_data_available:
-        parts.append("تنبيه بيانات: تعذّر تحديث قراءات أمطار حمرين مؤقتاً.")
 
     return " ".join(parts)
 
@@ -164,7 +188,10 @@ def render_arabic_advisory(
 
     show_eta = (assessment.state == RiskState.CHECK_NOW) if include_eta is None else include_eta
     eta_summary_ar = (
-        format_eta_summary_ar(reference_utc=assessment.latest_valid_acquired_at)
+        format_eta_summary_ar(
+            reference_utc=assessment.latest_valid_acquired_at,
+            as_of_date=assessment.as_of_date,
+        )
         if show_eta
         else None
     )

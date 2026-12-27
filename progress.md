@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.1  | Status: BLOCKED (WAITING ON OWNER: GATE G2 DECISION & PRD F8 ARABIC TEMPLATE REVIEW)
-- Last done step: Exported Stitch project `"Tigris Plume Watch Interface"` (`projects/14597383161076940138`) canonical `"River map"` design system (`DESIGN.md`) and all `22` chosen screens (`11` desktop + `11` mobile HTML & verified PNG screenshots + Stitch `design/tailwind.config.js`) under `design/` (discarded `field-bulletin` & `monitoring-room` ignored; zero frontend code written; missing screens/states audited). Backend remains at T3.1 waiting on Gate G2 & PRD F8 Arabic template review.
-- Next exact step (with command): Wait for owner to record Gate G2 decision (`Option A`: ungated image alerts + independent `WATCH` for rain [recommended] vs `Option B`: rain-gated `AND B1`) and approve or edit the draft Arabic templates in `reports/g2_rules_evaluation.md` Section 5 (PRD F8); then log Gate G2 decision (`ADR-013`) and start T3.2 (`src/tpw/api/`, `/api/v1` contract tests, April 2026 replay endpoint, OpenAPI export, and PR #7).
+- Task: T3.1  | Status: BLOCKED (WAITING ON OWNER: PRD F8 REVISED ARABIC TEMPLATE APPROVAL)
+- Last done step: Recorded owner Gate G2 decision adopting **Option A (ungated image alerts, rain = `WATCH`; `ADR-013`)**; fixed all 4 owner-reported T3.1 defects via strict TDD (6 failing tests first -> `34` rules tests / `113` total passed) with zero changes to `M1`, detection/width/rain/stale thresholds, or labels: (1) omitted expired ETA arrival windows & added Arabic expiry non-safe notice, (2) removed contradictory rain-below-threshold claim when rain is unavailable, (3) enforced rain availability rule (`>= 80%` valid days in both 30d span & trailing 17d window + `<= 2d` freshness, keeping already-triggered rain flags active), and (4) removed `"العتبة المعتمدة 50%"` from farmer messages; verified all Gate G2 numbers unchanged in `reports/g2_rules_evaluation.md`; logged `ADR-013` & `docs/journal.md`; pushed to `develop`.
+- Next exact step (with command): Wait for owner to review the revised Arabic advisory messages (and confirm the proposed `80% / <=2d` rain-availability rule) for PRD F8 approval; after approval, start T3.2 (`src/tpw/api/`, `/api/v1` contract tests, April 2026 replay endpoint, OpenAPI export, and PR #7).
 - Uncommitted or running: None
-- Waiting on owner: Gate G2 decision (should rain gate image alerts? Option A vs Option B) and review of the 4 Arabic advisory templates (PRD F8) in `reports/g2_rules_evaluation.md`.
+- Waiting on owner: PRD F8 approval of the revised Arabic advisory templates (and confirmation of proposed `80% / <=2d` rain-availability rule). Gate G2 decision (`Option A`) is recorded (`ADR-013`).
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -25,7 +25,7 @@
 | T2.4 | DONE | 2026-12-27 | `f0eb123` | PR5 |
 | T2.5 | DONE | 2026-12-27 | `91242ae` | PR6 |
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
-| T3.1 | WAITING OWNER (G2 & F8) | 2026-12-27 | `develop` | PR7 |
+| T3.1 | WAITING OWNER (F8) | 2026-12-27 | `develop` | PR7 |
 | T3.2 | TODO | - | - | PR7 |
 
 ## Available tools, skills & MCP servers (M0)
@@ -58,10 +58,10 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - Problems / open: Missing states/screens reported to owner (Home/Replay/ETA loading & error states, Home rain-layer & live/`WATCH+STALE` states, Replay `STALE` & desktop/mobile carried-state mismatch, `/observations/{id}` detail view, Telegram CTA, mobile open-menu state, PWA offline & 404). T3.1 Gate G2 & F8 review still pending.
 
 ### T3.1 Rain flag, state machine, Arabic templates (F6–F9), & Gate G2 evaluation (2026-12-27)
-- Done: Locked `CHECK_NOW_MIN_PLUME_WIDTH=0.50` strictly on `2018-2025` `M1` LOYO (`K=30`, zero `2026` tuning), implemented PRD F6–F9 in `src/tpw/rules/{rain_flag,state_machine,advisory,eta}.py` with `28` table-driven tests (`tests/test_rules.py`), built `scripts/run_g2_rules_eval.py`, generated `reports/g2_rules_evaluation.md` (Gate G2 Option A vs Option B for `M1` & `M3`, every April 2026 scene state, 5 Arabic advisory previews), updated `README.md`, logged `ADR-012` & `docs/journal.md`.
+- Done: Locked `CHECK_NOW_MIN_PLUME_WIDTH=0.50` strictly on `2018-2025` `M1` LOYO, implemented F6–F9 (`src/tpw/rules/*`) + `scripts/run_g2_rules_eval.py`, recorded owner Gate G2 decision (**Option A**, `ADR-013`), and fixed 4 owner-flagged defects via TDD (expired ETA filtering/notice, no below-threshold claim when rain unavailable, `>=80%` dual-window & `<=2d` rain availability with sticky active flag, removed `"العتبة المعتمدة 50%"`).
 - Files: `src/tpw/config.py`, `src/tpw/rules/{__init__,rain_flag,state_machine,advisory,eta}.py`, `scripts/run_g2_rules_eval.py`, `tests/test_{config,rules}.py`, `reports/g2_rules_evaluation.md`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `107 passed`; `scripts/run_g2_rules_eval.py` -> Option A (ungated `M1 + pw>=0.50`): `23` alerts, `7` non-Apr26 periods (`0.78/yr`), `5` valid Apr 2026 `CHECK_NOW` (`Apr 4, 5, 7, 22, 24`, `0` dropped by width), `15/19` `wide`, `0/21` inv; Option B (`AND B1`): `3` alerts, `0` non-Apr26 periods, drops `Apr 22/24` & all `2019` (`3/19` `wide`).
-- Problems / open: Provisional AI labels (ADR-005); single documented event; alert periods outside Apr 2026 not proven false; `2026-04-22/24` sit `0.073–0.078` above `0.50`. Waiting on owner Gate G2 decision & F8 Arabic template review before T3.2.
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `113 passed` (`34` in `tests/test_rules.py`, 6 new bugfix tests watched failing first); `scripts/run_g2_rules_eval.py` -> all Gate G2 numbers unchanged (Option A: `23` alerts, `7` non-Apr26 periods, `5` Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` inv).
+- Problems / open: Gate G2 Option A adopted (`ADR-013`). Waiting on owner approval of revised Arabic templates (PRD F8) and confirmation of `80% / <=2d` rain-availability rule before T3.2.
 
 ### T2.6 Gate G1 evaluation, independent leakage review, & owner decision (2026-12-27)
 - Done: Locked ADR-009 G1 criteria in `PRD.md` P10 (`21eec9b`), ran locked once-only `scripts/run_g1_eval.py`, generated `reports/g1_evaluation.md`, completed fresh leakage review (`g1-leakage-reviewer`), added PR #6 ablations & 5-seed table (`3ca0c5f`), recorded owner Gate G1 decision adopting `M1` (`ADR-011`), added presentation journal rule to `AGENTS.md`, and supplemented past decisions in `docs/journal.md` from repo records only.
@@ -163,4 +163,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 | Gate | Decision | Date |
 |---|---|---|
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
-| G2 | PENDING OWNER (`ADR-012`, `reports/g2_rules_evaluation.md`): Option A (ungated `M1 + pw>=0.50`, rain=`WATCH`, `7` non-Apr26 periods, `15/19` `wide`, `5` Apr 2026 `CHECK_NOW`) recommended vs Option B (rain-gated `AND B1`, `0` non-Apr26 periods, drops `Apr 22/24`, `3/19` `wide`); Arabic F8 templates pending owner review | 2026-12-27 |
+| G2 | ADOPTED Option A by owner (`ADR-013`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid (revised PRD F8 Arabic templates pending owner approval) | 2026-12-27 |

@@ -4,12 +4,13 @@
 
 > **SINGLE-EVENT LIMITATION (PRD P10):** Only **one documented Wasit mass fish-kill event (April 2026)** exists. Alert periods outside April 2026 are **not proven false** (for example, Winter-Spring 2019 scenes are consistent with heavy rain and regional/weekly reports, though not verified per scene).
 
-- **Generated (UTC):** `2026-12-27T10:24:20.709932+00:00`
+- **Generated (UTC):** `2026-12-27T13:11:46.138426+00:00`
 - **Adopted anomaly model (Gate G1, ADR-011):** `M1` (directional `IsolationForest` on `darkening_pos`, `seasonal_darkening_pos`, `ndti_shift_pos`, `rz_train >= 1.5` guard).
 - **Locked `CHECK_NOW` plume-width threshold (2018-2025 only):** `CHECK_NOW_MIN_PLUME_WIDTH = 0.50` (zero 2026 tuning).
 - **Provisional rain flag (PRD F6):** `17`-day rolling Hamrin sum `>= 100.0 mm` at any point in the prior `14` days.
 - **Stale image threshold (PRD F7):** `7` days (`image_age_days >= 7` or no valid image -> `STALE`, never shown as safe).
-- **Gate G2 status:** **PENDING OWNER DECISION** (should rain gate image alerts?) + **PENDING OWNER REVIEW** of Arabic templates (PRD F8).
+- **Rain data availability rule (ADR-013):** requires `>=80%` non-null days in BOTH the full 30-day span (`>=24/30`) and trailing 17-day window (`>=14/17`) AND newest non-null record within `<=2` days; an already-triggered rain flag stays active regardless.
+- **Gate G2 status:** **ADOPTED BY OWNER: Option A (ungated image alerts, rain = `WATCH`; ADR-013)** | **Arabic templates (PRD F8): REVISED DRAFT PENDING OWNER APPROVAL**.
 
 ## 1. Plume-Width Threshold Risk & Strictly `2018-2025` Selection (Zero 2026 Tuning)
 **Risk noted before coding state rules:** Requiring cross-river plume width (`F4`) for `CHECK_NOW` (PRD F7) can downgrade genuine moderate-contrast or partially-mixed wide plumes whose pixel darkening sits near or above T2.4's `0.75` pixel cutoff (already observed on `2018-2025` with low-contrast `2019-04-04` at `pw=0.0417`) and could drop April 2026 alerts if set too high. The threshold was therefore locked **strictly on `2018-2025` `M1` LOYO alerts (`K=30`, zero 2026 data)** before evaluating any 2026 scene:
@@ -124,11 +125,11 @@ Config: `rolling_days=17`, `lookback_days=14`, `threshold_mm=100.0` (provisional
 ## 5. Arabic Advisory Template Previews (PRD F8 & F9 — Draft for Owner Review)
 Deterministic Python templates only (zero LLM generation). Every state includes state, reason, last valid image date (`Asia/Baghdad`), suggested field check, and disclaimer (never predicts fish deaths, never measures toxicity/oxygen, never replaces lab tests; `STALE` never shown as safe; F9 ETA always marked approximate and uncalibrated).
 
-### 5A. `CHECK_NOW` (Example: `2026-04-05`)
+### 5A. `CHECK_NOW` Same-Day (Example: `2026-04-05` — all 5 ETA windows active)
 ```text
 الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)
 
-السبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر (العتبة المعتمدة 50%). كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).
+السبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).
 
 تاريخ آخر صورة فضائية صالحة: 2026-04-05 11:00 بتوقيت بغداد (اليوم).
 
@@ -145,7 +146,44 @@ Deterministic Python templates only (zero LLM generation). Every state includes 
 تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
 ```
 
-### 5B. `WATCH` (Example: `2026-04-01`)
+### 5B. `CHECK_NOW` Partial ETA Expiry (`2026-04-07` carrying `2026-04-05`)
+```text
+الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)
+
+السبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).
+
+تاريخ آخر صورة فضائية صالحة: 2026-04-05 11:00 بتوقيت بغداد (قبل يومين).
+
+الفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.
+
+نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):
+أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.
+• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-06 13:06 و 2026-04-07 06:30 بتوقيت بغداد)
+• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-06 20:42 و 2026-04-07 19:12 بتوقيت بغداد)
+• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-07 09:54 و 2026-04-08 17:06 بتوقيت بغداد)
+• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-07 23:42 و 2026-04-09 16:06 بتوقيت بغداد)
+ملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).
+
+تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
+```
+
+### 5C. `CHECK_NOW` All ETA Expired (`2026-04-12` carrying `2026-04-07`, `age=5d`)
+```text
+الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)
+
+السبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم). ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).
+
+تاريخ آخر صورة فضائية صالحة: 2026-04-07 11:00 بتوقيت بغداد (قبل 5 أيام).
+
+الفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.
+
+نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):
+انتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.
+
+تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
+```
+
+### 5D. `WATCH` (Example: `2026-04-01`)
 ```text
 الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)
 
@@ -158,7 +196,7 @@ Deterministic Python templates only (zero LLM generation). Every state includes 
 تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
 ```
 
-### 5C. `WATCH` with Stale Image (`age=7d`, Example: `2026-04-04` pre-overpass)
+### 5E. `WATCH` with Stale Image (`age=7d`, Example: `2026-04-04` pre-overpass)
 ```text
 الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)
 
@@ -171,7 +209,20 @@ Deterministic Python templates only (zero LLM generation). Every state includes 
 تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
 ```
 
-### 5D. `NORMAL` (Example: `2026-04-21`)
+### 5F. `WATCH` with Outdated/Missing Rain (sticky active trigger stays `WATCH`)
+```text
+الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)
+
+السبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 150.0 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف. تنبيه بيانات: أحدث قراءات أمطار حمرين غير مكتملة أو غير محدّثة، لكن راية الترقّب تبقى مفعّلة بناءً على الأمطار المسجّلة سابقاً.
+
+تاريخ آخر صورة فضائية صالحة: 2026-03-25 10:45 بتوقيت بغداد (قبل يومين).
+
+الفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.
+
+تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
+```
+
+### 5G. `NORMAL` with Complete Fresh Rain (Example: `2026-04-21`)
 ```text
 الحالة: وضع اعتيادي (مؤشر بصري ومطري)
 
@@ -184,7 +235,20 @@ Deterministic Python templates only (zero LLM generation). Every state includes 
 تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
 ```
 
-### 5E. `STALE` (Example: `2026-05-01`, `age=7d`)
+### 5H. `NORMAL` with Unavailable Rain Data (never states rain below threshold)
+```text
+الحالة: وضع اعتيادي (مؤشر بصري ومطري)
+
+السبب: آخر صورة فضائية صالحة لم تُظهر بقعة داكنة واسعة تعبر معظم النهر، لكن تعذّر تحديث قراءات أمطار حمرين (البيانات غير متوفرة أو غير مكتملة حالياً)؛ لذا لا يمكن تأكيد غياب الخطر المطري.
+
+تاريخ آخر صورة فضائية صالحة: 2026-04-17 10:45 بتوقيت بغداد (قبل 4 أيام).
+
+الفحص الميداني المقترح: المتابعة اليومية المعتادة للأقفاص: راقب لون المياه ورائحتها وسلوك الأسماك عند السطح، وتأكد من جاهزية مضخات التهوية.
+
+تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
+```
+
+### 5I. `STALE` (Example: `2026-05-01`, `age=7d`)
 ```text
 الحالة: بيانات قديمة — حالة النهر غير مؤكدة
 
@@ -197,6 +261,6 @@ Deterministic Python templates only (zero LLM generation). Every state includes 
 تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.
 ```
 
-## 6. Owner Actions Required (Gate G2 & PRD F8)
-1. **Gate G2 decision (`tasks.md` T3.1):** Choose **Option A (Ungated image alerts + independent `WATCH` for rain)** *(recommended)* vs **Option B (Rain-gated image alerts)**.
-2. **Arabic template review (`PRD F8`):** Review the Arabic templates in Section 5 above and confirm approval or request wording edits before T3.2 API.
+## 6. Owner Actions Status (Gate G2 & PRD F8)
+1. **Gate G2 decision (`tasks.md` T3.1):** **APPROVED BY OWNER (ADR-013)** — Option A (ungated image alerts + independent `WATCH` for rain).
+2. **Arabic template review (`PRD F8`):** **PENDING OWNER APPROVAL** after revisions (expired ETA omission/notice, no rain-below-threshold claim when rain unavailable, rain availability rule, removed technical `50%` threshold wording).

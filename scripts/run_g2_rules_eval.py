@@ -27,6 +27,8 @@ from tpw.config import (
     EVAL_EVENT_END_DATE,
     EVAL_EVENT_START_DATE,
     EVAL_TARGET_FIRST_ALERT_DATE,
+    RAIN_MAX_STALE_DAYS,
+    RAIN_MIN_VALID_FRACTION,
     RAIN_ROLLING_WINDOW_DAYS,
     RAIN_TRIGGER_LOOKBACK_DAYS,
     RAIN_TRIGGER_THRESHOLD_MM,
@@ -289,8 +291,16 @@ def _format_report(
             "(`image_age_days >= 7` or no valid image -> `STALE`, never shown as safe)."
         ),
         (
-            "- **Gate G2 status:** **PENDING OWNER DECISION** (should rain gate image alerts?) "
-            "+ **PENDING OWNER REVIEW** of Arabic templates (PRD F8)."
+            f"- **Rain data availability rule (ADR-013):** requires `>="
+            f"{RAIN_MIN_VALID_FRACTION * 100:.0f}%` non-null days in BOTH the full 30-day "
+            f"span (`>=24/30`) and trailing 17-day window (`>=14/17`) AND newest non-null "
+            f"record within `<={RAIN_MAX_STALE_DAYS}` days; an already-triggered rain flag "
+            "stays active regardless."
+        ),
+        (
+            "- **Gate G2 status:** **ADOPTED BY OWNER: Option A (ungated image alerts, "
+            "rain = `WATCH`; ADR-013)** | **Arabic templates (PRD F8): REVISED DRAFT "
+            "PENDING OWNER APPROVAL**."
         ),
         "",
         "## 1. Plume-Width Threshold Risk & Strictly `2018-2025` Selection (Zero 2026 Tuning)",
@@ -494,15 +504,15 @@ def _format_report(
 
     lines.extend(
         [
-            "## 6. Owner Actions Required (Gate G2 & PRD F8)",
+            "## 6. Owner Actions Status (Gate G2 & PRD F8)",
             (
-                "1. **Gate G2 decision (`tasks.md` T3.1):** Choose **Option A (Ungated image "
-                "alerts + independent `WATCH` for rain)** *(recommended)* vs **Option B "
-                "(Rain-gated image alerts)**."
+                "1. **Gate G2 decision (`tasks.md` T3.1):** **APPROVED BY OWNER (ADR-013)** — "
+                "Option A (ungated image alerts + independent `WATCH` for rain)."
             ),
             (
-                "2. **Arabic template review (`PRD F8`):** Review the Arabic templates in "
-                "Section 5 above and confirm approval or request wording edits before T3.2 API."
+                "2. **Arabic template review (`PRD F8`):** **PENDING OWNER APPROVAL** after "
+                "revisions (expired ETA omission/notice, no rain-below-threshold claim when rain "
+                "unavailable, rain availability rule, removed technical `50%` threshold wording)."
             ),
         ]
     )
@@ -853,6 +863,34 @@ def main() -> int:
 
     # 5. Arabic advisory previews for owner review (PRD F8)
     assert apr5_assessment_a is not None
+    preview_check_partial_eta = assess_risk_state(
+        as_of_date=date(2026, 4, 7),
+        latest_valid_scene=OpticalObservation(
+            scene_id="S2C_38SMB_20260405_0_L2A",
+            acquired_at=datetime(2026, 4, 5, 8, 0, tzinfo=UTC),
+            valid=True,
+            is_anomalous=True,
+            plume_width_fraction=0.9333,
+        ),
+        rain_status=evaluate_rain_flag(rain_records, date(2026, 4, 7)),
+    )
+    preview_check_expired_eta = assess_risk_state(
+        as_of_date=date(2026, 4, 12),
+        latest_valid_scene=OpticalObservation(
+            scene_id="S2B_38SMB_20260407_1_L2A",
+            acquired_at=datetime(2026, 4, 7, 8, 0, tzinfo=UTC),
+            valid=True,
+            is_anomalous=True,
+            plume_width_fraction=0.7889,
+        ),
+        latest_attempted_scene=OpticalObservation(
+            scene_id="S2C_38SMB_20260412_0_L2A",
+            acquired_at=datetime(2026, 4, 12, 8, 0, tzinfo=UTC),
+            valid=False,
+            reject_reason="SKIP_CLOUD_SCL",
+        ),
+        rain_status=evaluate_rain_flag(rain_records, date(2026, 4, 12)),
+    )
     preview_normal = assess_risk_state(
         as_of_date=date(2026, 4, 21),
         latest_valid_scene=OpticalObservation(
@@ -863,6 +901,17 @@ def main() -> int:
             plume_width_fraction=0.3137,
         ),
         rain_status=evaluate_rain_flag(rain_records, date(2026, 4, 21)),
+    )
+    preview_normal_no_rain = assess_risk_state(
+        as_of_date=date(2026, 4, 21),
+        latest_valid_scene=OpticalObservation(
+            scene_id="S2B_38SMB_20260417_0_L2A",
+            acquired_at=datetime(2026, 4, 17, 7, 45, tzinfo=UTC),
+            valid=True,
+            is_anomalous=False,
+            plume_width_fraction=0.3137,
+        ),
+        rain_status=evaluate_rain_flag([], date(2026, 4, 21)),
     )
     preview_watch = assess_risk_state(
         as_of_date=date(2026, 4, 1),
@@ -886,6 +935,17 @@ def main() -> int:
         ),
         rain_status=evaluate_rain_flag(rain_records, date(2026, 4, 4)),
     )
+    preview_watch_outdated_rain = assess_risk_state(
+        as_of_date=date(2026, 3, 27),
+        latest_valid_scene=OpticalObservation(
+            scene_id="S2B_38SMB_20260325_0_L2A",
+            acquired_at=datetime(2026, 3, 25, 7, 45, tzinfo=UTC),
+            valid=True,
+            is_anomalous=False,
+            plume_width_fraction=0.0,
+        ),
+        rain_status=evaluate_rain_flag([(date(2026, 3, 22), 150.0)], date(2026, 3, 27)),
+    )
     preview_stale = assess_risk_state(
         as_of_date=date(2026, 5, 1),
         latest_valid_scene=OpticalObservation(
@@ -906,23 +966,39 @@ def main() -> int:
 
     advisory_previews = [
         (
-            "5A. `CHECK_NOW` (Example: `2026-04-05`)",
+            "5A. `CHECK_NOW` Same-Day (Example: `2026-04-05` — all 5 ETA windows active)",
             render_arabic_advisory(apr5_assessment_a).message_ar,
         ),
         (
-            "5B. `WATCH` (Example: `2026-04-01`)",
+            "5B. `CHECK_NOW` Partial ETA Expiry (`2026-04-07` carrying `2026-04-05`)",
+            render_arabic_advisory(preview_check_partial_eta).message_ar,
+        ),
+        (
+            "5C. `CHECK_NOW` All ETA Expired (`2026-04-12` carrying `2026-04-07`, `age=5d`)",
+            render_arabic_advisory(preview_check_expired_eta).message_ar,
+        ),
+        (
+            "5D. `WATCH` (Example: `2026-04-01`)",
             render_arabic_advisory(preview_watch).message_ar,
         ),
         (
-            "5C. `WATCH` with Stale Image (`age=7d`, Example: `2026-04-04` pre-overpass)",
+            "5E. `WATCH` with Stale Image (`age=7d`, Example: `2026-04-04` pre-overpass)",
             render_arabic_advisory(preview_watch_stale).message_ar,
         ),
         (
-            "5D. `NORMAL` (Example: `2026-04-21`)",
+            "5F. `WATCH` with Outdated/Missing Rain (sticky active trigger stays `WATCH`)",
+            render_arabic_advisory(preview_watch_outdated_rain).message_ar,
+        ),
+        (
+            "5G. `NORMAL` with Complete Fresh Rain (Example: `2026-04-21`)",
             render_arabic_advisory(preview_normal).message_ar,
         ),
         (
-            "5E. `STALE` (Example: `2026-05-01`, `age=7d`)",
+            "5H. `NORMAL` with Unavailable Rain Data (never states rain below threshold)",
+            render_arabic_advisory(preview_normal_no_rain).message_ar,
+        ),
+        (
+            "5I. `STALE` (Example: `2026-05-01`, `age=7d`)",
             render_arabic_advisory(preview_stale).message_ar,
         ),
     ]
