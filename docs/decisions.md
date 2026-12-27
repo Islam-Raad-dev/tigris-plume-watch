@@ -18,7 +18,7 @@ Non-obvious choices are recorded here with date, decision, reason, and rejected 
 | `httpx` | `0.29.0` | HTTP client & FastAPI `TestClient` | BSD-3-Clause |
 | `numpy` | `2.4.6` | Array processing | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | `pandas` | `3.1.2` | Tabular backtest & evaluation | BSD-3-Clause |
-| `pg8000` | `1.31.8` | Pure-Python PostgreSQL driver for Neon (transitive: `scramp` `MIT-0`, `python-dateutil` `BSD-3-Clause`) | BSD-3-Clause |
+| `pg8000` | `1.31.8` | Pure-Python PostgreSQL driver for Neon (transitive: `scramp` `MIT-0`, `asn1crypto` `MIT`, `python-dateutil` `BSD-3-Clause`) | BSD-3-Clause |
 | `pillow` | `13.0.0` | Label-pack image chips | MIT-CMU |
 | `pydantic` | `2.14.4` | Typed schemas | MIT |
 | `pydantic-settings` | `2.16.4` | `.env` / environment settings | MIT |

@@ -13,6 +13,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     MetaData,
     String,
 )
@@ -156,3 +157,34 @@ class Assessment(Base):
     )
     reasons: Mapped[Any] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
+
+
+class PrecomputedArtifact(Base):
+    """Durable precomputed API JSON snapshots for low-CPU stateless hosts (ADR-018, T3.3)."""
+
+    __tablename__ = "precomputed_artifact"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    model_run_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    computed_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
+
+
+class PrecomputedPreview(Base):
+    """Curated native 10 m preview PNGs persisted in DB across container restarts (ADR-018)."""
+
+    __tablename__ = "precomputed_preview"
+
+    scene_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("scene.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    png_bytes: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    width_px: Mapped[int] = mapped_column(Integer, nullable=False)
+    height_px: Mapped[int] = mapped_column(Integer, nullable=False)
+    resolution_m: Mapped[int] = mapped_column(Integer, nullable=False)
+    bounds_wgs84: Mapped[list[float]] = mapped_column(JSON, nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    rendered_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)

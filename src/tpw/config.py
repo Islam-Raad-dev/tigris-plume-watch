@@ -202,6 +202,23 @@ PREVIEW_WARP_PAD_DEG: float = 0.002
 PREVIEW_MAP_MIN_ZOOM: int = 11
 PREVIEW_MAP_MAX_ZOOM: int = 15
 
+# Preview LRU cache size cap & concurrency guardrails (origin: ADR-018, T3.3)
+# 100 MB holds ~109 native 10 m PNGs (~0.913 MB mean) on Render's ephemeral disk;
+# Semaphore(1) bounds concurrent GDAL warps inside Render Free's 512 MB RAM ceiling.
+PREVIEW_CACHE_MAX_BYTES_DEFAULT: int = 100 * 1024 * 1024
+PREVIEW_MAX_CONCURRENT_RENDERS: int = 1
+
+# Read-only CORS allowlist constants for post-Gate-G3 static PWA (origin: ADR-018, T3.3)
+CORS_ALLOWED_METHODS: tuple[str, ...] = ("GET",)
+CORS_EXPOSED_HEADERS: tuple[str, ...] = (
+    "X-TPW-Bounds-WGS84",
+    "X-TPW-Width-Px",
+    "X-TPW-Height-Px",
+    "X-TPW-Resolution-M",
+    "X-TPW-Band-Composition",
+    "X-TPW-Cache-Status",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class DownstreamEta:
@@ -236,10 +253,27 @@ class Settings(BaseSettings):
     database_url: str = Field(default="sqlite:///data/tpw.db")
     data_dir: Path = Field(default=Path("data"))
     preview_cache_dir: Path = Field(default=Path("data/preview_cache"))
+    preview_cache_max_bytes: int = Field(default=PREVIEW_CACHE_MAX_BYTES_DEFAULT, ge=0)
+    cors_origins: str = Field(default="")
     reports_dir: Path = Field(default=Path("reports"))
     log_level: str = Field(default="INFO")
     http_timeout_seconds: float = Field(default=DEFAULT_HTTP_TIMEOUT_SECONDS, gt=0)
     http_max_retries: int = Field(default=DEFAULT_HTTP_MAX_RETRIES, ge=0)
+
+    def parsed_cors_origins(self) -> list[str]:
+        """Return explicit normalized CORS origins from `TPW_CORS_ORIGINS` (empty = closed)."""
+        origins: list[str] = []
+        for raw in self.cors_origins.split(","):
+            cleaned = raw.strip().rstrip("/")
+            if not cleaned:
+                continue
+            if cleaned == "*":
+                raise ValueError(
+                    "Wildcard '*' is not allowed in TPW_CORS_ORIGINS; specify explicit origins."
+                )
+            if cleaned not in origins:
+                origins.append(cleaned)
+        return origins
 
 
 def get_settings() -> Settings:

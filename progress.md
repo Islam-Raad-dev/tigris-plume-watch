@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
 - Task: T3.3 (Render Free + Neon Free PostgreSQL, precomputation, LRU cache, CORS, Dockerfile, deploy config)  | Status: IN PROGRESS
-- Last done step: Verified official limits/card requirements for Render, Neon, Koyeb (free closed to new users), and Railway (historical `$1/mo` vs Dec 4, 2026 `$5/mo` changelog); starting Step 1 (correct report + record `ADR-018`).
-- Next exact step (with command): Correct `reports/t33_hosting_research.md`, record `ADR-018` in `docs/decisions.md`, split `PR8` -> `PR8a`/`PR8b` in `tasks.md`, then implement PostgreSQL/Neon support (`pg8000==1.31.8`), precomputed status/replay/previews, 100 MB LRU cap, read-only CORS, safe SQLite->Postgres copy, `Dockerfile`, and `render.yaml`.
-- Uncommitted or running: Updating T3.3 docs & ADR-018.
+- Last done step: Added `pg8000==1.31.8` (`BSD-3-Clause`), PostgreSQL/Neon TLS URL normalization & Alembic `%`-password safety (`src/tpw/db/session.py`, `env.py`), `0004_add_precomputed_tables` migration (`precomputed_artifact` + `precomputed_preview`), safe read-only SQLite->Postgres copy (`src/tpw/db/migrate_data.py`, `scripts/copy_sqlite_to_postgres.py`), and `100 MB` LRU / CORS config settings (`22 passed` in `test_config.py` + `test_db.py`).
+- Next exact step (with command): Implement precomputation module + CLI (`src/tpw/db/precompute.py`, `scripts/precompute_cache.py`), `100 MB` LRU preview cache + DB preview hydration (`src/tpw/api/preview.py`), precomputed fast paths in `src/tpw/api/services.py`, read-only CORS in `src/tpw/api/app.py`, and offline parity/LRU/CORS tests.
+- Uncommitted or running: Committing DB & Postgres support before starting precomputation/API layer.
 - Waiting on owner: None until PR #9 (`develop -> main`) is opened.
 
 ## Board

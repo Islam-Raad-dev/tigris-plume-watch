@@ -17,6 +17,7 @@ dependencies = [
     "httpx==0.29.0",             # BSD-3-Clause
     "numpy==2.4.6",              # BSD-3-Clause
     "pandas==3.1.2",             # BSD-3-Clause
+    "pg8000==1.31.8",            # BSD-3-Clause
     "pillow==13.0.0",            # MIT-CMU
     "pydantic==2.14.4",          # MIT
     "pydantic-settings==2.16.4", # MIT

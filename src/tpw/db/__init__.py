@@ -6,6 +6,8 @@ from tpw.db.models import (
     Feature,
     Label,
     ModelRun,
+    PrecomputedArtifact,
+    PrecomputedPreview,
     RainDay,
     Scene,
     UTCDateTime,
@@ -16,6 +18,8 @@ from tpw.db.session import (
     downgrade_database,
     get_alembic_config,
     make_session_factory,
+    normalize_database_url,
+    redact_database_url,
     upgrade_database,
 )
 
@@ -25,6 +29,8 @@ __all__ = [
     "Feature",
     "Label",
     "ModelRun",
+    "PrecomputedArtifact",
+    "PrecomputedPreview",
     "RainDay",
     "Scene",
     "UTCDateTime",
@@ -32,6 +38,8 @@ __all__ = [
     "downgrade_database",
     "get_alembic_config",
     "make_session_factory",
+    "normalize_database_url",
+    "redact_database_url",
     "upgrade_database",
     "utc_now",
 ]
