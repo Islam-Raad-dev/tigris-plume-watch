@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "tigris-plume-watch"
 version = "0.1.0"
-description = "Software-only monitoring of pollution plumes at the Diyala-Tigris confluence with Arabic advisories for fish farmers."
+description = "Software-only monitoring of pollution plumes at the Diyala-Tigris confluence for water and environment specialists."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

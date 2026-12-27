@@ -39,6 +39,8 @@ python scripts/run_plume_width.py
 python scripts/build_features.py
 python scripts/run_g1_eval.py
 python scripts/run_g2_rules_eval.py
+python scripts/export_openapi.py
+uvicorn tpw.api.app:app --reload
 ```
 
 ## Documents
@@ -47,6 +49,7 @@ python scripts/run_g2_rules_eval.py
 - [Agent rules](AGENTS.md)
 - [Progress](progress.md)
 - [Architecture decisions](docs/decisions.md)
+- [OpenAPI contract](docs/openapi.json)
 
 ## Branches
 `develop` (work) → `main` (reviewed) → `release` (deployed).
