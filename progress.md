@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: T2.3  | Status: IN PROGRESS
-- Last done step: Completed T2.2 (cached `scl.tif` & `swir16.tif` for all 999 scenes, implemented static pre-2026 WGS84 river polygons + `(NDWI > 0.02) | (SCL == 6)` water recovery + corridor/reach SCL cloud/shadow screening in `src/tpw/process/screening.py`, `scripts/run_screening.py`, `reports/screening_t22.md`, ADR-007, `docs/journal.md`; valid scenes `890 -> 862`, non-event episodes `43 -> 38`, `0/6` remaining labeled-`invalid` alerts are cloud errors -> OmniCloudMask skipped).
-- Next exact step (with command): Run T2.3 glint correction experiment across all 1,001 scenes (`scripts/run_glint_experiment.py`), compare SWIR/Hedley methods via T2.1 harness, log keep/drop ADR, and write `reports/glint_experiment_t23.md`.
-- Uncommitted or running: None (T2.2 committed; T2.3/T2.4 WIP modules in working tree ready for experiments).
+- Task: T2.4  | Status: IN PROGRESS
+- Last done step: Completed T2.3 (`src/tpw/process/glint.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, ADR-008 KEEP decision: `hedley_swir` + `|delta_swir| <= 400` cut non-event episodes `43 -> 18` (`-58.1%` vs B0), `0/21` labeled-`invalid` alerts, `2026-04-05` stays strong alert `dn/up=0.550`).
+- Next exact step (with command): Finalize T2.4 plume width (F4): wire `plume_width.py` with config constants + DB persistence, run `scripts/run_plume_width.py` across all 1,001 scenes, generate `reports/plume_width_t24.md` comparing 2018 summer vs April 2026 (plus Feb/Apr 2019 & labeled classes), verify lint & tests, and open PR #5.
+- Uncommitted or running: Committing T2.3 now; `src/tpw/process/plume_width.py` & `tests/test_plume_width.py` staged in T2.4 commit next.
 - Waiting on owner: None
 
 ## Board
@@ -20,9 +20,9 @@
 | T1.5 | DONE | 2026-12-26 | `8ac55bb` | PR3 |
 | T1.6 | DONE | 2026-12-26 | `64ae470` | PR4 |
 | T2.1 | DONE | 2026-12-26 | `8293e2c` | PR4 |
-| T2.2 | DONE | 2026-12-27 | T2.2 commit | PR5 |
-| T2.3 | IN PROGRESS | 2026-12-27 | - | PR5 |
-| T2.4 | TODO | - | - | PR5 |
+| T2.2 | DONE | 2026-12-27 | `5398e11` | PR5 |
+| T2.3 | DONE | 2026-12-27 | T2.3 commit | PR5 |
+| T2.4 | IN PROGRESS | 2026-12-27 | - | PR5 |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -47,6 +47,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T2.3 Glint correction experiment (2026-12-27)
+- Done: Implemented clean-room `swir_direct`, `swir_floor`, `hedley_swir`, `hedley_nir`, and asymmetric SWIR16 guard (`glint.py`, `scripts/run_glint_experiment.py`), evaluated all 6 arms + B0 via T2.1 harness across 1,001 scenes, persisted `glint_t23` features, logged ADR-008 (**KEEP** `hedley_swir` + `|delta_swir| <= 400`), updated `docs/journal.md`, and wrote `reports/glint_experiment_t23.md`.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,glint}.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `67 passed` (`7` in `test_glint.py`); `scripts/run_glint_experiment.py` -> non-event episodes `18` (`2.00/yr`, `-58.1%` vs B0 `43`, `-52.6%` vs T2.2 `38`), `0/21` labeled-`invalid` alerts, `wide` Mode A/B P/R `0.516/0.842` & `0.400/0.842`, `2026-04-05` stays strong alert (`dn/up=0.550`, `rz=4.146`, `dSWIR=-12.0`).
+- Problems / open: Raw `swir_direct` failed (`59` episodes, haze over-subtraction) — reported & rejected; `2026-04-30` (`dSWIR=+447`) flagged `SKIP_GLINT_ASYMMETRIC`.
+
 ### T2.2 Water polygon and SCL screening (2026-12-27)
 - Done: Cached `scl.tif` & `swir16.tif` for all 999 scenes (`0` errors); added static pre-2026 WGS84 Tigris channel polygons, `((NDWI > 0.02) | (SCL == 6)) & scl_valid` water mask, corridor SCL (`>25%`) + surrounding-reach `SCL=3` cloud-shadow (`>10%`) checks (`screening.py`, `scripts/run_screening.py`), persisted `screen_t22` features, logged ADR-007 & `docs/journal.md`, and generated `reports/screening_t22.md`.
 - Files: `src/tpw/config.py`, `src/tpw/process/{__init__,screening}.py`, `scripts/run_screening.py`, `tests/test_screening.py`, `reports/screening_t22.md`, `docs/{decisions,journal}.md`, `progress.md`

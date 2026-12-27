@@ -92,6 +92,16 @@ SCREENING_MAX_CORRIDOR_INVALID_FRAC: float = 0.25
 # land reach boxes -> SKIP_CLOUD_SHADOW_SCL (catches Sen2Cor shadow misses over dark water).
 SCREENING_MAX_REACH_SHADOW_FRAC: float = 0.10
 
+# Sunglint correction parameters (T2.3, ADR-008)
+# Origin: Hedley et al. (2005) SWIR16 regression over screened river water pixels plus
+# an asymmetric SWIR16 specular-glint safety guard (|up_swir - dn_swir| > 400.0 ->
+# SKIP_GLINT_ASYMMETRIC). Normal/wet-plume scenes have |delta_swir| <= 50; extreme
+# summer R135 specular mirror glint spans 534-2174 where linear deglinting breaks down.
+GLINT_DEFAULT_METHOD: str = "hedley_swir"
+GLINT_MAX_DELTA_SWIR: float = 400.0
+GLINT_HEDLEY_MAX_SLOPE: float = 2.0
+GLINT_FLOOR_PERCENTILE: float = 5.0
+
 # Upstream Hamrin rainfall point (origin: PRD P5 D2)
 HAMRIN_LAT: float = 34.12
 HAMRIN_LON: float = 44.97
