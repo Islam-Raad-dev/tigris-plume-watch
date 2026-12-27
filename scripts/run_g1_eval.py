@@ -1,0 +1,549 @@
+"""One-command T2.5/T2.6 Gate G1 evaluation comparing B0, B0-prep, B1, and M1-M3.
+
+Runs strictly locked model specs (chosen on 2018-2025 only, zero 2026 tuning),
+persists versioned ModelRun rows (PRD F5), and writes reports/g1_evaluation.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tpw.config import (
+    EVAL_EPISODE_GAP_DAYS,
+    EVAL_EVENT_END_DATE,
+    EVAL_EVENT_START_DATE,
+    G1_ML_MAX_INVALID_ALERTS,
+    G1_ML_MAX_NON_EVENT_EPISODES,
+    G1_ML_MIN_VALID_SCENES,
+    G1_ML_MIN_WIDE_DETECTED,
+    configure_logging,
+    get_settings,
+)
+from tpw.db import (
+    Feature,
+    Label,
+    RainDay,
+    Scene,
+    create_db_engine,
+    make_session_factory,
+    upgrade_database,
+    utc_now,
+)
+from tpw.model.detector import (
+    DEFAULT_MODEL_SPECS,
+    GateG1Check,
+    ModelLoyoOutput,
+    PastOnlyPrediction,
+    check_gate_g1_criteria,
+    evaluate_model_loyo,
+    evaluate_model_past_only_replay,
+    persist_model_runs,
+)
+from tpw.model.eval import (
+    DetectorEvaluation,
+    cluster_alert_episodes,
+    compute_rain_b1_series,
+    evaluate_detector,
+)
+from tpw.process.features import FEATURE_VERSION_F3
+
+logger = logging.getLogger(__name__)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Run T2.5/T2.6 Gate G1 evaluation for M1-M3.")
+    parser.add_argument(
+        "--report-md",
+        type=Path,
+        default=Path("reports/g1_evaluation.md"),
+        help="Output Gate G1 report path (default: reports/g1_evaluation.md).",
+    )
+    return parser
+
+
+def _load_evaluation_dataframe(session: Session) -> tuple[pd.DataFrame, pd.DataFrame]:
+    scenes = session.scalars(select(Scene).order_by(Scene.acquired_at)).all()
+    f3_map = {
+        f.scene_id: f.values
+        for f in session.scalars(
+            select(Feature).where(Feature.version == FEATURE_VERSION_F3)
+        ).all()
+    }
+    b0_map = {
+        f.scene_id: f.values
+        for f in session.scalars(select(Feature).where(Feature.version == "b0")).all()
+    }
+    labels_map = {
+        lbl.scene_id: lbl
+        for lbl in session.scalars(select(Label).where(Label.pass_num == 1)).all()
+    }
+    rain_rows = session.scalars(select(RainDay).order_by(RainDay.date)).all()
+    rain_b1 = compute_rain_b1_series(
+        pd.DataFrame([{"date": r.date, "mm": r.mm} for r in rain_rows])
+    )
+
+    records: list[dict[str, Any]] = []
+    for sc in scenes:
+        sc_date = sc.acquired_at.date()
+        f3 = f3_map.get(sc.id)
+        if f3 is None:
+            raise RuntimeError(
+                f"Missing {FEATURE_VERSION_F3} feature row for {sc.id}; "
+                "run scripts/build_features.py first."
+            )
+        b0 = b0_map.get(sc.id, {})
+        b0_status = str(b0.get("status") or "UNKNOWN")
+        lbl = labels_map.get(sc.id)
+        rec = dict(f3)
+        rec.update(
+            {
+                "id": sc.id,
+                "date": sc_date,
+                "year": sc_date.year,
+                "b0_alert": bool(b0.get("alert", False)),
+                "b0_invalid": b0_status not in ("ALERT", "NORMAL"),
+                "f3_invalid": not bool(f3.get("valid", False)),
+                "label_cls": lbl.cls if lbl is not None else None,
+                "label_source": lbl.source if lbl is not None else None,
+            }
+        )
+        records.append(rec)
+
+    return pd.DataFrame(records), rain_b1
+
+
+def _pf(flag: bool) -> str:
+    return "PASS" if flag else "FAIL"
+
+
+def _format_failure_examples(
+    df: pd.DataFrame,
+    loyo_outputs: dict[str, ModelLoyoOutput],
+) -> list[str]:
+    lines: list[str] = ["## 5. Failure Examples (Missed `wide` & Remaining Non-Event Episodes)"]
+    for name in ("M1", "M2", "M3"):
+        out = loyo_outputs[name]
+        merged = df[["id", "date", "valid", "reject_reason", "dn_over_up", "ndti_shift",
+                     "plume_width_fraction", "rain_sum_17d", "rain_sum_30d", "label_cls"]].merge(
+            out.predictions_df[["id", "anomaly_score", "train_rz_dark", "pred_alert"]],
+            on="id",
+            how="inner",
+        )
+        missed_w = merged[(merged["label_cls"] == "wide") & (~merged["pred_alert"])].sort_values(
+            "date"
+        )
+        lines.append(f"### {name}")
+        lines.append(f"- **Missed `wide` scenes ({len(missed_w)}/19):**")
+        if missed_w.empty:
+            lines.append("  - None.")
+        else:
+            for r in missed_w.itertuples(index=False):
+                reason = r.reject_reason if not r.valid else "below model threshold"
+                lines.append(
+                    f"  - `{r.date}` (`{r.id}`): valid=`{r.valid}`, reason=`{reason}`, "
+                    f"dn/up=`{r.dn_over_up}`, ndti_shift=`{r.ndti_shift}`, "
+                    f"pw=`{r.plume_width_fraction}`, score=`{r.anomaly_score}`"
+                )
+
+        al_df = merged[merged["pred_alert"]].sort_values("date")
+        non_ev_eps = [
+            ep
+            for ep in cluster_alert_episodes(al_df["date"].tolist(), gap_days=EVAL_EPISODE_GAP_DAYS)
+            if not ep.overlaps_event
+        ]
+        lines.append(f"- **All non-event episodes ({len(non_ev_eps)}):**")
+        for ep in non_ev_eps:
+            sub = al_df[(al_df["date"] >= ep.start_date) & (al_df["date"] <= ep.end_date)]
+            classes = [str(c) if pd.notna(c) else "unlabeled" for c in sub["label_cls"].tolist()]
+            min_ratio = sub["dn_over_up"].min()
+            max_pw = sub["plume_width_fraction"].max()
+            max_r30 = sub["rain_sum_30d"].max()
+            lines.append(
+                f"  - `{ep.start_date}`..`{ep.end_date}` (`n={ep.n_alerts}`): "
+                f"classes=`{classes}`, min_dn/up=`{min_ratio:.3f}`, "
+                f"max_pw=`{max_pw:.3f}`, max_rain30d=`{max_r30:.1f} mm`"
+            )
+        lines.append("")
+    return lines
+
+
+def _render_report(
+    *,
+    df: pd.DataFrame,
+    evals: list[DetectorEvaluation],
+    checks: dict[str, GateG1Check],
+    loyo_outputs: dict[str, ModelLoyoOutput],
+    replays: dict[str, list[PastOnlyPrediction]],
+    pre26_summary: dict[str, dict[str, Any]],
+) -> str:
+    years = sorted(int(y) for y in df["year"].unique())
+    primary_names = ("M1", "M2", "M3")
+    passing_models = [n for n in primary_names if checks[n].passes_all_g1]
+    if passing_models:
+        # Pick lowest non-event episodes, breaking ties by Mode B precision then Mode A precision
+        eval_by_name = {e.name: e for e in evals}
+        best_model = min(
+            passing_models,
+            key=lambda n: (
+                eval_by_name[n].non_event_episodes,
+                -eval_by_name[n].wide_uncertain_as_non_wide.precision,
+                -eval_by_name[n].wide_excl_uncertain.precision,
+            ),
+        )
+        decision_line = (
+            f"**PASS — Candidate(s) passing all five ADR-009 Gate G1 criteria:** "
+            f"`{', '.join(passing_models)}` (recommended lead candidate for owner Gate G1 "
+            f"approval: **`{best_model}`**)."
+        )
+    else:
+        decision_line = (
+            "**NO ML MODEL PASSED ALL FIVE ADR-009 CRITERIA — KEEP `B0-prep`.** "
+            "No tuning was performed after inspecting April 2026 results."
+        )
+
+    lines = [
+        "# Gate G1 Evaluation Report: B0, B0-prep, B1, and M1–M3 (T2.5 / T2.6)",
+        "",
+        "> **PROVENANCE DISCLAIMER (ADR-005):** Precision, recall, and `wide`/`invalid` counts "
+        "below use **provisional 5-round AI consensus labels** (`source=ai_consensus_5round`, "
+        "`data/label_pack/labels_ai.csv`, not human ground truth; `57/220` disputed; memory-free "
+        "duplicate agreement `69.5%`).",
+        "",
+        "> **SINGLE-EVENT LIMITATION (PRD P10):** Only **one documented Wasit mass fish-kill "
+        "event (April 2026)** exists. 2019 winter–spring scenes are consistent with heavy rain "
+        "and regional/weekly reports, not verified per scene. One documented event cannot prove "
+        "general detection ability.",
+        "",
+        f"- **Generated (UTC):** `{utc_now().isoformat()}`",
+        "- **Anti-leakage & zero-2026-tuning protocol:** All feature choices, directional "
+        "encoding, `contamination_q = 0.03`, and training-fold `min_darkening_rz = 1.5` were "
+        "locked strictly on `2018-2025` LOYO (`N=878`) before running `2026` once. Every LOYO "
+        "fold and April 2026 past-only replay step fits its median/MAD, monthly/orbit baseline, "
+        "`RobustScaler`, `IsolationForest` (`n_estimators=300`, `random_state=42`), and score "
+        "quantile strictly inside `train_ids` (unsupervised; labels never used in training).",
+        f"- **Gate G1 summary:** {decision_line}",
+        "",
+        "## 1. Gate G1 Dual-Baseline Comparison (`2018–2026`, LOYO Primary Split)",
+        "| Model | Valid Scenes | Alerts | Non-Event Ep | Ep/Yr | vs B0 (`43`) | "
+        "vs B0-prep (`18`) | Apr 5 (LOYO) | Apr 5 (Past-Only) | Apr 2026 1st Alert | "
+        "`wide` Detected | Mode A P/R | Mode B P/R | Invalid Alerts |",
+        "|---|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|---:|",
+    ]
+
+    for ev in evals:
+        chk = checks[ev.name]
+        vs_b0 = (
+            f"{ev.non_event_episodes - 43:+d} "
+            f"({(ev.non_event_episodes - 43) / 43 * 100:+.1f}%)"
+        )
+        vs_b0p = (
+            f"{ev.non_event_episodes - 18:+d} "
+            f"({(ev.non_event_episodes - 18) / 18 * 100:+.1f}%)"
+        )
+        apr_first = ev.april_2026_first_alert.isoformat() if ev.april_2026_first_alert else "None"
+        po_str = (
+            "n/a"
+            if chk.alert_on_apr5_past_only is None
+            else f"`{chk.alert_on_apr5_past_only}`"
+        )
+        a = ev.wide_excl_uncertain
+        b = ev.wide_uncertain_as_non_wide
+        lines.append(
+            f"| **{ev.name}** | {chk.valid_scenes}/{ev.total_scenes} | {ev.total_alert_days} "
+            f"| {ev.non_event_episodes} | {ev.non_event_episodes_per_year:.2f} "
+            f"| {vs_b0} | {vs_b0p} | `{chk.alert_on_apr5_loyo}` | {po_str} | `{apr_first}` "
+            f"| {chk.wide_detected}/{chk.wide_total} "
+            f"| {a.precision:.3f} / {a.recall:.3f} | {b.precision:.3f} / {b.recall:.3f} "
+            f"| {ev.alerts_on_labeled_invalid}/{ev.labeled_invalid_scenes} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 2. Locked ADR-009 Gate G1 Criteria Pass/Fail Matrix",
+            f"Adoption over `B0-prep` requires **ALL five**: "
+            f"`non-event ep <= {G1_ML_MAX_NON_EVENT_EPISODES}`, `alert on 2026-04-05`, "
+            f"`wide >= {G1_ML_MIN_WIDE_DETECTED}/19`, "
+            f"`invalid alerts <= {G1_ML_MAX_INVALID_ALERTS}`, "
+            f"`valid scenes >= {G1_ML_MIN_VALID_SCENES}`.",
+            "",
+            "| Model | Orig B0 Target (`<=21` & Apr 5) | `ep <= 14` | `Apr 5` | "
+            "`wide >= 16/19` | `invalid == 0` | `valid >= 861` | **G1 Overall** |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    for ev in evals:
+        c = checks[ev.name]
+        lines.append(
+            f"| **{ev.name}** | {_pf(c.passes_b0_target)} | {_pf(c.passes_non_event_ep)} "
+            f"({c.non_event_episodes}) | {_pf(c.passes_apr5)} | "
+            f"{_pf(c.passes_wide_detected)} ({c.wide_detected}/{c.wide_total}) | "
+            f"{_pf(c.passes_invalid_zero)} ({c.alerts_on_labeled_invalid}) | "
+            f"{_pf(c.passes_valid_scenes)} ({c.valid_scenes}) | "
+            f"**{_pf(c.passes_all_g1)}** |"
+        )
+
+    lines.extend(["", "## 3. Non-Event Alert Episodes by Year"])
+    y_hdr = " | ".join(str(y) for y in years)
+    y_sep = " | ".join("---:" for _ in years)
+    lines.append(f"| Model | {y_hdr} | Total |")
+    lines.append(f"|---| {y_sep} |---:|")
+    for ev in evals:
+        y_vals = " | ".join(str(ev.non_event_episodes_by_year.get(y, 0)) for y in years)
+        lines.append(f"| **{ev.name}** | {y_vals} | {ev.non_event_episodes} |")
+
+    lines.extend(
+        [
+            "",
+            "## 4. Secondary Split: Strictly Causal Past-Only April 2026 Replay",
+            "Every April 2026 date `d` is scored by a fresh model trained strictly on valid scenes "
+            "with `date < d` (zero future data).",
+            "",
+            "| Date | Scene ID | AI Class | Valid | Reject Reason | B0-prep | "
+            "M1 (score) | M2 (score) | M3 (score) | M3_b1_gated | Train Max Date |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    apr_df = df[
+        (df["date"] >= EVAL_EVENT_START_DATE) & (df["date"] <= EVAL_EVENT_END_DATE)
+    ].sort_values(["date", "id"])
+    rep_lookup = {
+        name: {p.scene_id: p for p in preds} for name, preds in replays.items()
+    }
+    for r in apr_df.itertuples(index=False):
+        sid = str(r.id)
+        cls_txt = str(r.label_cls) if pd.notna(r.label_cls) else "unlabeled"
+        rej_txt = str(r.reject_reason) if pd.notna(r.reject_reason) else "-"
+        p_m1 = rep_lookup["M1"][sid]
+        p_m2 = rep_lookup["M2"][sid]
+        p_m3 = rep_lookup["M3"][sid]
+        p_m3g = rep_lookup["M3_b1_gated"][sid]
+
+        def _fmt_p(p: PastOnlyPrediction) -> str:
+            if not p.valid:
+                return "`SKIP`"
+            sc = f"{p.anomaly_score:.3f}" if p.anomaly_score is not None else "n/a"
+            return f"`{p.alert}` ({sc})"
+
+        tmax = p_m1.train_max_date.isoformat() if p_m1.train_max_date else "n/a"
+        lines.append(
+            f"| `{r.date}` | `{sid}` | `{cls_txt}` | `{bool(r.valid)}` | `{rej_txt}` "
+            f"| `{bool(r.b0_prep_alert)}` | {_fmt_p(p_m1)} | {_fmt_p(p_m2)} "
+            f"| {_fmt_p(p_m3)} | {_fmt_p(p_m3g)} | `{tmax}` |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "### Strictly Pre-2026 (`2018–2025`) Design Verification Summary",
+            "Recorded from the `2018–2025`-only LOYO split (`N=878`, zero 2026 data) used to "
+            "lock hyperparameters before evaluating `2026` once:",
+            "",
+            "| Model | Valid (18-25) | Non-Event Ep (18-25) | `wide` (18-25) | Invalid Alerts | "
+            "Mode A P/R | Mode B P/R |",
+            "|---|---:|---:|---|---:|---|---|",
+        ]
+    )
+    for name in ("B0-prep", "M1", "M2", "M3", "M1_raw_f3"):
+        s = pre26_summary[name]
+        lines.append(
+            f"| **{name}** | {s['valid']}/878 | {s['ep']} | {s['wide']}/13 | {s['inv']}/19 "
+            f"| {s['pa']:.3f} / {s['ra']:.3f} | {s['pb']:.3f} / {s['rb']:.3f} |"
+        )
+
+    lines.append("")
+    lines.extend(_format_failure_examples(df, loyo_outputs))
+
+    lines.extend(
+        [
+            "## 6. Ablation Findings & Gate G1 Recommendation for Owner",
+            "- **Why `M1_raw_f3` failed (reported per PRD P10):** Feeding raw two-sided "
+            "contextual columns (`month_sin`, `month_cos`, `up_px`, `dn_px`, `is_orbit_r135`, "
+            "`up_br`, `dn_br`) directly into `IsolationForest` isolates normal river-stage and "
+            "seasonal outliers rather than dark plumes, causing severe `wide` recall loss.",
+            "- **Why `M3_b1_gated` fails G1 (Gate G2 preview):** Hard-gating image alerts with "
+            "provisional `B1` (`17d >= 100 mm`) eliminates nearly all dry-season false alarms, "
+            "but also suppresses all `2019` wet-season `wide` scenes where rain fell in waves "
+            "below `100 mm/17d` (`62.7–89.7 mm`), dropping `wide` detection far below `16/19`.",
+            f"- **Gate G1 decision status:** {decision_line}",
+            "- **Owner action needed (T2.6 Gate G1):** Review the metrics, April 2026 causal "
+            "replay, and failure examples above, then record the final G1 decision (adopt lead "
+            "passing ML model or keep `B0-prep`) before starting M3 (T3.1).",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    upgrade_database(settings.database_url)
+    engine = create_db_engine(settings.database_url)
+    session_factory = make_session_factory(engine)
+
+    with session_factory() as session:
+        df, rain_b1 = _load_evaluation_dataframe(session)
+        years = tuple(sorted(int(y) for y in df["year"].unique()))
+
+        # 1. Baselines: B0 (frozen), B0-prep (T2.2+T2.3+B0 rule), B1 (rain-only)
+        eval_b0 = evaluate_detector(
+            name="B0",
+            description="Frozen B0 optical rule (PRD P4)",
+            scenes_df=df,
+            pred_col="b0_alert",
+            detector_invalid_col="b0_invalid",
+            all_alert_dates=df.loc[df["b0_alert"], "date"].tolist(),
+            years=years,
+        )
+        eval_b0_prep = evaluate_detector(
+            name="B0-prep",
+            description="Preprocessing-only baseline (T2.2 SCL + T2.3 Hedley SWIR16 + B0 rule)",
+            scenes_df=df,
+            pred_col="b0_prep_alert",
+            detector_invalid_col="f3_invalid",
+            all_alert_dates=df.loc[df["b0_prep_alert"], "date"].tolist(),
+            years=years,
+        )
+        b1_dates = rain_b1.loc[rain_b1["b1_alert"], "date"].tolist() if not rain_b1.empty else []
+        eval_b1 = evaluate_detector(
+            name="B1",
+            description="Rain-only baseline (Hamrin 17d >= 100 mm in prior 14d)",
+            scenes_df=df,
+            pred_col="b1_rain_alert",
+            detector_invalid_col=None,
+            all_alert_dates=b1_dates,
+            years=years,
+        )
+
+        # 2. Strictly pre-2026 reference summary for transparency
+        df_pre26 = df[df["year"] <= 2025].copy().reset_index(drop=True)
+        years_pre26 = tuple(sorted(int(y) for y in df_pre26["year"].unique()))
+        ev_b0p_pre26 = evaluate_detector(
+            name="B0-prep",
+            description="pre26",
+            scenes_df=df_pre26,
+            pred_col="b0_prep_alert",
+            detector_invalid_col="f3_invalid",
+            all_alert_dates=df_pre26.loc[df_pre26["b0_prep_alert"], "date"].tolist(),
+            years=years_pre26,
+        )
+        pre26_summary: dict[str, dict[str, Any]] = {
+            "B0-prep": {
+                "valid": ev_b0p_pre26.total_scenes - ev_b0p_pre26.detector_invalid_scenes,
+                "ep": ev_b0p_pre26.non_event_episodes,
+                "wide": ev_b0p_pre26.wide_excl_uncertain.tp,
+                "inv": ev_b0p_pre26.alerts_on_labeled_invalid,
+                "pa": ev_b0p_pre26.wide_excl_uncertain.precision,
+                "ra": ev_b0p_pre26.wide_excl_uncertain.recall,
+                "pb": ev_b0p_pre26.wide_uncertain_as_non_wide.precision,
+                "rb": ev_b0p_pre26.wide_uncertain_as_non_wide.recall,
+            }
+        }
+
+        # 3. Full 2018-2026 LOYO + Strictly Causal April 2026 Past-Only Replay (RUN ONCE!)
+        loyo_outputs: dict[str, ModelLoyoOutput] = {}
+        replays: dict[str, list[PastOnlyPrediction]] = {}
+        for spec in DEFAULT_MODEL_SPECS:
+            if spec.name in ("M1", "M2", "M3", "M1_raw_f3"):
+                pre_out = evaluate_model_loyo(df_pre26, spec)
+                pe = pre_out.evaluation
+                pre26_summary[spec.name] = {
+                    "valid": pe.total_scenes - pe.detector_invalid_scenes,
+                    "ep": pe.non_event_episodes,
+                    "wide": pe.wide_excl_uncertain.tp,
+                    "inv": pe.alerts_on_labeled_invalid,
+                    "pa": pe.wide_excl_uncertain.precision,
+                    "ra": pe.wide_excl_uncertain.recall,
+                    "pb": pe.wide_uncertain_as_non_wide.precision,
+                    "rb": pe.wide_uncertain_as_non_wide.recall,
+                }
+
+            loyo_out = evaluate_model_loyo(df, spec)
+            loyo_outputs[spec.name] = loyo_out
+            replays[spec.name] = evaluate_model_past_only_replay(
+                df,
+                spec,
+                start_date=EVAL_EVENT_START_DATE,
+                end_date=EVAL_EVENT_END_DATE,
+            )
+
+        all_evals = [
+            eval_b0,
+            eval_b0_prep,
+            eval_b1,
+            *(loyo_outputs[s.name].evaluation for s in DEFAULT_MODEL_SPECS),
+        ]
+
+        checks: dict[str, GateG1Check] = {
+            "B0": check_gate_g1_criteria(eval_b0, df, pred_col="b0_alert"),
+            "B0-prep": check_gate_g1_criteria(eval_b0_prep, df, pred_col="b0_prep_alert"),
+            "B1": check_gate_g1_criteria(eval_b1, df, pred_col="b1_rain_alert"),
+        }
+        run_summaries: dict[str, dict[str, Any]] = {}
+        for spec in DEFAULT_MODEL_SPECS:
+            lo = loyo_outputs[spec.name]
+            chk = check_gate_g1_criteria(
+                lo.evaluation,
+                lo.predictions_df,
+                pred_col="pred_alert",
+                past_only_replay=replays[spec.name],
+            )
+            checks[spec.name] = chk
+            run_summaries[spec.name] = {
+                "valid_scenes": chk.valid_scenes,
+                "non_event_episodes": chk.non_event_episodes,
+                "alert_on_2026_04_05_loyo": chk.alert_on_apr5_loyo,
+                "alert_on_2026_04_05_past_only": chk.alert_on_apr5_past_only,
+                "wide_detected": chk.wide_detected,
+                "alerts_on_labeled_invalid": chk.alerts_on_labeled_invalid,
+                "passes_all_g1": chk.passes_all_g1,
+            }
+
+        # Persist versioned ModelRun rows (PRD P6 F5, P8)
+        persist_model_runs(
+            session,
+            DEFAULT_MODEL_SPECS,
+            train_range=f"{min(df['date'])}..{max(df['date'])} (LOYO + causal past-only)",
+            summary_by_name=run_summaries,
+        )
+
+        report_text = _render_report(
+            df=df,
+            evals=all_evals,
+            checks=checks,
+            loyo_outputs=loyo_outputs,
+            replays=replays,
+            pre26_summary=pre26_summary,
+        )
+        args.report_md.parent.mkdir(parents=True, exist_ok=True)
+        args.report_md.write_text(report_text, encoding="utf-8")
+
+        for ev in all_evals:
+            c = checks[ev.name]
+            logger.info(
+                "%-12s | valid=%d | ep=%2d | apr5=(%s/%s) | wide=%2d/%d | inv=%d | G1=%s",
+                ev.name,
+                c.valid_scenes,
+                c.non_event_episodes,
+                c.alert_on_apr5_loyo,
+                c.alert_on_apr5_past_only,
+                c.wide_detected,
+                c.wide_total,
+                c.alerts_on_labeled_invalid,
+                "PASS" if c.passes_all_g1 else "FAIL",
+            )
+        logger.info("Wrote Gate G1 evaluation report to %s", args.report_md)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

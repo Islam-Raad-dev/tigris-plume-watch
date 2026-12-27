@@ -130,11 +130,27 @@ RAIN_TRIGGER_THRESHOLD_MM: float = 100.0
 # Freshness threshold for STALE state (origin: PRD P6 F7)
 STALE_AFTER_DAYS: int = 7
 
-# Evaluation protocol constants (origin: PRD P4, P10)
+# Evaluation protocol constants (origin: PRD P4, P10, ADR-009)
 EVAL_EPISODE_GAP_DAYS: int = 7
 EVAL_EVENT_START_DATE: date = date(2026, 4, 1)
 EVAL_EVENT_END_DATE: date = date(2026, 4, 30)
 EVAL_TARGET_FIRST_ALERT_DATE: date = date(2026, 4, 5)
+
+# Gate G1 ML adoption thresholds over B0-prep (origin: PRD P10, ADR-009, locked before T2.5)
+G1_B0_MAX_NON_EVENT_EPISODES: int = 21  # >= 50% reduction from frozen B0's 43 episodes
+G1_ML_MAX_NON_EVENT_EPISODES: int = 14
+G1_ML_MIN_WIDE_DETECTED: int = 16
+G1_ML_MAX_INVALID_ALERTS: int = 0
+G1_ML_MIN_VALID_SCENES: int = 861
+
+# Unsupervised anomaly model hyperparameters (T2.5, PRD P6 F5)
+# Origin: Selected strictly on 2018-2025 LOYO (zero 2026 data) for IsolationForest stability
+# across seeds 42..46 while using strictly training-fold median/MAD darkening direction guard
+# (no frozen B0 2024-2026 constants). Locked before inspecting any 2026 model output.
+MODEL_N_ESTIMATORS: int = 300
+MODEL_RANDOM_STATE: int = 42
+MODEL_CONTAMINATION_Q: float = 0.03
+MODEL_MIN_DARKENING_RZ: float = 1.5
 
 # Default network safeguards (origin: AGENTS.md section 7, PRD P11)
 DEFAULT_HTTP_TIMEOUT_SECONDS: float = 30.0
