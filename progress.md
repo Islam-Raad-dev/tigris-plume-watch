@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.3 (PR #9 `PR8a` opened `develop -> main`; awaiting owner merge, then `main -> release` & Render/Neon deploy)  | Status: WAITING FOR MERGE: PR #9
-- Last done step: Completed T3.3 implementation (`ADR-018`): corrected `reports/t33_hosting_research.md` from official pages, added PostgreSQL/Neon support (`pg8000==1.31.8`), migration `0004_add_precomputed_tables`, safe read-only SQLite->Postgres copy (`scripts/copy_sqlite_to_postgres.py`), precomputation (`scripts/precompute_cache.py`) with 100% byte-for-byte parity (`0` ML fits, `0` S3 fetches on `11` curated previews = `10.05 MB`), `100 MB` LRU cap, read-only CORS, lazy ML/GIS imports, `Dockerfile` (with `libexpat1` + `--workers 1`), `.dockerignore`, and `render.yaml`; verified `139 passed`, `ruff check .` clean, and real Docker `--cpus=0.1 --memory=512m` smoke test (`77.32 MiB` RAM, `308 ms` `/status`, `398 ms` `/replay`, `199–302 ms` `PRECOMPUTED` -> `99 ms` `HIT`).
-- Next exact step (with command): After owner merges PR #9 (`develop -> main`), run `git switch develop && git fetch origin && git merge --ff-only origin/main`, then open PR `main -> release` (`gh pr create --base release --head main`), stop for owner merge, and guide Neon/Render account setup, safe `copy_sqlite_to_postgres.py`, and live public `/api/v1/health` verification.
-- Uncommitted or running: None (PR #9 open on `develop`).
-- Waiting on owner: Review & merge PR #9 (`develop -> main`), and follow Arabic instructions to create Neon Free & Render Free accounts without a credit card (stopping if a card is requested).
+- Task: T3.3 (PR #9 `PR8a` & PR #10 `main -> release` both merged; live public `/api/v1/health` still unverified)  | Status: IN PROGRESS
+- Last done step: Real-state documentation sync on `2026-12-28` verified `origin/develop`=`origin/main`=`acd571b` (PR #9 merged `2026-12-28T00:07:37Z`), `origin/release`=`e3c1838` (PR #10 merged `2026-12-28T00:18:13Z`), `0` open PRs (`10` merged), CI run `52193308284` (Python 3.11 & 3.12) + GitGuardian `success` on `acd571b`, local `.venv/bin/ruff check .` clean, `.venv/bin/pytest` `139 passed`, and local `data/tpw.db` (`15 MB`, `0004_add_precomputed_tables`, `1,001` scenes / `5,005` features / `220` labels / `3,282` rain days / `6` model runs / `3` precomputed artifacts / `11` precomputed previews = `10,051,758` B). Probing `https://tigris-plume-watch-api.onrender.com/api/v1/health` returned `HTTP/2 404` (`x-render-routing: no-server`), and GitHub Deployments recorded two failed `railway-app[bot]` deploys on `acd571b` (`00:56:27Z`, `01:07:00Z`). Live Neon DB state/password rotation, Render dashboard/alternate URL, and Railway failure logs are `not verified` locally; synced `progress.md`, `tasks.md`, `docs/decisions.md`, and `docs/journal.md`.
+- Next exact step (with command): Confirm with owner the active hosting state (Render Free vs Railway, whether Render prompted for a card or uses a different URL, why the two Railway deploys failed, and whether Neon password rotation + `TPW_DATABASE_URL` wiring completed), then verify live `curl -i <PUBLIC_API_URL>/api/v1/health` returning `HTTP 200` (and record `ADR-019` if switching away from Render Free) before closing `T3.3` and starting `T4.1` (`PR8b`).
+- Uncommitted or running: Untracked file `RiverMapWatch.html` in workspace root (byte-identical copy of `design/screens/river-map-watch/RiverMapWatch.html`, left untouched and uncommitted). Local `main` and `release` refs still sit at `fd01af5` (`origin/main`=`acd571b`, `origin/release`=`e3c1838`).
+- Waiting on owner: Confirm real Render / Railway / Neon hosting status (live public URL if any, whether Render asked for a credit card, Railway failure logs/decision, and Neon password rotation confirmation) so `T3.3` can be completed cleanly.
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -27,7 +27,7 @@
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
 | T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
-| T3.3 | IN PROGRESS | 2026-12-28 | PR #9 | PR8a |
+| T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public `/health` unverified) |
 
 ## Available tools, skills & MCP servers (M0)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
@@ -52,6 +52,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T3.3 Documentation Sync & Real-State Verification (Post-PR #9 & PR #10) (2026-12-28)
+- Done: Audited real git branches/status, GitHub PRs/CI/Deployments, local SQLite DB, lint, tests, and default Render health URL; reconciled `progress.md`, `tasks.md`, `docs/decisions.md` (append-only), and `docs/journal.md` (append-only) after PR #9 (`acd571b`) & PR #10 (`e3c1838`) merges with zero code/model/data/config changes.
+- Files: `progress.md`, `tasks.md`, `docs/decisions.md`, `docs/journal.md`
+- Verified by: `git fetch --all --prune` -> `origin/develop`=`origin/main`=`acd571b`, `origin/release`=`e3c1838`, `0` open PRs (`10` merged), CI `52193308284` + GitGuardian `success`; `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest` -> `139 passed`; `curl https://tigris-plume-watch-api.onrender.com/api/v1/health` -> `HTTP/2 404` (`x-render-routing: no-server`).
+- Problems / open: T3.3 stays `IN PROGRESS` (no verified HTTP `200` public `/api/v1/health`); GitHub recorded 2 failed `railway-app[bot]` deploys on `acd571b` (`00:56Z`, `01:07Z`) without a post-`ADR-018` hosting ADR; live Neon DB/password rotation, Render dashboard, & Railway logs `not verified`; untracked `RiverMapWatch.html` in root; local `main`/`release` refs lag at `fd01af5`.
+
 ### T3.3 Render Free + Neon PostgreSQL, Precomputation, LRU Cap, CORS, & Docker Deploy Skeleton (2026-12-28)
 - Done: Corrected `reports/t33_hosting_research.md` from official pages (Koyeb free closed; Railway historical `$1/mo` vs Dec 4 `$5/mo`; Render & Neon limits/card rules), recorded `ADR-018`, split `PR8` -> `PR8a`/`PR8b`, added `pg8000==1.31.8` + Neon TLS/pooling + migration `0004_add_precomputed_tables`, safe read-only SQLite->Postgres copy, DB-backed precomputation (`health_summary`, `status_snapshot` incl. day-advanced zero-ML `STALE`, `april_2026_replay`, `11` curated native 10 m PNGs), `100 MB` LRU cap, read-only CORS, lazy ML/GIS imports, `Dockerfile` (`libexpat1`, `--workers 1`), `.dockerignore`, `render.yaml`, and opened PR #9 (`develop -> main`).
 - Files: `Dockerfile`, `.dockerignore`, `render.yaml`, `pyproject.toml`, `.env.example`, `README.md`, `tasks.md`, `reports/t33_hosting_research.md`, `docs/{decisions,journal}.md`, `progress.md`, `src/tpw/{config,rules/rain_flag}.py`, `src/tpw/db/{__init__,models,session,migrate_data,precompute,migrations/env,migrations/versions/0004_add_precomputed_tables}.py`, `src/tpw/api/{app,preview,services}.py`, `scripts/{precompute_cache,copy_sqlite_to_postgres}.py`, `tests/test_{api,config,db,deploy}.py`
