@@ -1,0 +1,27 @@
+# Render Blueprint for Tigris Plume Watch read-only API (ADR-018, T3.3).
+# Deploys from the `release` branch on Render Free (Frankfurt, 0.1 CPU, 512 MB RAM).
+# Secrets (`TPW_DATABASE_URL`) are NEVER stored here (`sync: false` prompts in Render Dashboard).
+services:
+  - type: web
+    name: tigris-plume-watch-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: release
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: TPW_DATABASE_URL
+        sync: false
+      - key: TPW_CORS_ORIGINS
+        sync: false
+      - key: TPW_PREVIEW_CACHE_DIR
+        value: /tmp/tpw_preview_cache
+      - key: TPW_PREVIEW_CACHE_MAX_BYTES
+        value: "104857600"
+      - key: TPW_LOG_LEVEL
+        value: INFO
+      - key: GDAL_CACHEMAX
+        value: "32"
