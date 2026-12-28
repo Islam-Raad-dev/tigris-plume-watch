@@ -5,6 +5,9 @@ from __future__ import annotations
 import io
 import json
 import math
+import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -14,6 +17,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from tpw.api import services as api_services
 from tpw.api.app import create_app
 from tpw.api.preview import PreviewCacheService, PreviewFetchError
 from tpw.config import (
@@ -21,6 +25,7 @@ from tpw.config import (
     ADOPTED_ADVISORY_HEADING_AR,
     CHECK_NOW_MIN_PLUME_WIDTH,
     CONFLUENCE_BBOX,
+    CORS_EXPOSED_HEADERS,
     DOWNSTREAM_WATER_POLYGON_WGS84,
     NORMAL_NON_SAFETY_NOTE_AR,
     PREVIEW_OUT_SHAPE,
@@ -37,6 +42,7 @@ from tpw.db import (
     make_session_factory,
     upgrade_database,
 )
+from tpw.db.precompute import precompute_all
 from tpw.process.features import FEATURE_VERSION_F3
 from tpw.rules.eta import ETA_EXPIRED_AR
 
@@ -960,3 +966,402 @@ def test_structured_500_error_and_preview_path_traversal_guard(tmp_path: Path) -
         svc.cache_path_for("../escape")
     with pytest.raises(ValueError):
         svc.cache_path_for("bad/scene")
+
+
+def test_preview_write_uses_unique_temp_files_under_concurrency(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache_dir = tmp_path / "preview_cache"
+    barrier = threading.Barrier(2, timeout=5.0)
+    seen_tmp_paths: list[str] = []
+    lock = threading.Lock()
+    real_replace = os.replace
+
+    def synced_fetcher(*args: Any, **kwargs: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        barrier.wait()
+        return _fake_native_rgb_fetcher(*args, **kwargs)
+
+    def spy_replace(src: str | os.PathLike[str], dst: str | os.PathLike[str]) -> None:
+        with lock:
+            seen_tmp_paths.append(str(src))
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", spy_replace)
+    svc = PreviewCacheService(cache_dir, rgb_fetcher=synced_fetcher)
+    assets = {
+        "red": "https://example.test/B04.tif",
+        "green": "https://example.test/B03.tif",
+        "blue": "https://example.test/B02.tif",
+    }
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(
+            svc.get_or_render_preview, scene_id="S2C_38SMB_20260405_0_L2A", assets=assets
+        )
+        f2 = pool.submit(
+            svc.get_or_render_preview, scene_id="S2C_38SMB_20260405_0_L2A", assets=assets
+        )
+        res1, res2 = f1.result(), f2.result()
+
+    assert res1.png_bytes == res2.png_bytes
+    assert len(seen_tmp_paths) == 2
+    assert len(set(seen_tmp_paths)) == 2
+    assert list(cache_dir.glob("*.tmp")) == []
+
+
+def test_rain_rolling_17d_follows_availability_rule_for_missing_and_outdated_days(
+    tmp_path: Path,
+) -> None:
+    db_url = f"sqlite:///{tmp_path / 'rain_gaps.db'}"
+    upgrade_database(db_url)
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+
+    with sf() as s:
+        # Case 1 (June): 13/17 valid days (< 80% = 14/17), 4 missing -> rolling_17d_mm MUST be None
+        for offset in range(17):
+            d = date(2026, 6, 1) + timedelta(days=offset)
+            if offset in {2, 5, 8, 11}:
+                continue  # 4 missing days
+            s.add(RainDay(date=d, mm=1.0, source="era5_archive"))
+
+        # Case 2 (July): 14/17 valid days (exact 80% boundary, newest age 0d) -> numeric 14.0
+        for offset in range(17):
+            d = date(2026, 7, 1) + timedelta(days=offset)
+            if offset in {1, 4, 7}:
+                continue  # 3 missing days -> 14/17 valid
+            s.add(RainDay(date=d, mm=1.0, source="era5_archive"))
+
+        # Case 3 (August): 14/17 valid days BUT last 3 days are null (age = 3d > 2d) -> None
+        for offset in range(17):
+            d = date(2026, 8, 1) + timedelta(days=offset)
+            mm_val: float | None = None if offset >= 14 else 1.0
+            s.add(RainDay(date=d, mm=mm_val, source="era5_archive"))
+
+        # Case 4 (September): only 2/17 valid days, BUT sum >= 100 mm (sticky trigger) -> 120.0
+        s.add(RainDay(date=date(2026, 9, 10), mm=120.0, source="era5_archive"))
+        s.add(RainDay(date=date(2026, 9, 17), mm=0.0, source="era5_archive"))
+        s.commit()
+    engine.dispose()
+
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_cache",
+        today_fn=lambda: date(2026, 9, 17),
+    )
+    client = TestClient(app)
+
+    # Case 1: 13/17 valid -> None (never treats 4+ missing days as 0)
+    r_jun = client.get("/api/v1/rain?from=2026-06-17&to=2026-06-17")
+    assert r_jun.status_code == 200
+    assert r_jun.json()["days"][0]["rolling_17d_mm"] is None
+
+    # Case 2: 14/17 valid and fresh -> 14.0
+    r_jul = client.get("/api/v1/rain?from=2026-07-17&to=2026-07-17")
+    assert r_jul.status_code == 200
+    assert r_jul.json()["days"][0]["rolling_17d_mm"] == pytest.approx(14.0)
+
+    # Case 3: 14/17 valid but newest valid is 3 days old (> 2d) -> None
+    r_aug = client.get("/api/v1/rain?from=2026-08-17&to=2026-08-17")
+    assert r_aug.status_code == 200
+    assert r_aug.json()["days"][0]["rolling_17d_mm"] is None
+
+    # Case 4: sticky-active >= 100 mm preserves triggered rolling sum even with missing days
+    r_sep = client.get("/api/v1/rain?from=2026-09-17&to=2026-09-17")
+    assert r_sep.status_code == 200
+    assert r_sep.json()["days"][0]["rolling_17d_mm"] == pytest.approx(120.0)
+
+
+def test_precomputed_status_replay_and_previews_match_live_with_zero_ml_fits(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+
+    # 1. Capture live reference responses BEFORE precomputation
+    live_day = {"d": date(2026, 4, 17)}
+    live_app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "live_preview_cache",
+        today_fn=lambda: live_day["d"],
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    live_client = TestClient(live_app)
+    live_status_apr17 = live_client.get("/api/v1/status").json()
+    live_day["d"] = date(2026, 4, 21)
+    live_status_apr21 = live_client.get("/api/v1/status").json()
+    live_day["d"] = date(2026, 4, 26)
+    live_status_apr26_stale = live_client.get("/api/v1/status").json()
+    live_replay = live_client.get("/api/v1/replay/april-2026").json()
+
+    # 2. Precompute artifacts + curated previews (April 2026 + pre-April carry + latest)
+    summary = precompute_all(
+        db_url,
+        preview_cache_dir=tmp_path / "precompute_work_cache",
+        as_of_date=date(2026, 4, 17),
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    assert summary.previews_written == 6  # 5 April scenes + 2026-03-28 carry scene
+    assert summary.previews_skipped == 0
+    assert summary.total_preview_bytes > 0
+
+    # Re-running precompute is idempotent and skips already-stored previews
+    summary2 = precompute_all(
+        db_url,
+        preview_cache_dir=tmp_path / "precompute_work_cache",
+        as_of_date=date(2026, 4, 17),
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    assert summary2.previews_written == 0
+    assert summary2.previews_skipped == 6
+
+    # 3. Simulate a cold Render restart: brand-new EMPTY preview_cache_dir, failing S3 fetcher,
+    #    and forbid any IsolationForest fit during request handling!
+    def forbid_ml_fit(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("IsolationForest fit must NOT run on precomputed request!")
+
+    def forbid_s3_fetch(*args: Any, **kwargs: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        raise AssertionError("Remote COG fetch must NOT run for precomputed previews!")
+
+    monkeypatch.setattr(api_services, "fit_plume_detector", forbid_ml_fit)
+
+    # Also test exact day (Apr 17) AND later dates (Apr 21 NORMAL, Apr 26 STALE) with 0 ML fits!
+    # First seed a May 2026 precompute on a date >= latest scene (2026-04-30) to test day-advance:
+    precompute_day = {"d": date(2026, 4, 17)}
+    restarted_preview_dir = tmp_path / "restarted_empty_preview_cache"
+    pre_app = create_app(
+        database_url=db_url,
+        preview_cache_dir=restarted_preview_dir,
+        today_fn=lambda: precompute_day["d"],
+        rgb_fetcher=forbid_s3_fetch,
+    )
+    pre_client = TestClient(pre_app)
+
+    # Health uses precomputed summary and reports all 6 precomputed previews ready
+    h = pre_client.get("/api/v1/health").json()
+    assert h["scene_count"] == 43
+    assert h["valid_scene_count"] == 40
+    assert h["preview_cache_count"] == 6
+
+    # Status on exact precomputed date (2026-04-17): identical to live, 0 ML fits
+    assert pre_client.get("/api/v1/status").json() == live_status_apr17
+
+    # Status 4 days later (2026-04-21 NORMAL) & 9 days later (2026-04-26 STALE):
+    # no new scene arrived between Apr 17 and Apr 29, so scene_f3_fp matches -> 0 ML fits!
+    precompute_day["d"] = date(2026, 4, 21)
+    assert pre_client.get("/api/v1/status").json() == live_status_apr21
+    precompute_day["d"] = date(2026, 4, 26)
+    stale_resp = pre_client.get("/api/v1/status").json()
+    assert stale_resp == live_status_apr26_stale
+    assert stale_resp["state"] == "STALE"
+    assert stale_resp["is_stale"] is True
+
+    # April 2026 replay: identical to live, 0 ML fits
+    assert pre_client.get("/api/v1/replay/april-2026").json() == live_replay
+
+    # Curated previews survive local disk wipe via DB precomputed_preview with 0 S3 fetches
+    sid = "S2C_38SMB_20260405_0_L2A"
+    meta_json = pre_client.get(f"/api/v1/observations/{sid}/preview?format=json").json()
+    assert meta_json["cached"] is True
+    assert meta_json["size_bytes"] > 0
+
+    r_hyd = pre_client.get(f"/api/v1/observations/{sid}/preview")
+    assert r_hyd.status_code == 200
+    assert r_hyd.headers["x-tpw-cache-status"] == "PRECOMPUTED"
+    assert (restarted_preview_dir / f"{sid}_10m_rgb.png").is_file()
+
+    # Second hit comes straight from hydrated local LRU disk cache
+    r_hit = pre_client.get(f"/api/v1/observations/{sid}/preview")
+    assert r_hit.status_code == 200
+    assert r_hit.headers["x-tpw-cache-status"] == "HIT"
+    assert r_hit.content == r_hyd.content
+
+
+def test_preview_lru_cache_enforces_size_cap_and_hit_recency(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "preview_cache"
+    model_cache_sentinel = tmp_path / "sentinel2_cache" / "manifest.json"
+    model_cache_sentinel.parent.mkdir(parents=True)
+    model_cache_sentinel.write_text('{"keep": true}', encoding="utf-8")
+
+    # Deterministic small PNGs (40x40 -> ~200 B each) so LRU cap math is exact and fast
+    def distinct_fetcher(
+        assets: dict[str, str],
+        *,
+        bbox: tuple[float, float, float, float],
+        out_shape: tuple[int, int],
+        timeout_seconds: float,
+        max_retries: int,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        del bbox, timeout_seconds, max_retries
+        seed = sum(ord(ch) for ch in assets["red"])
+        rng = np.random.default_rng(seed)
+        h, w = out_shape
+        r = rng.uniform(300.0, 2500.0, size=(h, w)).astype(np.float32)
+        g = rng.uniform(300.0, 2500.0, size=(h, w)).astype(np.float32)
+        b = rng.uniform(300.0, 2500.0, size=(h, w)).astype(np.float32)
+        return r, g, b
+
+    probe = PreviewCacheService(cache_dir, out_shape=(20, 20), rgb_fetcher=distinct_fetcher)
+    a_assets = {
+        "red": "https://example.test/A/r.tif",
+        "green": "https://example.test/A/g.tif",
+        "blue": "https://example.test/A/b.tif",
+    }
+    b_assets = {
+        "red": "https://example.test/B/r.tif",
+        "green": "https://example.test/B/g.tif",
+        "blue": "https://example.test/B/b.tif",
+    }
+    c_assets = {
+        "red": "https://example.test/C/r.tif",
+        "green": "https://example.test/C/g.tif",
+        "blue": "https://example.test/C/b.tif",
+    }
+
+    res_a = probe.get_or_render_preview(scene_id="SCENE_A", assets=a_assets)
+    single_size = len(res_a.png_bytes)
+    # Cap holds 2 previews, not 3
+    svc = PreviewCacheService(
+        cache_dir,
+        out_shape=(20, 20),
+        rgb_fetcher=distinct_fetcher,
+        max_cache_bytes=int(single_size * 2.5),
+    )
+    svc.get_or_render_preview(scene_id="SCENE_B", assets=b_assets)
+
+    # Set explicit mtimes: A older than B, then HIT A to make A newer than B
+    path_a = svc.cache_path_for("SCENE_A")
+    path_b = svc.cache_path_for("SCENE_B")
+    os.utime(path_a, (1_700_000_000, 1_700_000_000))
+    os.utime(path_b, (1_700_000_100, 1_700_000_100))
+
+    hit_a = svc.get_or_render_preview(scene_id="SCENE_A", assets=a_assets)
+    assert hit_a.cache_status == "HIT"
+    assert path_a.stat().st_mtime_ns > path_b.stat().st_mtime_ns
+
+    # Writing C exceeds cap -> must evict least-recently-used B, keeping A and C
+    svc.get_or_render_preview(scene_id="SCENE_C", assets=c_assets)
+    assert path_a.is_file()
+    assert not path_b.is_file()
+    assert svc.cache_path_for("SCENE_C").is_file()
+    assert svc.total_cache_bytes() <= svc.max_cache_bytes
+    assert model_cache_sentinel.read_text(encoding="utf-8") == '{"keep": true}'
+
+
+def test_preview_semaphore_serializes_concurrent_renders_and_deduplicates(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "preview_cache"
+    active = 0
+    max_active = 0
+    fetch_count = 0
+    lock = threading.Lock()
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_fetcher(*args: Any, **kwargs: Any) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        nonlocal active, max_active, fetch_count
+        with lock:
+            active += 1
+            fetch_count += 1
+            max_active = max(max_active, active)
+        entered.set()
+        release.wait(timeout=5.0)
+        try:
+            return _fake_native_rgb_fetcher(*args, **kwargs)
+        finally:
+            with lock:
+                active -= 1
+
+    svc = PreviewCacheService(
+        cache_dir,
+        out_shape=(16, 16),
+        rgb_fetcher=slow_fetcher,
+        max_concurrent_renders=1,
+    )
+    assets = {
+        "red": "https://example.test/B04.tif",
+        "green": "https://example.test/B03.tif",
+        "blue": "https://example.test/B02.tif",
+    }
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(svc.get_or_render_preview, scene_id="SCENE_SERIAL", assets=assets)
+        assert entered.wait(timeout=3.0)
+        f2 = pool.submit(svc.get_or_render_preview, scene_id="SCENE_SERIAL", assets=assets)
+        release.set()
+        r1, r2 = f1.result(), f2.result()
+
+    assert max_active == 1
+    assert fetch_count == 1
+    assert {r1.cache_status, r2.cache_status} == {"MISS", "HIT"}
+    assert r1.png_bytes == r2.png_bytes
+
+
+def test_read_only_cors_allowlist_headers_and_closed_default(tmp_path: Path) -> None:
+    db_url = f"sqlite:///{tmp_path / 'tpw.db'}"
+    _seed_synthetic_db(db_url)
+
+    # 1. Default (empty allowlist): CORS is completely closed
+    closed_app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_closed",
+        cors_origins=[],
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    closed_client = TestClient(closed_app)
+    r_closed = closed_client.get(
+        "/api/v1/health",
+        headers={"Origin": "https://tpw.pages.dev"},
+    )
+    assert r_closed.status_code == 200
+    assert "access-control-allow-origin" not in r_closed.headers
+
+    # 2. Explicit allowlist: GET + X-TPW-* exposed; no credentials; POST & unlisted origin blocked
+    allowed_origin = "https://tpw.pages.dev"
+    open_app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "preview_open",
+        cors_origins=[f"{allowed_origin}/"],
+        rgb_fetcher=_fake_native_rgb_fetcher,
+    )
+    open_client = TestClient(open_app)
+
+    r_ok = open_client.get(
+        "/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview",
+        headers={"Origin": allowed_origin},
+    )
+    assert r_ok.status_code == 200
+    assert r_ok.headers["access-control-allow-origin"] == allowed_origin
+    assert "access-control-allow-credentials" not in r_ok.headers
+    exposed = {h.strip() for h in r_ok.headers["access-control-expose-headers"].split(",")}
+    assert set(CORS_EXPOSED_HEADERS).issubset(exposed)
+
+    # Unlisted origin receives no allow-origin header
+    r_evil = open_client.get(
+        "/api/v1/health",
+        headers={"Origin": "https://evil.example"},
+    )
+    assert r_evil.status_code == 200
+    assert "access-control-allow-origin" not in r_evil.headers
+
+    # Preflight OPTIONS allows GET and rejects write methods
+    pre_get = open_client.options(
+        "/api/v1/status",
+        headers={
+            "Origin": allowed_origin,
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert pre_get.status_code == 200
+    assert pre_get.headers["access-control-allow-origin"] == allowed_origin
+    assert pre_get.headers["access-control-allow-methods"] == "GET"
+
+    pre_post = open_client.options(
+        "/api/v1/status",
+        headers={
+            "Origin": allowed_origin,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert pre_post.status_code == 400

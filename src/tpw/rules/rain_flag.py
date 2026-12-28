@@ -6,8 +6,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
-
-import pandas as pd
+from typing import TYPE_CHECKING
 
 from tpw.config import (
     RAIN_MAX_STALE_DAYS,
@@ -16,7 +15,9 @@ from tpw.config import (
     RAIN_TRIGGER_LOOKBACK_DAYS,
     RAIN_TRIGGER_THRESHOLD_MM,
 )
-from tpw.model.eval import compute_rain_b1_series
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +168,8 @@ def evaluate_rain_flag_series(
     threshold_mm: float = RAIN_TRIGGER_THRESHOLD_MM,
 ) -> pd.DataFrame:
     """Compute historical daily causal F6 rain flags across a rain DataFrame."""
+    from tpw.model.eval import compute_rain_b1_series
+
     return compute_rain_b1_series(
         rain_df,
         rolling_days=rolling_days,

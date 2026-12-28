@@ -37,14 +37,14 @@ OmniCloudMask (MIT): try only if T2.2 leaves visible cloud errors, half a day.
 |---|---|---|---|---|
 | T3.1 | Rain flag, states, Arabic templates (F6-F9). **Gate G2** (`OWNER`): should rain gate image alerts? Show both results | T2.6 | Table-driven tests; M3 evaluated | PR7a |
 | T3.2 | API (P7) and April replay (F10) | T3.1 | Contract tests; OpenAPI exported | PR7b |
-| T3.3 | Choose free hosting and persistence (verify limits), Dockerfile, deploy skeleton (`OWNER` approves) | T3.2 | Public `/health` responds | PR8 |
+| T3.3 | Choose free hosting and persistence (verify limits), Dockerfile, deploy skeleton (`OWNER` approves) | T3.2 | Public `/health` responds | PR8a |
 
-*Owner approved splitting `PR7` (`ADR-016`): `PR7a` covers `T3.1`, design export, API needs audit, `ADR-015` (Telegram removal), and `ADR-016` wording/scope decisions; `PR7b` covers `T3.2` API and April 2026 replay in a subsequent PR.*
+*Owner approved splitting `PR7` (`ADR-016`): `PR7a` covers `T3.1`, design export, API needs audit, `ADR-015` (Telegram removal), and `ADR-016` wording/scope decisions; `PR7b` covers `T3.2` API and April 2026 replay in a subsequent PR. Owner also approved splitting `PR8` (`ADR-018`): `PR8a` covers `T3.3` hosting/PostgreSQL/precomputation/Docker/deploy skeleton, while `PR8b` covers `T4.1` daily automation later.*
 
 ## M4 Daily automation (day 9)
 | ID | Task | Depends | Done when | PR |
 |---|---|---|---|---|
-| T4.1 | Daily job with run log and operator failure notice (F12) | T3.3 | Manual run passes | PR8 |
+| T4.1 | Daily job with run log and operator failure notice (F12) | T3.3 | Manual run passes | PR8b |
 
 ## M5 Backend verification (day 10, gate to frontend)
 | ID | Task | Depends | Done when | PR |

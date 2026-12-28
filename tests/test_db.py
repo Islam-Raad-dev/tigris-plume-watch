@@ -2,25 +2,37 @@
 
 from __future__ import annotations
 
+import ssl
 from datetime import UTC, date, datetime, timedelta, timezone
+from io import StringIO
 from pathlib import Path
 
 import pytest
+from alembic import command
 from sqlalchemy import inspect
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.schema import CreateTable
 
+from tpw.db.migrate_data import COPY_TABLES, copy_sqlite_to_target
 from tpw.db.models import (
     Assessment,
+    Base,
     Feature,
     Label,
     ModelRun,
+    PrecomputedArtifact,
+    PrecomputedPreview,
     RainDay,
     Scene,
 )
 from tpw.db.session import (
     create_db_engine,
     downgrade_database,
+    get_alembic_config,
     make_session_factory,
+    normalize_database_url,
+    redact_database_url,
     upgrade_database,
 )
 
@@ -31,6 +43,8 @@ EXPECTED_TABLES = {
     "rain_day",
     "model_run",
     "assessment",
+    "precomputed_artifact",
+    "precomputed_preview",
 }
 DROPPED_TELEGRAM_TABLES = {"subscriber", "alert"}
 
@@ -240,3 +254,197 @@ def test_utc_datetimes_and_full_model_roundtrip(tmp_path: Path) -> None:
             assert loaded_assessment.state == "CHECK_NOW"
     finally:
         engine.dispose()
+
+
+def test_postgres_neon_url_normalization_tls_and_alembic_percent_password() -> None:
+    neon_url = (
+        "postgresql://neondb_owner:p%40ss%25secret@ep-cool-rain-123456-pooler."
+        "eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    )
+    norm_url, connect_args = normalize_database_url(neon_url)
+    assert norm_url.drivername == "postgresql+pg8000"
+    assert "sslmode" not in norm_url.query
+    assert "channel_binding" not in norm_url.query
+    assert "ssl_context" in connect_args
+    ctx = connect_args["ssl_context"]
+    assert isinstance(ctx, ssl.SSLContext)
+    assert ctx.verify_mode == ssl.CERT_REQUIRED
+    assert ctx.check_hostname is True
+    assert connect_args["timeout"] == pytest.approx(30.0)
+
+    # Legacy postgres:// scheme also normalizes to pg8000 with strict TLS
+    legacy_url, legacy_args = normalize_database_url("postgres://u:pw@db.neon.tech/tpw")
+    assert legacy_url.drivername == "postgresql+pg8000"
+    assert legacy_args["ssl_context"].verify_mode == ssl.CERT_REQUIRED
+    assert legacy_args["ssl_context"].check_hostname is True
+
+    # verify-ca checks CA without hostname verification
+    _, vca_args = normalize_database_url("postgresql://u:pw@db.example.com/tpw?sslmode=verify-ca")
+    assert vca_args["ssl_context"].verify_mode == ssl.CERT_REQUIRED
+    assert vca_args["ssl_context"].check_hostname is False
+
+    # localhost without sslmode or explicit sslmode=disable omits SSLContext
+    _, local_args = normalize_database_url("postgresql://u:pw@localhost:5432/tpw")
+    assert "ssl_context" not in local_args
+    _, disabled_args = normalize_database_url("postgresql://u:pw@db.example.com/tpw?sslmode=disable")
+    assert "ssl_context" not in disabled_args
+
+    # Unknown sslmode fails loudly
+    with pytest.raises(ValueError, match="Unsupported PostgreSQL sslmode"):
+        normalize_database_url("postgresql://u:pw@db.example.com/tpw?sslmode=invalid")
+
+    # SQLite URL stays untouched
+    sqlite_url, sqlite_args = normalize_database_url("sqlite:///data/tpw.db")
+    assert sqlite_url.get_backend_name() == "sqlite"
+    assert sqlite_args == {}
+
+    # Redaction never leaks password
+    redacted = redact_database_url(neon_url)
+    assert "secret" not in redacted
+    assert "p%40ss" not in redacted
+    assert "***" in redacted
+
+    # Alembic config accepts %-encoded passwords and compiles offline Postgres DDL cleanly
+    buf = StringIO()
+    cfg = get_alembic_config(neon_url)
+    cfg.config_file_name = None
+    cfg.output_buffer = buf
+    command.upgrade(cfg, "head", sql=True)
+    ddl_sql = buf.getvalue()
+    assert "CREATE TABLE scene" in ddl_sql
+    assert "CREATE TABLE precomputed_artifact" in ddl_sql
+    assert "CREATE TABLE precomputed_preview" in ddl_sql
+    assert "BYTEA" in ddl_sql
+    assert "DROP TABLE alert" in ddl_sql
+
+
+def test_postgres_dialect_compiles_all_tables_and_upserts_offline() -> None:
+    dialect = postgresql.dialect()
+    for table in Base.metadata.sorted_tables:
+        ddl = str(CreateTable(table).compile(dialect=dialect))
+        assert f"CREATE TABLE {table.name}" in ddl
+
+    for table, _batch_size in COPY_TABLES:
+        pk_cols = [col.name for col in table.primary_key.columns]
+        non_pk_cols = [col.name for col in table.columns if col.name not in pk_cols]
+        stmt = postgresql.insert(table)
+        upsert = stmt.on_conflict_do_update(
+            index_elements=pk_cols,
+            set_={name: stmt.excluded[name] for name in non_pk_cols},
+        )
+        compiled = str(upsert.compile(dialect=dialect))
+        assert "ON CONFLICT" in compiled
+        assert "DO UPDATE SET" in compiled
+
+
+def test_safe_sqlite_copy_is_readonly_idempotent_and_verifies_counts(tmp_path: Path) -> None:
+    src_path = tmp_path / "source.db"
+    dst_path = tmp_path / "target.db"
+    src_url = f"sqlite:///{src_path}"
+    dst_url = f"sqlite:///{dst_path}"
+
+    upgrade_database(src_url)
+    src_engine = create_db_engine(src_url)
+    src_sf = make_session_factory(src_engine)
+    png_sample = b"\x89PNG\r\n\x1a\nFAKE_PRECOMPUTED_PNG_BYTES"
+    try:
+        with src_sf() as session:
+            scene = Scene(
+                id="S2C_38SMB_20260405_0_L2A",
+                acquired_at=datetime(2026, 4, 5, 8, 0, tzinfo=UTC),
+                platform="sentinel-2c",
+                cloud=0.5,
+                valid=True,
+                reject_reason=None,
+                orbit="R135",
+                assets_json={"red": "https://example.test/B04.tif"},
+            )
+            run = ModelRun(
+                id="m1_iforest_v1",
+                params={"n_estimators": 300},
+                train_range="2018-01-02..2026-12-23",
+            )
+            session.add_all([scene, run])
+            session.flush()
+            session.add_all(
+                [
+                    Feature(
+                        scene_id=scene.id,
+                        version="f3_v1",
+                        values={"valid": True, "dn_over_up": 0.55},
+                    ),
+                    Label(
+                        scene_id=scene.id,
+                        pass_num=1,
+                        cls="wide",
+                        labeled_at=datetime(2026, 12, 26, 12, 0, tzinfo=UTC),
+                        source="ai_consensus_5round",
+                    ),
+                    RainDay(date=date(2026, 4, 5), mm=12.5, source="open-meteo-archive"),
+                    Assessment(
+                        date=date(2026, 4, 5),
+                        state="CHECK_NOW",
+                        scene_id=scene.id,
+                        model_run_id=run.id,
+                        reasons=["CHECK_NOW_ANOMALOUS_AND_WIDE"],
+                    ),
+                    PrecomputedArtifact(
+                        key="status_snapshot",
+                        fingerprint="abc123",
+                        model_run_id=run.id,
+                        payload={"state": "CHECK_NOW"},
+                    ),
+                    PrecomputedPreview(
+                        scene_id=scene.id,
+                        png_bytes=png_sample,
+                        width_px=609,
+                        height_px=718,
+                        resolution_m=10,
+                        bounds_wgs84=[44.475, 33.19, 44.54, 33.255],
+                        size_bytes=len(png_sample),
+                    ),
+                ]
+            )
+            session.commit()
+    finally:
+        src_engine.dispose()
+
+    # Refuses copying a file onto itself
+    with pytest.raises(ValueError, match="same file"):
+        copy_sqlite_to_target(src_path, src_url)
+
+    # Dry run does not create target file
+    dry = copy_sqlite_to_target(src_path, dst_url, dry_run=True)
+    assert dry.dry_run is True
+    assert not dst_path.exists()
+    assert {t.table_name: t.source_rows for t in dry.tables}["precomputed_preview"] == 1
+
+    src_bytes_before = src_path.read_bytes()
+
+    # First real copy succeeds and matches all 8 tables
+    rep1 = copy_sqlite_to_target(src_path, dst_url)
+    assert src_path.read_bytes() == src_bytes_before
+    for item in rep1.tables:
+        assert item.source_rows == 1
+        assert item.copied_rows == 1
+        assert item.target_rows == 1
+
+    # Second copy is idempotent (zero duplicates)
+    rep2 = copy_sqlite_to_target(src_path, dst_url)
+    for item in rep2.tables:
+        assert item.target_rows == 1
+
+    # Verify binary PNG and UTC timestamp fidelity in target
+    dst_engine = create_db_engine(dst_url)
+    dst_sf = make_session_factory(dst_engine)
+    try:
+        with dst_sf() as session:
+            copied_prev = session.get(PrecomputedPreview, "S2C_38SMB_20260405_0_L2A")
+            assert copied_prev is not None
+            assert copied_prev.png_bytes == png_sample
+            assert copied_prev.size_bytes == len(png_sample)
+            copied_scene = session.get(Scene, "S2C_38SMB_20260405_0_L2A")
+            assert copied_scene is not None
+            assert copied_scene.acquired_at == datetime(2026, 4, 5, 8, 0, tzinfo=UTC)
+    finally:
+        dst_engine.dispose()

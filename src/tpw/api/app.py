@@ -1,15 +1,16 @@
-"""Read-only FastAPI application (`/api/v1`) for Tigris Plume Watch (T3.2, PRD P7)."""
+"""Read-only FastAPI application (`/api/v1`) for Tigris Plume Watch (T3.2/T3.3, PRD P7)."""
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Sequence
 from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -40,10 +41,18 @@ from tpw.api.services import (
     compute_live_status,
     compute_rain_history,
     get_observation_detail,
+    get_precomputed_preview_sizes,
     list_observations,
+    load_precomputed_preview_bytes,
     serialize_eta_table,
 )
-from tpw.config import PREVIEW_RESOLUTION_M, get_settings
+from tpw.config import (
+    CORS_ALLOWED_METHODS,
+    CORS_EXPOSED_HEADERS,
+    PREVIEW_MAX_CONCURRENT_RENDERS,
+    PREVIEW_RESOLUTION_M,
+    get_settings,
+)
 from tpw.db.models import Scene, utc_now
 from tpw.db.session import create_db_engine, make_session_factory
 
@@ -77,18 +86,45 @@ class ApiHttpError(Exception):
         self.message_ar = message_ar
 
 
+def _normalize_cors_origins(origins: Sequence[str]) -> list[str]:
+    cleaned_list: list[str] = []
+    for raw in origins:
+        cleaned = raw.strip().rstrip("/")
+        if not cleaned:
+            continue
+        if cleaned == "*":
+            raise ValueError(
+                "Wildcard '*' is not allowed in TPW_CORS_ORIGINS; specify explicit origins."
+            )
+        if cleaned not in cleaned_list:
+            cleaned_list.append(cleaned)
+    return cleaned_list
+
+
 def create_app(
     *,
     database_url: str | None = None,
     preview_cache_dir: Path | None = None,
+    preview_cache_max_bytes: int | None = None,
+    cors_origins: Sequence[str] | None = None,
     today_fn: Callable[[], date] | None = None,
     rgb_fetcher: RgbFetcher = fetch_native_10m_rgb_window,
 ) -> FastAPI:
-    """Create a configured read-only FastAPI app with injectable storage, clock, and preview IO."""
+    """Create a configured read-only FastAPI app with injectable storage, clock, CORS, and IO."""
     settings = get_settings()
     resolved_db_url = database_url or settings.database_url
     resolved_preview_dir = (
         Path(preview_cache_dir) if preview_cache_dir is not None else settings.preview_cache_dir
+    )
+    resolved_max_bytes = (
+        settings.preview_cache_max_bytes
+        if preview_cache_max_bytes is None
+        else int(preview_cache_max_bytes)
+    )
+    resolved_cors_origins = (
+        settings.parsed_cors_origins()
+        if cors_origins is None
+        else _normalize_cors_origins(cors_origins)
     )
     resolved_today_fn = today_fn or (lambda: utc_now().date())
 
@@ -99,7 +135,10 @@ def create_app(
         rgb_fetcher=rgb_fetcher,
         timeout_seconds=settings.http_timeout_seconds,
         max_retries=settings.http_max_retries,
+        max_cache_bytes=resolved_max_bytes,
+        max_concurrent_renders=PREVIEW_MAX_CONCURRENT_RENDERS,
     )
+    status_cache: dict[str, StatusResponse] = {}
     replay_cache: dict[str, AprilReplayResponse] = {}
 
     app = FastAPI(
@@ -111,10 +150,22 @@ def create_app(
             "deterministic Arabic fields (`_ar`), and on-demand native 10 m true-color previews."
         ),
     )
+    if resolved_cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=resolved_cors_origins,
+            allow_credentials=False,
+            allow_methods=list(CORS_ALLOWED_METHODS),
+            allow_headers=[],
+            expose_headers=list(CORS_EXPOSED_HEADERS),
+        )
+
     app.state.engine = engine
     app.state.session_factory = session_factory
     app.state.preview_service = preview_service
+    app.state.status_cache = status_cache
     app.state.replay_cache = replay_cache
+    app.state.cors_origins = resolved_cors_origins
 
     @app.exception_handler(ApiHttpError)
     async def _handle_api_error(_request: Request, exc: ApiHttpError) -> JSONResponse:
@@ -166,7 +217,11 @@ def create_app(
         summary="Current operational risk state, rainfall availability, and Arabic advisory",
     )
     def get_status(session: DbSession) -> StatusResponse:
-        return compute_live_status(session, as_of_date=resolved_today_fn())
+        return compute_live_status(
+            session,
+            as_of_date=resolved_today_fn(),
+            cache=status_cache,
+        )
 
     @router.get(
         "/observations",
@@ -255,12 +310,14 @@ def create_app(
             )
 
         if format == "json":
+            precomputed_size = get_precomputed_preview_sizes(session, [scene.id]).get(scene.id)
             meta = PreviewMetadataResponse(
                 **preview_service.build_bounds_metadata(
                     scene_id=scene.id,
                     acquired_at=scene.acquired_at,
                     image_url=f"/api/v1/observations/{scene.id}/preview",
                     assets=scene.assets_json,
+                    precomputed_size_bytes=precomputed_size,
                 )
             )
             return JSONResponse(content=meta.model_dump(mode="json"))
@@ -269,6 +326,7 @@ def create_app(
             rendered = preview_service.get_or_render_preview(
                 scene_id=scene.id,
                 assets=scene.assets_json,
+                precomputed_loader=lambda sid: load_precomputed_preview_bytes(session, sid),
             )
         except PreviewUnavailableError as exc:
             raise ApiHttpError(

@@ -40,7 +40,19 @@ python scripts/build_features.py
 python scripts/run_g1_eval.py
 python scripts/run_g2_rules_eval.py
 python scripts/export_openapi.py
+python scripts/precompute_cache.py --upgrade
 uvicorn tpw.api.app:app --reload
+```
+
+Deployment preparation (Render Free + Neon Free PostgreSQL; SQLite stays default locally and in tests):
+
+```bash
+# Copy local read-only data/tpw.db (including precomputed artifacts/previews) into Neon:
+TPW_TARGET_DATABASE_URL="postgresql://..." python scripts/copy_sqlite_to_postgres.py --dry-run
+TPW_TARGET_DATABASE_URL="postgresql://..." python scripts/copy_sqlite_to_postgres.py
+
+# Local container build (single worker, 100 MB LRU preview cache):
+docker build -t tigris-plume-watch .
 ```
 
 ## Documents

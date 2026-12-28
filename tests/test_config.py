@@ -92,4 +92,29 @@ def test_settings_loads_defaults_and_env_overrides(monkeypatch: pytest.MonkeyPat
     assert config.PREVIEW_RESOLUTION_M == 10
     assert config.PREVIEW_OUT_SHAPE == (718, 609)
     assert config.PREVIEW_BANDS == ("red", "green", "blue")
+    assert config.PREVIEW_CACHE_MAX_BYTES_DEFAULT == 100 * 1024 * 1024
+    assert settings.preview_cache_max_bytes == 100 * 1024 * 1024
+    assert settings.parsed_cors_origins() == []
     assert not hasattr(settings, "firebase_credentials")
+
+
+def test_settings_cors_allowlist_parsing_and_wildcard_guard(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "TPW_CORS_ORIGINS",
+        " https://tpw.pages.dev/ , http://localhost:5173, https://tpw.pages.dev ",
+    )
+    monkeypatch.setenv("TPW_PREVIEW_CACHE_MAX_BYTES", "52428800")
+
+    settings = config.Settings(_env_file=None)
+    assert settings.preview_cache_max_bytes == 52_428_800
+    assert settings.parsed_cors_origins() == [
+        "https://tpw.pages.dev",
+        "http://localhost:5173",
+    ]
+
+    monkeypatch.setenv("TPW_CORS_ORIGINS", "https://tpw.pages.dev, *")
+    wildcard_settings = config.Settings(_env_file=None)
+    with pytest.raises(ValueError, match="Wildcard"):
+        wildcard_settings.parsed_cors_origins()
