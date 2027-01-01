@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: T5.1 (PR9: Failure tests — source down, empty result, full cloud, duplicate run, old image; none yields a false `NORMAL`)  | Status: IN PROGRESS
-- Last done step: Synced `develop` via `git merge --ff-only origin/main` to `2c35742` (PR #11 merged), verified live manual GitHub Actions run `53187585411` (`Daily Monitoring Pipeline`, `workflow_dispatch` on `main`, `2m 18s`, `conclusion=success`, Neon migration `0004->0005` applied, `scenes_found=8`, `scenes_new=6`, `scenes_valid=1`, `scenes_invalid_screened=5`, `scenes_skipped_existing=2`, `rain_inserted=6`, `rain_gap_days_30d=0`, `state=NORMAL`, `previews_written=1` `S2C_38SMB_20261231_0_L2A`, `previews_pruned=1`, `artifacts_skipped=1`, password redacted), and officially marked `T4.1` `DONE`. `T5.4` (3 consecutive unattended scheduled runs) now accumulates in parallel on `main` (`0/3` scheduled runs yet).
-- Next exact step (with command): Implement comprehensive end-to-end failure test suite `tests/test_failure_modes.py` covering source down, empty result, full cloud, duplicate run, and old image across both `run_daily_pipeline` and all `/api/v1` endpoints, then run `.venv/bin/ruff check .` and `.venv/bin/pytest -v tests/test_failure_modes.py`.
-- Uncommitted or running: Closing T4.1 in `progress.md` and `docs/journal.md`, then proceeding sequentially through M5 (`T5.1` -> `T5.2` -> `T5.3` -> pre-G3 independent review -> `PR9`).
+- Task: T5.2 (PR9: Clean-clone reproduction of data sample, evaluation, and API; README steps work)  | Status: IN PROGRESS
+- Last done step: Completed `T5.1` (`tests/test_failure_modes.py` — 18 end-to-end failure tests covering source down via real `httpx.MockTransport` 503 & preview 503, empty DB / empty & all-null Open-Meteo payloads, all 7 optical rejection modes incl. consecutive full-cloud sequences, 3x duplicate runs across `CHECK_NOW`/`WATCH`/`STALE` + duplicate failed runs + duplicate STAC granules, and exact 6d vs 7d `STALE` boundary + paused-pipeline zero-ML auto-`STALE`), fixed an all-`None` Open-Meteo rain-guard gap in `src/tpw/pipeline/daily.py`, and verified `.venv/bin/ruff check .` -> `All checks passed!`, `.venv/bin/pytest --no-header -rA --tb=short` -> `172 passed, 46 warnings in 168.42s`.
+- Next exact step (with command): Document exact clean-clone sample reproduction steps in `README.md`, execute a real clean `git clone` into a fresh `/tmp` directory, install deps, run `ruff` + `pytest`, ingest a real April 2026 sample, run `build_features.py` + `run_eval.py` + `precompute_cache.py`, boot `uvicorn`, and verify `/api/v1/{health,status,observations,rain,eta}` return HTTP 200.
+- Uncommitted or running: Committing `T5.1` on `develop`, then starting `T5.2`.
 - Waiting on owner: None right now; Gate G3 (`T5.5`) and `PR9` merge will wait for owner after `T5.1`–`T5.3` and the fresh pre-G3 review finish.
 
 ## Board
@@ -29,7 +29,8 @@
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
 | T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to final step per ADR-019) |
 | T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (PR #11 merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
-| T5.1 | IN PROGRESS | 2027-01-01 | - | PR9 |
+| T5.1 | DONE | 2027-01-01 | pending T5.1 commit | PR9 |
+| T5.2 | IN PROGRESS | 2027-01-01 | - | PR9 |
 | T5.4 | IN PROGRESS | 2027-01-01 | - | PR9 (parallel on `main`; `0/3` unattended scheduled runs so far) |
 
 ## Available tools, skills & MCP servers (M0 / M5 verified)
@@ -55,6 +56,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T5.1 End-to-End Failure Tests (`PR9`, zero false `NORMAL`) (2027-01-01)
+- Done: Added dedicated 18-test failure suite `tests/test_failure_modes.py` verifying all 5 `tasks.md` T5.1 failure modes across HTTP ingestion, screening, F3, locked M1, F6–F9 rules, `run_daily_pipeline`, DB tables, precomputed snapshots, and `/api/v1` API (source down via `httpx.MockTransport` 503 & preview 503; empty DB & all-null Open-Meteo; all 7 optical rejections & consecutive full-cloud runs; 3x duplicate runs across `CHECK_NOW`/`WATCH`/`STALE`, duplicate failed runs & duplicate STAC granules; exact 6d/7d `STALE` boundary & paused-pipeline zero-ML auto-`STALE`). Hardened `src/tpw/pipeline/daily.py` so all-`None` Open-Meteo payloads raise `rain_*_empty` instead of passing silently.
+- Files: `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `progress.md`, `docs/journal.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v tests/test_failure_modes.py` -> `18 passed`; full `.venv/bin/pytest --no-header -rA --tb=short` -> `172 passed, 46 warnings in 168.42s`. Zero false `NORMAL` in any failure scenario.
+- Problems / open: Caught real all-`None` Open-Meteo daily precipitation edge case during T5.1 audit and patched cleanly in `daily.py`. Proceeding to `T5.2`.
+
 ### T4.1 Closure — Live Manual Run Verification on `main` & Branch Sync (2027-01-01)
 - Done: Synced `develop` via `git merge --ff-only origin/main` (`2c35742`, PR #11 merged), verified GitHub Actions live manual run `53187585411` (`Daily Monitoring Pipeline` on `main`, `2m 18s`, `conclusion=success`) against live Neon PostgreSQL, marked `T4.1` `DONE`, and recorded `T5.4` as `IN PROGRESS` (parallel scheduled runs on `main`, `0/3` yet).
 - Files: `progress.md`, `docs/journal.md`

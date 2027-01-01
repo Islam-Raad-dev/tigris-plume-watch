@@ -826,3 +826,23 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** Live failure-email delivery from GitHub Actions was not triggered during this passing run (covered by offline non-zero exit & workflow contract tests); `T5.4` requires 3 consecutive unattended scheduled runs (`15:17 UTC`) on `main` and remains `IN PROGRESS`.
 - **Plain Arabic sentence (for a non-specialist):** نجح أول تشغيل يدوي حقيقي للمهمة اليومية على خادم غيت هاب مع قاعدة بيانات نيون خلال دقيقتين وثماني عشرة ثانية دون أي خطأ، فتم إغلاق المهمة رسمياً والانتقال لمرحلة اختبارات الفشل والتحقق النهائي قبل الواجهة.
+
+---
+
+### T5.1 — End-to-End Failure-Mode Verification (`source down`, `empty result`, `full cloud`, `duplicate run`, `old image`) (2027-01-01)
+- **What was done:** Audited all five `tasks.md` T5.1 failure modes across HTTP ingestion, optical screening, F3 feature extraction, locked `M1`, F6–F9 rules, `run_daily_pipeline`, database tables, precomputed snapshots, and `/api/v1` endpoints. Added 18 dedicated offline failure tests in `tests/test_failure_modes.py` proving none yields a false `NORMAL`: (1) real `httpx.MockTransport` HTTP 503 source-down across STAC + Open-Meteo archive/forecast and structured HTTP 503 on preview S3 failure; (2) completely empty DB across `/status`, `/health`, `/observations`, `/rain`, `/replay/april-2026` (all `STALE` / unavailable) plus all-`None` Open-Meteo precipitation payloads; (3) all 7 optical rejection codes (`SCL=9/8/10` clouds, `SCL=3` shadow, `SKIP_GLINT`, `SKIP_GLINT_ASYMMETRIC`, `SKIP_LOW_WATER`) and consecutive multi-day full-cloud sequences preserving carried `CHECK_NOW` until day 7 then flipping to `STALE`; (4) 3x duplicate same-day runs across `CHECK_NOW`/`WATCH`/`STALE`, duplicate failed runs, and duplicate same-day STAC granules; and (5) exact `age=6` vs `age=7` (`STALE_AFTER_DAYS`) boundary plus paused-pipeline zero-ML auto-`STALE` on precomputed `/api/v1/status`.
+- **Problems & errors (and how solved):**
+  - **All-`None` Open-Meteo payload gap:** During the T5.1 audit, found that if Open-Meteo returned HTTP 200 with dates present (`len > 0`) but every `precipitation_sum` value equal to `null` (`None`), `daily.py`'s `if not recent_records:` check did not flag an empty feed -> hardened `src/tpw/pipeline/daily.py` to check `all(r.mm is None for r in ...)` for both archive and forecast responses (safe on dry Iraq days, which return `0.0`, never `None`) and locked the fix with `test_empty_and_all_null_open_meteo_payloads_fail_and_never_yield_false_normal`.
+- **Anomalies / unusual findings:** None beyond the all-`None` Open-Meteo guard above.
+- **Decisions & reasons:**
+
+#### Decision: All-`None` Open-Meteo Precipitation Payload Treated as Upstream Empty Failure
+- **Date:** 2027-01-01
+- **What was decided and by whom:** Agent hardened `src/tpw/pipeline/daily.py` during T5.1 so Open-Meteo archive or forecast payloads containing zero non-null values (`all(r.mm is None for r in ...)`) are logged as `rain_archive_empty` / `rain_recent_empty` failures rather than silent successes.
+- **Why:** Prevents a broken upstream weather feed returning dated `null` rows from slipping past the anti-false-`NORMAL` guardrail and hiding missing rain data.
+- **Alternatives:** Only checking `len(records) == 0` (rejected because Open-Meteo can return dated arrays filled with `null` during outages or lag gaps).
+- **Key numbers:** `18` new failure tests in `tests/test_failure_modes.py` (`18 passed`); full suite `.venv/bin/ruff check .` -> `All checks passed!`, `.venv/bin/pytest --no-header -rA --tb=short` -> `172 passed, 46 warnings in 168.42s`; `0` false `NORMAL` outputs across all tested failure modes; `0` changes to `M1`, `f3_v1`, thresholds, labels, or Gate G1/G2 results.
+- **Problems:** All-`None` Open-Meteo edge case caught during T5.1 audit and patched cleanly.
+- **Mistakes:** Earlier T4.1 empty-rain check only checked `not records`, missing dated all-`None` arrays; fixed and tested in T5.1.
+- **Anomalies and limitations:** All T5.1 tests run offline with mocked HTTP transports and synthetic GeoTIFFs (`AGENTS.md` §7: tests never hit the network); live failure behavior still relies on GitHub Actions running on `main` and email notifications being enabled.
+- **Plain Arabic sentence (for a non-specialist):** اختبرنا جميع حالات العطل الخمس — انقطاع المصادر، والنتائج الفارغة، والغيوم الكاملة، والتشغيل المكرر، والصور القديمة — وأثبتنا أن أياً منها لا يعطي حالة طبيعية كاذبة، وسددنا ثغرة محتملة عند عودة قيم أمطار فارغة.

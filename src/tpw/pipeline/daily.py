@@ -426,9 +426,9 @@ def run_daily_pipeline(
                 )
                 archive_records = [r for r in raw_archive if r.date <= effective_date]
                 counts["rain_archive_fetched"] = len(archive_records)
-                if not archive_records:
+                if not archive_records or all(r.mm is None for r in archive_records):
                     errors.append(
-                        f"rain_archive_empty: 0 records for {arch_start}..{arch_end}"
+                        f"rain_archive_empty: 0 valid values for {arch_start}..{arch_end}"
                     )
                 else:
                     rain_archive_ok = True
@@ -451,9 +451,9 @@ def run_daily_pipeline(
                 )
                 recent_records = [r for r in raw_recent if r.date <= effective_date]
                 counts["rain_recent_fetched"] = len(recent_records)
-                if not recent_records:
+                if not recent_records or all(r.mm is None for r in recent_records):
                     errors.append(
-                        f"rain_recent_empty: 0 records for past_days={past_days} "
+                        f"rain_recent_empty: 0 valid values for past_days={past_days} "
                         f"as_of={effective_date}"
                     )
                 else:
