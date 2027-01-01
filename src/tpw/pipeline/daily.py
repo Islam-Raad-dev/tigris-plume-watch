@@ -16,6 +16,7 @@ Design guarantees (ADR-019, ADR-020):
 from __future__ import annotations
 
 import logging
+import math
 import re
 import shutil
 import tempfile
@@ -426,7 +427,7 @@ def run_daily_pipeline(
                 )
                 archive_records = [r for r in raw_archive if r.date <= effective_date]
                 counts["rain_archive_fetched"] = len(archive_records)
-                if not archive_records or all(r.mm is None for r in archive_records):
+                if not any(r.mm is not None and math.isfinite(r.mm) for r in archive_records):
                     errors.append(
                         f"rain_archive_empty: 0 valid values for {arch_start}..{arch_end}"
                     )
@@ -451,7 +452,7 @@ def run_daily_pipeline(
                 )
                 recent_records = [r for r in raw_recent if r.date <= effective_date]
                 counts["rain_recent_fetched"] = len(recent_records)
-                if not recent_records or all(r.mm is None for r in recent_records):
+                if not any(r.mm is not None and math.isfinite(r.mm) for r in recent_records):
                     errors.append(
                         f"rain_recent_empty: 0 valid values for past_days={past_days} "
                         f"as_of={effective_date}"
@@ -519,7 +520,16 @@ def run_daily_pipeline(
                     timeout_seconds=timeout_seconds,
                     max_retries=max_retries,
                 )
-                scenes = [m for m in raw_scenes if m.acquired_at.date() <= effective_date]
+                scenes = [
+                    m
+                    for m in raw_scenes
+                    if (
+                        m.acquired_at.replace(tzinfo=UTC)
+                        if m.acquired_at.tzinfo is None
+                        else m.acquired_at.astimezone(UTC)
+                    ).date()
+                    <= effective_date
+                ]
                 scenes.sort(key=lambda m: (m.acquired_at, m.id))
                 counts["scenes_found"] = len(scenes)
                 if not scenes and existing_in_window > 0:

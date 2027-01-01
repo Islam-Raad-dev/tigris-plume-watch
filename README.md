@@ -86,7 +86,7 @@ python scripts/run_daily_job.py --as-of-date 2027-01-01
 Daily automation (GitHub Actions -> Neon PostgreSQL; `PRD.md` F12, `ADR-019`, `ADR-020`):
 - Workflow: `.github/workflows/daily-pipeline.yml` runs daily at `15:17 UTC` (`18:17 Asia/Baghdad`, ~7 h after the `07:36–08:16 UTC` Sentinel-2 confluence overpasses, off the `:00` cron peak) plus manual `workflow_dispatch` (optional `as_of_date` input).
 - Required GitHub Actions repository secret: `TPW_DATABASE_URL` (Neon PostgreSQL connection string; add under **Settings → Secrets and variables → Actions → New repository secret**; never commit or echo it).
-- Writes directly to Neon with zero dependency on the public web service or local cache files, records every run (`started_at`, `finished_at`, `status`, `counts`, redacted `error_reason`) in `job_run`, never writes a false `NORMAL` on source/partial errors, and exits non-zero on failure so GitHub sends built-in workflow failure emails to the repository owner.
+- Writes directly to Neon with zero dependency on the public web service or local cache files, records every run (`started_at`, `finished_at`, `status`, `counts`, redacted `error_reason`) in `job_run`, never writes a fresh `NORMAL` assessment on upstream/scene errors (preview-only S3 errors still fail visibly as `partial_failure`), and exits non-zero on failure so GitHub sends built-in workflow failure emails to the repository owner.
 - Note: GitHub scheduled workflows and `workflow_dispatch` on the default branch become active only after the workflow is merged to `main`.
 
 Deployment preparation (Render Free + Neon Free PostgreSQL; SQLite stays default locally and in tests):

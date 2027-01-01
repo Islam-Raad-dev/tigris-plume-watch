@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T5.3 (PR9: Final evaluation report and limitations, in simple Arabic for `OWNER`, numbers matching real script output)  | Status: IN PROGRESS
-- Last done step: Completed `T5.2` clean-clone reproduction in fresh `/tmp/tpw_clean_clone_t52` (zero local data/caches/env): `pip install -e ".[dev]"`, `cp .env.example .env`, `alembic upgrade head` (`0001`..`0005`), `ruff check .` clean, `pytest -v tests/test_config.py tests/test_db.py` (`23 passed in 8.82s`), live April 2026 sample ingest (`41/41` ERA5 rain days `0` gaps, `5` Sentinel-2 scenes `3` valid / `3` `b0_prep` alerts, transient S3 502 recovered via GDAL retries), `build_features.py` (`5` `f3_v1` rows), `run_eval.py` (`B0` `apr26_first=2026-04-05`, `B1` `apr26_first=2026-04-01`), `precompute_cache.py`, and live `uvicorn` serving `HTTP 200` across all 7 JSON `/api/v1` endpoints (`/health`, `/status`=`STALE`, `/observations`, `/rain`, `/eta`, `/geometry/river`, `/replay/april-2026`); documented exact steps in `README.md` and cleaned up `/tmp/tpw_clean_clone_t52`.
-- Next exact step (with command): Run `scripts/run_eval.py`, `scripts/run_g1_eval.py`, and `scripts/run_g2_rules_eval.py` against a temporary read-only copy of `data/tpw.db` in `/tmp`, verify every number directly from script output, and write `reports/final_evaluation_ar.md` in simple Arabic for the owner, then run a fresh independent pre-G3 leakage/claims reviewer (`AGENTS.md` §6) and open `PR9`.
-- Uncommitted or running: Committing `T5.2` on `develop`, then starting `T5.3`.
-- Waiting on owner: None right now; Gate G3 (`T5.5`) and `PR9` merge will wait for owner after `T5.3` and the fresh pre-G3 review finish.
+- Task: T5.5 (Gate G3: Owner approval to start frontend) | Status: WAITING FOR MERGE: PR #12
+- Last done step: Completed `T4.1` live closure (`2681465`, run `53187585411` `2m 18s` on `main`), `T5.1` (`d53fa9f`, 18 failure tests), `T5.2` (`4442fff`, fresh clean-clone reproduction in `/tmp/tpw_clean_clone_t52`), `T5.3` Arabic final evaluation & limitations report (`reports/final_evaluation_ar.md`, 100% exact parity verified against live re-runs of `run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py`), and fresh independent Pre-G3 leakage/claims audit (`0 CRITICAL`, `3 MAJOR`, `8 MINOR` all addressed + 2 regression tests added; `.venv/bin/ruff check .` clean, `openapi_identical: True`, `174 passed, 47 warnings in 135.89s`). Opened `PR #12` (`PR9`: `develop -> main`).
+- Next exact step (with command): Wait for owner to merge `PR #12` (`develop -> main`) and record explicit **Gate G3 (`T5.5`)** decision. After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, log G3 decision in `progress.md`/`docs/decisions.md`/`docs/journal.md`, and (only if G3 approved) write the separate Frontend PRD before writing any frontend code.
+- Uncommitted or running: Clean working tree once `T5.3` commits; `PR #12` open (`develop -> main`); **do not push to `develop` while PR #12 is open** (except owner-requested fixes).
+- Waiting on owner: (1) Review & merge `PR #12` (`develop -> main`); (2) Review `reports/final_evaluation_ar.md` and give explicit **Gate G3 (`T5.5`)** approval to begin frontend work. (`T5.4` 3 consecutive scheduled daily runs at `15:17 UTC` continue accumulating in parallel on `main`, `0/3` so far; `T3.3` public Render deploy stays postponed to final step per `ADR-019`.)
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -29,10 +29,11 @@
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
 | T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to final step per ADR-019) |
 | T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (PR #11 merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
-| T5.1 | DONE | 2027-01-01 | `d53fa9f` | PR9 |
-| T5.2 | DONE | 2027-01-01 | pending T5.2 commit | PR9 |
-| T5.3 | IN PROGRESS | 2027-01-01 | - | PR9 |
+| T5.1 | DONE | 2027-01-01 | `d53fa9f` | PR9 (`PR #12`) |
+| T5.2 | DONE | 2027-01-01 | `4442fff` | PR9 (`PR #12`) |
+| T5.3 | DONE | 2027-01-01 | `T5.3` (`PR #12`) | PR9 (`PR #12`) |
 | T5.4 | IN PROGRESS | 2027-01-01 | - | PR9 (parallel on `main`; `0/3` unattended scheduled runs so far) |
+| T5.5 | WAITING ON OWNER | 2027-01-01 | - | PR9 (`PR #12` — Gate G3 owner approval) |
 
 ## Available tools, skills & MCP servers (M0 / M5 verified)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`), `.venv/bin/ruff`, `.venv/bin/pytest`. `rg` is not installed (`grep` available).
@@ -57,6 +58,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T5.3 Arabic Final Evaluation Report & Independent Pre-G3 Review (`PR9` / `PR #12`) (2027-01-01)
+- Done: Verified live exact script parity (`run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py` against temp copy of `data/tpw.db` -> `EXACT`), wrote Arabic final evaluation & limitations report `reports/final_evaluation_ar.md`, ran fresh independent Pre-G3 leakage & claims reviewer (`0 CRITICAL`, `3 MAJOR`, `8 MINOR`, core causality/leakage/metrics/scope `VERIFIED_OK`), addressed all findings (UTC date normalization, `/api/v1/rain` default `today_utc` cap, `math.isfinite` rain guard, qualified `NORMAL`/preview boundaries in report/`README.md`/`ADR-020`, + 2 regression tests), and opened `PR #12` (`develop -> main`).
+- Files: `reports/final_evaluation_ar.md`, `src/tpw/api/services.py`, `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: Live eval script diff -> `EVAL_PARITY=EXACT`, `G1_PARITY=EXACT`, `G2_PARITY=EXACT`; `.venv/bin/ruff check .` -> `All checks passed!`; OpenAPI parity -> `openapi_identical: True`; `0` changes to locked `src/tpw/model/`, `src/tpw/process/`, `src/tpw/rules/`; `.venv/bin/pytest --no-header -rA --tb=short` -> `174 passed, 47 warnings in 135.89s`.
+- Problems / open: `WAITING FOR MERGE: PR #12` and owner **Gate G3 (`T5.5`)** decision before starting any frontend code. `T5.4` (`0/3` scheduled daily runs on `main`) accumulates in parallel; `T3.3` public deploy remains postponed to final step per `ADR-019`.
+
 ### T5.2 Clean-Clone Reproduction of Data Sample, Evaluation, & API (`PR9`) (2027-01-01)
 - Done: Updated `README.md` with explicit step-by-step clean-clone setup, real April 2026 sample reproduction (`ingest_rain.py` -> `reproduce_baseline.py` -> `ingest_sentinel2.py` -> `build_features.py` -> `run_eval.py` -> `precompute_cache.py` -> `uvicorn`), and full-archive note; executed the entire workflow end-to-end inside a fresh `git clone` at `/tmp/tpw_clean_clone_t52` (zero local data/caches/env) and cleaned up `/tmp/tpw_clean_clone_t52`.
 - Files: `README.md`, `progress.md`, `docs/journal.md`
@@ -184,3 +191,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 |---|---|---|
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
 | G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |
+| G3 | WAITING ON OWNER (`T5.5`): `PR #12` (`T5.1`–`T5.3` + independent Pre-G3 audit) open for merge and explicit approval to begin frontend | - |

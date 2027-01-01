@@ -18,7 +18,7 @@ Acceptance invariant: NONE of the failure scenarios yields a false `NORMAL`.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -807,3 +807,118 @@ def test_old_image_exact_stale_boundary_and_paused_pipeline_auto_stale_zero_ml(
     s_day45 = client.get("/api/v1/status").json()
     assert s_day45["state"] == "STALE"
     assert s_day45["image_age_days"] == 45
+
+
+# =============================================================================
+# 6. PRE-G3 AUDIT REGRESSION GUARDS (CAUSALITY, NON-FINITE RAIN, UTC DATES)
+# =============================================================================
+
+
+def test_rain_history_default_to_date_caps_at_today_utc_no_future_leakage(
+    tmp_path: Path,
+) -> None:
+    """Default /api/v1/rain to_date must never expose RainDay rows past today_utc."""
+    db_url = f"sqlite:///{tmp_path / 'rain_future_cap.db'}"
+    today = date(2027, 1, 1)
+    _seed_history(db_url, latest_scene_date=today, latest_rain_date=today)
+
+    # Inject a future rain row (e.g. from a test or backdated as-of query)
+    engine = create_db_engine(db_url)
+    sf = make_session_factory(engine)
+    with sf() as session:
+        session.add(
+            RainDay(
+                date=today + timedelta(days=3),
+                mm=150.0,
+                source=SOURCE_FORECAST,
+            )
+        )
+        session.commit()
+    engine.dispose()
+
+    app = create_app(
+        database_url=db_url,
+        preview_cache_dir=tmp_path / "api_preview",
+        today_fn=lambda: today,
+    )
+    client = TestClient(app)
+    resp = client.get("/api/v1/rain")
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["to_date"] == today.isoformat()
+    assert payload["days"]
+    assert all(item["date"] <= today.isoformat() for item in payload["days"])
+
+
+def test_non_finite_rain_rejected_and_non_utc_scene_timestamp_normalized_to_utc(
+    tmp_path: Path,
+) -> None:
+    """NaN/Inf rain fails visibly; +03:00 timestamps crossing UTC midnight stay causal."""
+    db_url = f"sqlite:///{tmp_path / 'nan_tz_guard.db'}"
+    as_of = date(2027, 1, 1)
+    _seed_history(
+        db_url,
+        latest_scene_date=as_of - timedelta(days=2),
+        latest_rain_date=as_of - timedelta(days=2),
+    )
+
+    def nan_archive(*, start_date: date, end_date: date, **_: Any) -> list[RainRecord]:
+        del end_date
+        return [RainRecord(date=start_date, mm=float("nan"), source=SOURCE_ARCHIVE)]
+
+    def inf_recent(*, past_days: int = 14, as_of_date: date | None = None, **_: Any) -> list[
+        RainRecord
+    ]:
+        del past_days
+        assert as_of_date is not None
+        return [RainRecord(date=as_of_date, mm=float("inf"), source=SOURCE_FORECAST)]
+
+    # 2027-01-02T01:30+03:00 == 2027-01-01T22:30Z (same UTC date as_of)
+    # 2027-01-02T05:00+03:00 == 2027-01-02T02:00Z (future UTC -> filtered out)
+    baghdad_tz = timezone(timedelta(hours=3))
+    same_utc_day_scene = SceneMetadata(
+        id="S2C_38SMB_20270101_TZ_L2A",
+        acquired_at=datetime(2027, 1, 2, 1, 30, tzinfo=baghdad_tz),
+        platform="sentinel-2c",
+        cloud=2.0,
+        orbit="R135",
+        assets={"green": "https://example.invalid/g.tif"},
+    )
+    future_utc_day_scene = SceneMetadata(
+        id="S2C_38SMB_20270102_FUTURE_L2A",
+        acquired_at=datetime(2027, 1, 2, 5, 0, tzinfo=baghdad_tz),
+        platform="sentinel-2c",
+        cloud=2.0,
+        orbit="R135",
+        assets={"green": "https://example.invalid/g.tif"},
+    )
+
+    def normal_dl(*, scene_id: str, cache_dir: Path, **_: Any) -> WindowCacheResult:
+        sdir = cache_dir / scene_id
+        paths = _write_raster_scene(sdir)
+        return WindowCacheResult(
+            scene_id=scene_id,
+            scene_dir=sdir,
+            band_paths=paths,
+            from_cache=False,
+        )
+
+    res = run_daily_pipeline(
+        db_url,
+        as_of_date=as_of,
+        include_previews=False,
+        scene_searcher=lambda **_: [same_utc_day_scene, future_utc_day_scene],
+        window_downloader=normal_dl,
+        rain_archive_fetcher=nan_archive,
+        rain_recent_fetcher=inf_recent,
+        rgb_fetcher=_fake_rgb,
+    )
+    assert res.ok is False
+    assert res.status == JOB_STATUS_PARTIAL_FAILURE
+    assert res.error_reason is not None
+    assert "rain_archive_empty" in res.error_reason
+    assert "rain_recent_empty" in res.error_reason
+    # Only the UTC-valid scene (2027-01-01T22:30:00Z) should be included; future UTC filtered out
+    assert res.counts["scenes_found"] == 1
+    # Never write a fresh NORMAL assessment on upstream failure
+    assert res.counts["assessment_written"] == 0

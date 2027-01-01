@@ -283,7 +283,12 @@ def _build_m1_dataframe(
     records: list[dict[str, Any]] = []
     for sc, f3 in scene_f3_pairs:
         is_valid, reject_reason = _resolve_scene_validity(sc.valid, sc.reject_reason, f3)
-        sc_date = sc.acquired_at.date()
+        acq_utc = (
+            sc.acquired_at.replace(tzinfo=UTC)
+            if sc.acquired_at.tzinfo is None
+            else sc.acquired_at.astimezone(UTC)
+        )
+        sc_date = acq_utc.date()
         f3_dict = f3 or {}
         dn_over_up = _safe_float(f3_dict.get("dn_over_up"))
         ndti_shift = _safe_float(f3_dict.get("ndti_shift"))
@@ -1001,7 +1006,9 @@ def compute_rain_history(
     """Return Hamrin daily rainfall with causal 17d rolling sums and availability summary."""
     explicit_to = to_date is not None
     if to_date is None:
-        latest_db_date = session.scalar(select(func.max(RainDay.date)))
+        latest_db_date = session.scalar(
+            select(func.max(RainDay.date)).where(RainDay.date <= today_utc)
+        )
         effective_to = latest_db_date if latest_db_date is not None else today_utc
     else:
         effective_to = to_date
