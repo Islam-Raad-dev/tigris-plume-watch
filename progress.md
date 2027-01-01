@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T5.2 (PR9: Clean-clone reproduction of data sample, evaluation, and API; README steps work)  | Status: IN PROGRESS
-- Last done step: Completed `T5.1` (`tests/test_failure_modes.py` — 18 end-to-end failure tests covering source down via real `httpx.MockTransport` 503 & preview 503, empty DB / empty & all-null Open-Meteo payloads, all 7 optical rejection modes incl. consecutive full-cloud sequences, 3x duplicate runs across `CHECK_NOW`/`WATCH`/`STALE` + duplicate failed runs + duplicate STAC granules, and exact 6d vs 7d `STALE` boundary + paused-pipeline zero-ML auto-`STALE`), fixed an all-`None` Open-Meteo rain-guard gap in `src/tpw/pipeline/daily.py`, and verified `.venv/bin/ruff check .` -> `All checks passed!`, `.venv/bin/pytest --no-header -rA --tb=short` -> `172 passed, 46 warnings in 168.42s`.
-- Next exact step (with command): Document exact clean-clone sample reproduction steps in `README.md`, execute a real clean `git clone` into a fresh `/tmp` directory, install deps, run `ruff` + `pytest`, ingest a real April 2026 sample, run `build_features.py` + `run_eval.py` + `precompute_cache.py`, boot `uvicorn`, and verify `/api/v1/{health,status,observations,rain,eta}` return HTTP 200.
-- Uncommitted or running: Committing `T5.1` on `develop`, then starting `T5.2`.
-- Waiting on owner: None right now; Gate G3 (`T5.5`) and `PR9` merge will wait for owner after `T5.1`–`T5.3` and the fresh pre-G3 review finish.
+- Task: T5.3 (PR9: Final evaluation report and limitations, in simple Arabic for `OWNER`, numbers matching real script output)  | Status: IN PROGRESS
+- Last done step: Completed `T5.2` clean-clone reproduction in fresh `/tmp/tpw_clean_clone_t52` (zero local data/caches/env): `pip install -e ".[dev]"`, `cp .env.example .env`, `alembic upgrade head` (`0001`..`0005`), `ruff check .` clean, `pytest -v tests/test_config.py tests/test_db.py` (`23 passed in 8.82s`), live April 2026 sample ingest (`41/41` ERA5 rain days `0` gaps, `5` Sentinel-2 scenes `3` valid / `3` `b0_prep` alerts, transient S3 502 recovered via GDAL retries), `build_features.py` (`5` `f3_v1` rows), `run_eval.py` (`B0` `apr26_first=2026-04-05`, `B1` `apr26_first=2026-04-01`), `precompute_cache.py`, and live `uvicorn` serving `HTTP 200` across all 7 JSON `/api/v1` endpoints (`/health`, `/status`=`STALE`, `/observations`, `/rain`, `/eta`, `/geometry/river`, `/replay/april-2026`); documented exact steps in `README.md` and cleaned up `/tmp/tpw_clean_clone_t52`.
+- Next exact step (with command): Run `scripts/run_eval.py`, `scripts/run_g1_eval.py`, and `scripts/run_g2_rules_eval.py` against a temporary read-only copy of `data/tpw.db` in `/tmp`, verify every number directly from script output, and write `reports/final_evaluation_ar.md` in simple Arabic for the owner, then run a fresh independent pre-G3 leakage/claims reviewer (`AGENTS.md` §6) and open `PR9`.
+- Uncommitted or running: Committing `T5.2` on `develop`, then starting `T5.3`.
+- Waiting on owner: None right now; Gate G3 (`T5.5`) and `PR9` merge will wait for owner after `T5.3` and the fresh pre-G3 review finish.
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -29,8 +29,9 @@
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
 | T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to final step per ADR-019) |
 | T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (PR #11 merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
-| T5.1 | DONE | 2027-01-01 | pending T5.1 commit | PR9 |
-| T5.2 | IN PROGRESS | 2027-01-01 | - | PR9 |
+| T5.1 | DONE | 2027-01-01 | `d53fa9f` | PR9 |
+| T5.2 | DONE | 2027-01-01 | pending T5.2 commit | PR9 |
+| T5.3 | IN PROGRESS | 2027-01-01 | - | PR9 |
 | T5.4 | IN PROGRESS | 2027-01-01 | - | PR9 (parallel on `main`; `0/3` unattended scheduled runs so far) |
 
 ## Available tools, skills & MCP servers (M0 / M5 verified)
@@ -56,6 +57,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T5.2 Clean-Clone Reproduction of Data Sample, Evaluation, & API (`PR9`) (2027-01-01)
+- Done: Updated `README.md` with explicit step-by-step clean-clone setup, real April 2026 sample reproduction (`ingest_rain.py` -> `reproduce_baseline.py` -> `ingest_sentinel2.py` -> `build_features.py` -> `run_eval.py` -> `precompute_cache.py` -> `uvicorn`), and full-archive note; executed the entire workflow end-to-end inside a fresh `git clone` at `/tmp/tpw_clean_clone_t52` (zero local data/caches/env) and cleaned up `/tmp/tpw_clean_clone_t52`.
+- Files: `README.md`, `progress.md`, `docs/journal.md`
+- Verified by: Clean clone `/tmp/tpw_clean_clone_t52` -> `pip install -e ".[dev]"`, `alembic upgrade head` (`0001`..`0005`), `ruff check .` clean, `pytest -v tests/test_config.py tests/test_db.py` (`23 passed in 8.82s`), `ingest_rain.py` (`41/41` ERA5 days, `0` gaps), `reproduce_baseline.py` (`5/5` scenes, `3` valid, `2` B0 alerts), `ingest_sentinel2.py` (`5/5` updated, transient S3 502 recovered via GDAL retries), `build_features.py` (`5` `f3_v1`, `3` valid, `3` `b0_prep`), `run_eval.py` (`B0` `2026-04-05`, `B1` `2026-04-01`), `precompute_cache.py`, live `uvicorn` `HTTP 200` on `/health`, `/status` (`STALE`), `/observations`, `/rain`, `/eta`, `/geometry/river`, `/replay/april-2026`.
+- Problems / open: First localhost check failed due to outbound sandbox HTTP proxy intercepting `127.0.0.1` + shell `cd` before `&` — resolved by bypassing proxy (`--noproxy '*'` / `trust_env=False`); transient S3 502 on `S2B_38SMB_20260407_1_L2A/SCL.tif` recovered automatically via GDAL retries. Proceeding to `T5.3`.
+
 ### T5.1 End-to-End Failure Tests (`PR9`, zero false `NORMAL`) (2027-01-01)
 - Done: Added dedicated 18-test failure suite `tests/test_failure_modes.py` verifying all 5 `tasks.md` T5.1 failure modes across HTTP ingestion, screening, F3, locked M1, F6–F9 rules, `run_daily_pipeline`, DB tables, precomputed snapshots, and `/api/v1` API (source down via `httpx.MockTransport` 503 & preview 503; empty DB & all-null Open-Meteo; all 7 optical rejections & consecutive full-cloud runs; 3x duplicate runs across `CHECK_NOW`/`WATCH`/`STALE`, duplicate failed runs & duplicate STAC granules; exact 6d/7d `STALE` boundary & paused-pipeline zero-ML auto-`STALE`). Hardened `src/tpw/pipeline/daily.py` so all-`None` Open-Meteo payloads raise `rain_*_empty` instead of passing silently.
 - Files: `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `progress.md`, `docs/journal.md`

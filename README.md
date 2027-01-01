@@ -19,19 +19,58 @@ It does not predict fish deaths, measure toxicity or oxygen, or replace water te
 ## Setup and commands
 Requires Python 3.11+.
 
+### 1. Clean-clone setup & offline checks
+
 ```bash
+git clone https://github.com/Islam-Raad-dev/tigris-plume-watch.git
+cd tigris-plume-watch
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env
 alembic upgrade head
-```
-
-Quality checks, processing, and evaluation:
-
-```bash
 ruff check .
 pytest -q
+```
+
+### 2. Clean-clone reproduction: real April 2026 data sample, evaluation & API
+Reproduces a real sample from free public sources (Open-Meteo ERA5 + Element 84 Earth Search Sentinel-2 COGs) into a fresh SQLite DB without any local-only files:
+
+```bash
+# 1) Fetch 41 days of Hamrin ERA5 rainfall covering the April 2026 event
+python scripts/ingest_rain.py --start 2026-03-01 --end 2026-04-10 --past-days 0
+
+# 2) Run frozen baseline B0 on April 1-10, 2026 Sentinel-2 scenes
+python scripts/reproduce_baseline.py --start 2026-04-01 --end 2026-04-10 --output-csv data/sample_b0.csv
+
+# 3) Add swir16 + scl bands incrementally and build canonical f3_v1 features
+python scripts/ingest_sentinel2.py --start 2026-04-01 --end 2026-04-10 --bands green red nir swir16 scl
+python scripts/build_features.py
+
+# 4) Run PRD P10 baseline evaluation harness (B0 & B1) on the sample
+python scripts/run_eval.py --output data/sample_eval.md
+
+# 5) Precompute API snapshots (omit --skip-previews to also cache native 10 m PNGs)
+python scripts/precompute_cache.py --as-of-date 2026-04-10 --skip-previews
+
+# 6) Start the read-only FastAPI server and verify endpoints
+uvicorn tpw.api.app:app --host 127.0.0.1 --port 8000
+# In another terminal:
+curl -fsS http://127.0.0.1:8000/api/v1/health
+curl -fsS http://127.0.0.1:8000/api/v1/status
+curl -fsS "http://127.0.0.1:8000/api/v1/observations?limit=5"
+curl -fsS "http://127.0.0.1:8000/api/v1/rain?from=2026-04-01&to=2026-04-10"
+curl -fsS http://127.0.0.1:8000/api/v1/eta
+curl -fsS http://127.0.0.1:8000/api/v1/geometry/river
+curl -fsS http://127.0.0.1:8000/api/v1/replay/april-2026
+```
+
+*Note:* On a small 2026-only sample (`< 10` prior valid scenes and `0` imported labels), `M1` logs an insufficient-history warning and `run_eval.py` reports `B0`/`B1` event-start dates with `0` labeled scenes.
+
+### 3. Full 2018–2026 archive & Gate G1/G2 evaluation commands
+Requires ingesting the full `2018-01-01..2026-12-26` Sentinel-2 + Open-Meteo archive (`~1,001` scenes, `~623 MB` local raster cache) and importing visual labels (`scripts/import_labels.py`):
+
+```bash
 python scripts/run_eval.py
 python scripts/run_screening.py
 python scripts/run_glint_experiment.py
@@ -42,7 +81,6 @@ python scripts/run_g2_rules_eval.py
 python scripts/export_openapi.py
 python scripts/precompute_cache.py --upgrade
 python scripts/run_daily_job.py --as-of-date 2027-01-01
-uvicorn tpw.api.app:app --reload
 ```
 
 Daily automation (GitHub Actions -> Neon PostgreSQL; `PRD.md` F12, `ADR-019`, `ADR-020`):
