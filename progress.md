@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T4.1 (PR8b: daily job with run log and operator failure notice, F12)  | Status: IN PROGRESS (stays IN PROGRESS until manual run on `main` passes)
-- Last done step: Implemented T4.1 stateless idempotent daily pipeline (`src/tpw/pipeline/daily.py`, `scripts/run_daily_job.py`, `JobRun` + migration `0005_add_job_run_table`, fingerprint-skipping & optional non-curated preview pruning in `src/tpw/db/precompute.py`, `.github/workflows/daily-pipeline.yml` at `15:17 UTC` + `workflow_dispatch`, `ADR-020`, `README.md`, `docs/journal.md`, and 14 new offline tests in `tests/test_daily_job.py`). Verified `.venv/bin/ruff check .` -> `All checks passed!`, `.venv/bin/pytest --no-header -rA --tb=short` -> `154 passed, 37 warnings in 73.26s`, single Alembic head `0005_add_job_run_table`, OpenAPI unchanged (`openapi_identical: True`), zero live Neon writes from this machine. WAITING FOR MERGE: PR #11 (`develop -> main`).
-- Next exact step (with command): Owner adds repository secret `TPW_DATABASE_URL`, merges PR #11 (`develop -> main`), triggers manual `Daily Monitoring Pipeline` workflow run on `main`, and verifies green run + `job_run` row in Neon to mark T4.1 `DONE`; after merge, sync `develop` with `git switch develop && git fetch origin && git merge --ff-only origin/main`.
-- Uncommitted or running: None after committing & opening PR #11 (`WAITING FOR MERGE: PR #11`). Do not push to `develop` while PR #11 is open.
-- Waiting on owner: WAITING FOR MERGE: PR #11 (`develop -> main`), adding `TPW_DATABASE_URL` in GitHub repository Actions secrets, and running the first manual `Daily Monitoring Pipeline` dispatch on `main` to verify T4.1 live against Neon.
+- Task: T5.5 (Gate G3: Owner approval to start frontend) | Status: WAITING FOR MERGE: PR #12
+- Last done step: Completed `T4.1` live closure (`2681465`, run `53187585411` `2m 18s` on `main`), `T5.1` (`d53fa9f`, 18 failure tests), `T5.2` (`4442fff`, fresh clean-clone reproduction in `/tmp/tpw_clean_clone_t52`), `T5.3` Arabic final evaluation & limitations report (`reports/final_evaluation_ar.md`, 100% exact parity verified against live re-runs of `run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py`), and fresh independent Pre-G3 leakage/claims audit (`0 CRITICAL`, `3 MAJOR`, `8 MINOR` all addressed + 2 regression tests added; `.venv/bin/ruff check .` clean, `openapi_identical: True`, `174 passed, 47 warnings in 135.89s`). Opened `PR #12` (`PR9`: `develop -> main`).
+- Next exact step (with command): Wait for owner to merge `PR #12` (`develop -> main`) and record explicit **Gate G3 (`T5.5`)** decision. After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, log G3 decision in `progress.md`/`docs/decisions.md`/`docs/journal.md`, and (only if G3 approved) write the separate Frontend PRD before writing any frontend code.
+- Uncommitted or running: Clean working tree once `T5.3` commits; `PR #12` open (`develop -> main`); **do not push to `develop` while PR #12 is open** (except owner-requested fixes).
+- Waiting on owner: (1) Review & merge `PR #12` (`develop -> main`); (2) Review `reports/final_evaluation_ar.md` and give explicit **Gate G3 (`T5.5`)** approval to begin frontend work. (`T5.4` 3 consecutive scheduled daily runs at `15:17 UTC` continue accumulating in parallel on `main`, `0/3` so far; `T3.3` public Render deploy stays postponed to final step per `ADR-019`.)
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -28,12 +28,17 @@
 | T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
 | T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to final step per ADR-019) |
-| T4.1 | IN PROGRESS | 2027-01-01 | pending PR #11 | PR8b (PR #11 open; stays IN PROGRESS until manual run on `main` passes) |
+| T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (PR #11 merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
+| T5.1 | DONE | 2027-01-01 | `d53fa9f` | PR9 (`PR #12`) |
+| T5.2 | DONE | 2027-01-01 | `4442fff` | PR9 (`PR #12`) |
+| T5.3 | DONE | 2027-01-01 | `T5.3` (`PR #12`) | PR9 (`PR #12`) |
+| T5.4 | IN PROGRESS | 2027-01-01 | - | PR9 (parallel on `main`; `0/3` unattended scheduled runs so far) |
+| T5.5 | WAITING ON OWNER | 2027-01-01 | - | PR9 (`PR #12` — Gate G3 owner approval) |
 
-## Available tools, skills & MCP servers (M0)
-- **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
+## Available tools, skills & MCP servers (M0 / M5 verified)
+- **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`), `.venv/bin/ruff`, `.venv/bin/pytest`. `rg` is not installed (`grep` available).
 - **MCP servers available (relevant)**: `context7_context7` (library docs for rasterio/FastAPI/scikit-learn), `parallel_parallel-search` (web docs/free-tier checks). No GitHub MCP server attached (use `git` + `gh`).
-- **Skills available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `context7-mcp`, `code-review`, `requesting-code-review`.
+- **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only fresh pre-G3 leakage/claims reviewer).
 
 ## Workspace inventory (T0.1)
 All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` are gitignored private research; **never commit or publish them**.
@@ -53,6 +58,30 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T5.3 Arabic Final Evaluation Report & Independent Pre-G3 Review (`PR9` / `PR #12`) (2027-01-01)
+- Done: Verified live exact script parity (`run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py` against temp copy of `data/tpw.db` -> `EXACT`), wrote Arabic final evaluation & limitations report `reports/final_evaluation_ar.md`, ran fresh independent Pre-G3 leakage & claims reviewer (`0 CRITICAL`, `3 MAJOR`, `8 MINOR`, core causality/leakage/metrics/scope `VERIFIED_OK`), addressed all findings (UTC date normalization, `/api/v1/rain` default `today_utc` cap, `math.isfinite` rain guard, qualified `NORMAL`/preview boundaries in report/`README.md`/`ADR-020`, + 2 regression tests), and opened `PR #12` (`develop -> main`).
+- Files: `reports/final_evaluation_ar.md`, `src/tpw/api/services.py`, `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: Live eval script diff -> `EVAL_PARITY=EXACT`, `G1_PARITY=EXACT`, `G2_PARITY=EXACT`; `.venv/bin/ruff check .` -> `All checks passed!`; OpenAPI parity -> `openapi_identical: True`; `0` changes to locked `src/tpw/model/`, `src/tpw/process/`, `src/tpw/rules/`; `.venv/bin/pytest --no-header -rA --tb=short` -> `174 passed, 47 warnings in 135.89s`.
+- Problems / open: `WAITING FOR MERGE: PR #12` and owner **Gate G3 (`T5.5`)** decision before starting any frontend code. `T5.4` (`0/3` scheduled daily runs on `main`) accumulates in parallel; `T3.3` public deploy remains postponed to final step per `ADR-019`.
+
+### T5.2 Clean-Clone Reproduction of Data Sample, Evaluation, & API (`PR9`) (2027-01-01)
+- Done: Updated `README.md` with explicit step-by-step clean-clone setup, real April 2026 sample reproduction (`ingest_rain.py` -> `reproduce_baseline.py` -> `ingest_sentinel2.py` -> `build_features.py` -> `run_eval.py` -> `precompute_cache.py` -> `uvicorn`), and full-archive note; executed the entire workflow end-to-end inside a fresh `git clone` at `/tmp/tpw_clean_clone_t52` (zero local data/caches/env) and cleaned up `/tmp/tpw_clean_clone_t52`.
+- Files: `README.md`, `progress.md`, `docs/journal.md`
+- Verified by: Clean clone `/tmp/tpw_clean_clone_t52` -> `pip install -e ".[dev]"`, `alembic upgrade head` (`0001`..`0005`), `ruff check .` clean, `pytest -v tests/test_config.py tests/test_db.py` (`23 passed in 8.82s`), `ingest_rain.py` (`41/41` ERA5 days, `0` gaps), `reproduce_baseline.py` (`5/5` scenes, `3` valid, `2` B0 alerts), `ingest_sentinel2.py` (`5/5` updated, transient S3 502 recovered via GDAL retries), `build_features.py` (`5` `f3_v1`, `3` valid, `3` `b0_prep`), `run_eval.py` (`B0` `2026-04-05`, `B1` `2026-04-01`), `precompute_cache.py`, live `uvicorn` `HTTP 200` on `/health`, `/status` (`STALE`), `/observations`, `/rain`, `/eta`, `/geometry/river`, `/replay/april-2026`.
+- Problems / open: First localhost check failed due to outbound sandbox HTTP proxy intercepting `127.0.0.1` + shell `cd` before `&` — resolved by bypassing proxy (`--noproxy '*'` / `trust_env=False`); transient S3 502 on `S2B_38SMB_20260407_1_L2A/SCL.tif` recovered automatically via GDAL retries. Proceeding to `T5.3`.
+
+### T5.1 End-to-End Failure Tests (`PR9`, zero false `NORMAL`) (2027-01-01)
+- Done: Added dedicated 18-test failure suite `tests/test_failure_modes.py` verifying all 5 `tasks.md` T5.1 failure modes across HTTP ingestion, screening, F3, locked M1, F6–F9 rules, `run_daily_pipeline`, DB tables, precomputed snapshots, and `/api/v1` API (source down via `httpx.MockTransport` 503 & preview 503; empty DB & all-null Open-Meteo; all 7 optical rejections & consecutive full-cloud runs; 3x duplicate runs across `CHECK_NOW`/`WATCH`/`STALE`, duplicate failed runs & duplicate STAC granules; exact 6d/7d `STALE` boundary & paused-pipeline zero-ML auto-`STALE`). Hardened `src/tpw/pipeline/daily.py` so all-`None` Open-Meteo payloads raise `rain_*_empty` instead of passing silently.
+- Files: `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `progress.md`, `docs/journal.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v tests/test_failure_modes.py` -> `18 passed`; full `.venv/bin/pytest --no-header -rA --tb=short` -> `172 passed, 46 warnings in 168.42s`. Zero false `NORMAL` in any failure scenario.
+- Problems / open: Caught real all-`None` Open-Meteo daily precipitation edge case during T5.1 audit and patched cleanly in `daily.py`. Proceeding to `T5.2`.
+
+### T4.1 Closure — Live Manual Run Verification on `main` & Branch Sync (2027-01-01)
+- Done: Synced `develop` via `git merge --ff-only origin/main` (`2c35742`, PR #11 merged), verified GitHub Actions live manual run `53187585411` (`Daily Monitoring Pipeline` on `main`, `2m 18s`, `conclusion=success`) against live Neon PostgreSQL, marked `T4.1` `DONE`, and recorded `T5.4` as `IN PROGRESS` (parallel scheduled runs on `main`, `0/3` yet).
+- Files: `progress.md`, `docs/journal.md`
+- Verified by: `gh run view 53187585411 --log` -> Alembic `0004_add_precomputed_tables -> 0005_add_job_run_table` applied on Neon, `rain_range=2026-12-03..2027-01-01` `30/30` (`archive_valid=25`, `forecast_valid=5`, `total_gaps=0`), `scenes_found=8` (`new=6`, `skipped_existing=2`, `valid=1`, `invalid_screened=5`, `failed=0`), `features_written=6`, `assessment_written=1` (`state=NORMAL`), `artifacts_written=2`/`skipped=1`, `previews_written=1` (`S2C_38SMB_20261231_0_L2A`, `943,492` B)/`skipped=10`/`pruned=1` (`S2A_38SMB_20261223_1_L2A`), password redacted (`***`).
+- Problems / open: Zero errors on live manual run. Live failure-email delivery on an actual workflow failure was not triggered during the passing run (verified offline via non-zero CLI exit + workflow contract test); `T5.4` needs 3 consecutive unattended scheduled runs on `main`.
+
 ### T4.1 Daily Job with Run Log & Operator Failure Notice (`PR8b`, F12) (2027-01-01)
 - Done: Confirmed `ADR-020` (GitHub Actions -> Neon via `TPW_DATABASE_URL`, `15:17 UTC` + `workflow_dispatch`, zero web-service or local-file dependency), added `JobRun` + migration `0005_add_job_run_table`, implemented stateless idempotent `src/tpw/pipeline/daily.py` + `scripts/run_daily_job.py` (anti-false-`NORMAL` guardrail, credential redaction, rain-before-F3 causality, historical `f3_v1` protection, non-zero exit for GitHub failure emails), added fingerprint reuse & non-curated preview pruning to `precompute.py`, created `.github/workflows/daily-pipeline.yml`, added 14 offline tests (`tests/test_daily_job.py`), and archived M0–M1 log entries to `docs/progress-archive.md`.
 - Files: `.github/workflows/daily-pipeline.yml`, `src/tpw/config.py`, `src/tpw/api/services.py`, `src/tpw/db/{__init__,models,migrate_data,precompute,migrations/versions/0005_add_job_run_table}.py`, `src/tpw/pipeline/{__init__,daily}.py`, `scripts/run_daily_job.py`, `tests/test_{config,db,daily_job}.py`, `README.md`, `docs/{decisions,journal,progress-archive}.md`, `progress.md`
@@ -162,3 +191,4 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 |---|---|---|
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
 | G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |
+| G3 | WAITING ON OWNER (`T5.5`): `PR #12` (`T5.1`–`T5.3` + independent Pre-G3 audit) open for merge and explicit approval to begin frontend | - |
