@@ -188,3 +188,20 @@ class PrecomputedPreview(Base):
     bounds_wgs84: Mapped[list[float]] = mapped_column(JSON, nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     rendered_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, default=utc_now)
+
+
+class JobRun(Base):
+    """Operational audit log for scheduled and manual daily pipeline runs (PRD F12, T4.1)."""
+
+    __tablename__ = "job_run"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    job_name: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    trigger: Mapped[str] = mapped_column(String(32), nullable=False)
+    as_of_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    assessment_state: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    counts: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    error_reason: Mapped[str | None] = mapped_column(String(1024), nullable=True)

@@ -18,6 +18,7 @@ from sqlalchemy.types import JSON
 from tpw.db.models import (
     Assessment,
     Feature,
+    JobRun,
     Label,
     ModelRun,
     PrecomputedArtifact,
@@ -39,6 +40,7 @@ COPY_TABLES: tuple[tuple[Table, int], ...] = (
     (Assessment.__table__, 200),
     (PrecomputedArtifact.__table__, 20),
     (PrecomputedPreview.__table__, 1),
+    (JobRun.__table__, 200),
 )
 
 

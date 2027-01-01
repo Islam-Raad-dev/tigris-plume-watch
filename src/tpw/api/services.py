@@ -117,7 +117,7 @@ def translate_reject_reason_ar(reject_reason: str | None) -> str | None:
         return None
     if cleaned in _REJECT_REASON_AR_MAP:
         return _REJECT_REASON_AR_MAP[cleaned]
-    if cleaned.startswith("ERR"):
+    if cleaned.startswith("ERR") or cleaned.startswith("ingest_error:"):
         return _REJECT_REASON_AR_MAP["ERR"]
     return "صورة غير صالحة بصرياً"
 

@@ -21,6 +21,7 @@ from tpw import config
         "tpw.rules",
         "tpw.api",
         "tpw.db",
+        "tpw.pipeline",
     ],
 )
 def test_package_layout_imports(module_name: str) -> None:

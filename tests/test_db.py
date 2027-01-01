@@ -19,6 +19,7 @@ from tpw.db.models import (
     Assessment,
     Base,
     Feature,
+    JobRun,
     Label,
     ModelRun,
     PrecomputedArtifact,
@@ -45,6 +46,7 @@ EXPECTED_TABLES = {
     "assessment",
     "precomputed_artifact",
     "precomputed_preview",
+    "job_run",
 }
 DROPPED_TELEGRAM_TABLES = {"subscriber", "alert"}
 
@@ -81,6 +83,18 @@ def test_upgrade_from_empty_creates_all_prd_p8_tables(tmp_path: Path) -> None:
         assert {"date", "state", "scene_id", "model_run_id", "reasons"}.issubset(
             {c["name"] for c in inspector.get_columns("assessment")}
         )
+        assert {
+            "id",
+            "job_name",
+            "trigger",
+            "as_of_date",
+            "started_at",
+            "finished_at",
+            "status",
+            "assessment_state",
+            "counts",
+            "error_reason",
+        }.issubset({c["name"] for c in inspector.get_columns("job_run")})
     finally:
         engine.dispose()
 
@@ -314,6 +328,7 @@ def test_postgres_neon_url_normalization_tls_and_alembic_percent_password() -> N
     assert "CREATE TABLE scene" in ddl_sql
     assert "CREATE TABLE precomputed_artifact" in ddl_sql
     assert "CREATE TABLE precomputed_preview" in ddl_sql
+    assert "CREATE TABLE job_run" in ddl_sql
     assert "BYTEA" in ddl_sql
     assert "DROP TABLE alert" in ddl_sql
 
@@ -402,6 +417,18 @@ def test_safe_sqlite_copy_is_readonly_idempotent_and_verifies_counts(tmp_path: P
                         resolution_m=10,
                         bounds_wgs84=[44.475, 33.19, 44.54, 33.255],
                         size_bytes=len(png_sample),
+                    ),
+                    JobRun(
+                        id="2026-04-05-sample",
+                        job_name="daily_pipeline",
+                        trigger="workflow_dispatch",
+                        as_of_date=date(2026, 4, 5),
+                        started_at=datetime(2026, 4, 5, 15, 17, tzinfo=UTC),
+                        finished_at=datetime(2026, 4, 5, 15, 17, 45, tzinfo=UTC),
+                        status="success",
+                        assessment_state="CHECK_NOW",
+                        counts={"scenes_found": 1, "scenes_new": 1},
+                        error_reason=None,
                     ),
                 ]
             )
