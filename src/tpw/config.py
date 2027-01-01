@@ -180,6 +180,20 @@ MODEL_MIN_DARKENING_RZ: float = 1.5
 DEFAULT_HTTP_TIMEOUT_SECONDS: float = 30.0
 DEFAULT_HTTP_MAX_RETRIES: int = 3
 
+# Daily automation pipeline defaults (origin: PRD P6 F12, ADR-019, ADR-020, T4.1)
+# - DAILY_CRON_UTC ("17 15 * * *" = 15:17 UTC / 18:17 Asia/Baghdad): all 1,001 historical
+#   Sentinel-2 overpasses over the confluence occurred 07:36-08:16 UTC; +7h gives ESA L2A
+#   and Earth Search STAC time to index same-day scenes while avoiding :00 cron congestion.
+# - Lookbacks cover Sentinel-2 revisit/indexing lag, Open-Meteo ERA5 ~5-day archive lag,
+#   and F6's 30-day (17d + 14d - 1) rain evaluation window while capping multi-week catch-up.
+DAILY_JOB_NAME: str = "daily_pipeline"
+DAILY_CRON_UTC: str = "17 15 * * *"
+DAILY_SCENE_LOOKBACK_DAYS: int = 14
+DAILY_MAX_CATCHUP_DAYS: int = 90
+DAILY_RAIN_ARCHIVE_LOOKBACK_DAYS: int = 30
+DAILY_RAIN_ARCHIVE_LAG_DAYS: int = 5
+DAILY_RAIN_RECENT_PAST_DAYS: int = 14
+
 # Active adopted model run ID (origin: ADR-011 Gate G1 owner adoption of M1)
 ACTIVE_MODEL_RUN_ID: str = "m1_iforest_v1"
 
