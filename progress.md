@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T4.1 (PR8b: daily job with run log and operator failure notice, F12)  | Status: IN PROGRESS (stays IN PROGRESS until manual run on `main` passes)
-- Last done step: Implemented T4.1 stateless idempotent daily pipeline (`src/tpw/pipeline/daily.py`, `scripts/run_daily_job.py`, `JobRun` + migration `0005_add_job_run_table`, fingerprint-skipping & optional non-curated preview pruning in `src/tpw/db/precompute.py`, `.github/workflows/daily-pipeline.yml` at `15:17 UTC` + `workflow_dispatch`, `ADR-020`, `README.md`, `docs/journal.md`, and 14 new offline tests in `tests/test_daily_job.py`). Verified `.venv/bin/ruff check .` -> `All checks passed!`, `.venv/bin/pytest --no-header -rA --tb=short` -> `154 passed, 37 warnings in 73.26s`, single Alembic head `0005_add_job_run_table`, OpenAPI unchanged (`openapi_identical: True`), zero live Neon writes from this machine. WAITING FOR MERGE: PR #11 (`develop -> main`).
-- Next exact step (with command): Owner adds repository secret `TPW_DATABASE_URL`, merges PR #11 (`develop -> main`), triggers manual `Daily Monitoring Pipeline` workflow run on `main`, and verifies green run + `job_run` row in Neon to mark T4.1 `DONE`; after merge, sync `develop` with `git switch develop && git fetch origin && git merge --ff-only origin/main`.
-- Uncommitted or running: None after committing & opening PR #11 (`WAITING FOR MERGE: PR #11`). Do not push to `develop` while PR #11 is open.
-- Waiting on owner: WAITING FOR MERGE: PR #11 (`develop -> main`), adding `TPW_DATABASE_URL` in GitHub repository Actions secrets, and running the first manual `Daily Monitoring Pipeline` dispatch on `main` to verify T4.1 live against Neon.
+- Task: T5.1 (PR9: Failure tests — source down, empty result, full cloud, duplicate run, old image; none yields a false `NORMAL`)  | Status: IN PROGRESS
+- Last done step: Synced `develop` via `git merge --ff-only origin/main` to `2c35742` (PR #11 merged), verified live manual GitHub Actions run `53187585411` (`Daily Monitoring Pipeline`, `workflow_dispatch` on `main`, `2m 18s`, `conclusion=success`, Neon migration `0004->0005` applied, `scenes_found=8`, `scenes_new=6`, `scenes_valid=1`, `scenes_invalid_screened=5`, `scenes_skipped_existing=2`, `rain_inserted=6`, `rain_gap_days_30d=0`, `state=NORMAL`, `previews_written=1` `S2C_38SMB_20261231_0_L2A`, `previews_pruned=1`, `artifacts_skipped=1`, password redacted), and officially marked `T4.1` `DONE`. `T5.4` (3 consecutive unattended scheduled runs) now accumulates in parallel on `main` (`0/3` scheduled runs yet).
+- Next exact step (with command): Implement comprehensive end-to-end failure test suite `tests/test_failure_modes.py` covering source down, empty result, full cloud, duplicate run, and old image across both `run_daily_pipeline` and all `/api/v1` endpoints, then run `.venv/bin/ruff check .` and `.venv/bin/pytest -v tests/test_failure_modes.py`.
+- Uncommitted or running: Closing T4.1 in `progress.md` and `docs/journal.md`, then proceeding sequentially through M5 (`T5.1` -> `T5.2` -> `T5.3` -> pre-G3 independent review -> `PR9`).
+- Waiting on owner: None right now; Gate G3 (`T5.5`) and `PR9` merge will wait for owner after `T5.1`–`T5.3` and the fresh pre-G3 review finish.
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -28,12 +28,14 @@
 | T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
 | T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to final step per ADR-019) |
-| T4.1 | IN PROGRESS | 2027-01-01 | pending PR #11 | PR8b (PR #11 open; stays IN PROGRESS until manual run on `main` passes) |
+| T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (PR #11 merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
+| T5.1 | IN PROGRESS | 2027-01-01 | - | PR9 |
+| T5.4 | IN PROGRESS | 2027-01-01 | - | PR9 (parallel on `main`; `0/3` unattended scheduled runs so far) |
 
-## Available tools, skills & MCP servers (M0)
-- **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`). `rg` is not installed (`grep` available).
+## Available tools, skills & MCP servers (M0 / M5 verified)
+- **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`), `.venv/bin/ruff`, `.venv/bin/pytest`. `rg` is not installed (`grep` available).
 - **MCP servers available (relevant)**: `context7_context7` (library docs for rasterio/FastAPI/scikit-learn), `parallel_parallel-search` (web docs/free-tier checks). No GitHub MCP server attached (use `git` + `gh`).
-- **Skills available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `context7-mcp`, `code-review`, `requesting-code-review`.
+- **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only fresh pre-G3 leakage/claims reviewer).
 
 ## Workspace inventory (T0.1)
 All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` are gitignored private research; **never commit or publish them**.
@@ -53,6 +55,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T4.1 Closure — Live Manual Run Verification on `main` & Branch Sync (2027-01-01)
+- Done: Synced `develop` via `git merge --ff-only origin/main` (`2c35742`, PR #11 merged), verified GitHub Actions live manual run `53187585411` (`Daily Monitoring Pipeline` on `main`, `2m 18s`, `conclusion=success`) against live Neon PostgreSQL, marked `T4.1` `DONE`, and recorded `T5.4` as `IN PROGRESS` (parallel scheduled runs on `main`, `0/3` yet).
+- Files: `progress.md`, `docs/journal.md`
+- Verified by: `gh run view 53187585411 --log` -> Alembic `0004_add_precomputed_tables -> 0005_add_job_run_table` applied on Neon, `rain_range=2026-12-03..2027-01-01` `30/30` (`archive_valid=25`, `forecast_valid=5`, `total_gaps=0`), `scenes_found=8` (`new=6`, `skipped_existing=2`, `valid=1`, `invalid_screened=5`, `failed=0`), `features_written=6`, `assessment_written=1` (`state=NORMAL`), `artifacts_written=2`/`skipped=1`, `previews_written=1` (`S2C_38SMB_20261231_0_L2A`, `943,492` B)/`skipped=10`/`pruned=1` (`S2A_38SMB_20261223_1_L2A`), password redacted (`***`).
+- Problems / open: Zero errors on live manual run. Live failure-email delivery on an actual workflow failure was not triggered during the passing run (verified offline via non-zero CLI exit + workflow contract test); `T5.4` needs 3 consecutive unattended scheduled runs on `main`.
+
 ### T4.1 Daily Job with Run Log & Operator Failure Notice (`PR8b`, F12) (2027-01-01)
 - Done: Confirmed `ADR-020` (GitHub Actions -> Neon via `TPW_DATABASE_URL`, `15:17 UTC` + `workflow_dispatch`, zero web-service or local-file dependency), added `JobRun` + migration `0005_add_job_run_table`, implemented stateless idempotent `src/tpw/pipeline/daily.py` + `scripts/run_daily_job.py` (anti-false-`NORMAL` guardrail, credential redaction, rain-before-F3 causality, historical `f3_v1` protection, non-zero exit for GitHub failure emails), added fingerprint reuse & non-curated preview pruning to `precompute.py`, created `.github/workflows/daily-pipeline.yml`, added 14 offline tests (`tests/test_daily_job.py`), and archived M0–M1 log entries to `docs/progress-archive.md`.
 - Files: `.github/workflows/daily-pipeline.yml`, `src/tpw/config.py`, `src/tpw/api/services.py`, `src/tpw/db/{__init__,models,migrate_data,precompute,migrations/versions/0005_add_job_run_table}.py`, `src/tpw/pipeline/{__init__,daily}.py`, `scripts/run_daily_job.py`, `tests/test_{config,db,daily_job}.py`, `README.md`, `docs/{decisions,journal,progress-archive}.md`, `progress.md`
