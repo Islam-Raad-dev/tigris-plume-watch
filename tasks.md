@@ -39,12 +39,12 @@ OmniCloudMask (MIT): try only if T2.2 leaves visible cloud errors, half a day.
 | T3.2 | API (P7) and April replay (F10) | T3.1 | Contract tests; OpenAPI exported | PR7b |
 | T3.3 | Choose free hosting and persistence (verify limits), Dockerfile, deploy skeleton (`OWNER` approves) | T3.2 | Public `/health` responds | PR8a |
 
-*Owner approved splitting `PR7` (`ADR-016`): `PR7a` covers `T3.1`, design export, API needs audit, `ADR-015` (Telegram removal), and `ADR-016` wording/scope decisions; `PR7b` covers `T3.2` API and April 2026 replay in a subsequent PR. Owner also approved splitting `PR8` (`ADR-018`): `PR8a` covers `T3.3` hosting/PostgreSQL/precomputation/Docker/deploy skeleton (`PR #9` `develop -> main` and `PR #10` `main -> release` merged; `T3.3` stays open in `progress.md` until public `/api/v1/health` responds `HTTP 200` and any hosting/deploy fix lands), while `PR8b` covers `T4.1` daily automation later.*
+*Owner approved splitting `PR7` (`ADR-016`): `PR7a` covers `T3.1`, design export, API needs audit, `ADR-015` (Telegram removal), and `ADR-016` wording/scope decisions; `PR7b` covers `T3.2` API and April 2026 replay in a subsequent PR. Owner also approved splitting `PR8` (`ADR-018`): `PR8a` covers `T3.3` hosting/PostgreSQL/precomputation/Docker/deploy skeleton (`PR #9` `develop -> main` and `PR #10` `main -> release` merged). Per `ADR-019` (`2027-01-01`), hosting stays Render Free + Neon (Railway and Back4app dropped), public deployment (the rest of `T3.3`, including Render card verification after checking current pricing/billing limits and verifying public `/api/v1/health` `HTTP 200`) is postponed to the final deployment step (`T3.3` stays open, not `DONE`), and `PR8b` (`T4.1` daily automation) may start before `T3.3` is closed.*
 
 ## M4 Daily automation (day 9)
 | ID | Task | Depends | Done when | PR |
 |---|---|---|---|---|
-| T4.1 | Daily job with run log and operator failure notice (F12) | T3.3 | Manual run passes | PR8b |
+| T4.1 | Daily job with run log and operator failure notice (F12); must not depend on public web service (plan: GitHub Actions writing to Neon; confirm in T4.1) | T3.2, Neon DB (`ADR-019`; may start before T3.3 closes) | Manual run passes | PR8b |
 
 ## M5 Backend verification (day 10, gate to frontend)
 | ID | Task | Depends | Done when | PR |
@@ -55,12 +55,14 @@ OmniCloudMask (MIT): try only if T2.2 leaves visible cloud errors, half a day.
 | T5.4 | Three consecutive unattended daily runs | T4.1 | F12 | PR9 |
 | T5.5 | **Gate G3** (`OWNER`): approve start of frontend | T5.1-T5.3 | Approval logged | PR9 |
 
+*Updated execution order (`ADR-019`, `2027-01-01`): `T4.1` (`PR8b`) -> `T5.1`–`T5.3` -> Gate G3 (`T5.5`) -> frontend -> final deployment (completing the postponed public deployment portion of `T3.3` on Render Free + Neon after checking current pricing and billing limits). `T5.4` daily runs accumulate in parallel once `T4.1` is merged to `main` (scheduled GitHub workflows run from `main`, per `AGENTS.md` §9). No frontend code starts before Gate G3 is approved.*
+
 ## Later (not in these tasks)
-Days 11-15 specialist Web UI and PWA (current website ships without alerts), 16 end-to-end testing, 17 final deploy, 18-20 presentation, demo video, buffer. Write a separate frontend PRD after G3. No app is built now; a dedicated farmer app comes later, after the website is finished and tested, using Firebase push notifications sent only after a responsible person approves (web push and WhatsApp are future options only; do not add any Firebase code, dependency, or database table now) (`ADR-015`, `ADR-016`).
+Days 11-15 specialist Web UI and PWA (current website ships without alerts), 16 end-to-end testing, 17 final deploy (including the postponed public deployment portion of `T3.3` on Render Free + Neon per `ADR-019`), 18-20 presentation, demo video, buffer. Write a separate frontend PRD after G3. No app is built now; a dedicated farmer app comes later, after the website is finished and tested, using Firebase push notifications sent only after a responsible person approves (web push and WhatsApp are future options only; do not add any Firebase code, dependency, or database table now) (`ADR-015`, `ADR-016`).
 
 ## Frontend: missing screens and states
 
-*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`–`ADR-018` & `docs/frontend_api_needs.md`. All missing UI states below will be built from `DESIGN.md` during post-Gate-G3 frontend work (no extra Stitch pass required now). Existing backend tasks and gates (`G1`–`G3`) above are unchanged; **no frontend code starts until Gate G3 is approved**.*
+*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`–`ADR-019` & `docs/frontend_api_needs.md`. All missing UI states below will be built from `DESIGN.md` during post-Gate-G3 frontend work (no extra Stitch pass required now). Backend task IDs, acceptance criteria, and gates (`G1`–`G3`) above are unchanged (with `T4.1` unblocked before `T3.3` closure per `ADR-019`); **no frontend code starts until Gate G3 is approved**.*
 
 | ID | Missing Screen or State | Verified Against `design/screens/` | Scope / Notes (`ADR-015`) |
 |---|---|---|---|
