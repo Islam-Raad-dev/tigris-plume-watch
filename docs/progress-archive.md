@@ -2,6 +2,30 @@
 
 Older task log entries moved from `progress.md` per `AGENTS.md` §8.
 
+### T2.4 Cross-river plume width F4 (2026-12-27)
+- Done: Implemented 10 perpendicular bank-to-bank transects across the island-free downstream Tigris reach (`rows 228..266`, `plume_width.py`, `scripts/run_plume_width.py`), added 6 synthetic-raster & persistence unit tests (`tests/test_plume_width.py`), persisted `1,001` `plume_width_t24` rows (`861` valid), updated `README.md` & `docs/journal.md`, and generated `reports/plume_width_t24.md` comparing Summer 2018 vs April 2026.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,plume_width}.py`, `scripts/run_plume_width.py`, `tests/test_plume_width.py`, `reports/plume_width_t24.md`, `README.md`, `docs/journal.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `68 passed`; `scripts/run_plume_width.py` -> `861/1001` valid; pre-2026 class medians order cleanly (`normal 0.000`, `narrow 0.443`, `wide 0.710`) with substantial scene-level overlap (`6/19` `narrow` >= `0.5729`, `9/16` `wide` <= `0.7500`, `2019-04-04` at `0.0417`; `5/82` `normal` vs `4/19` `narrow` in `[0.1181, 0.3030]`); Summer 2018 all-valid `0.259` / B0-alerts `0.550` vs April 2026 `wide` `0.789` (peak `1.000` Apr 4, `0.933` Apr 5).
+- Problems / open: Provisional AI labels only (ADR-005). Waiting on owner to merge PR #5.
+
+### T2.3 Glint correction experiment (2026-12-27)
+- Done: Implemented clean-room `swir_direct`, `swir_floor`, `hedley_swir`, `hedley_nir`, and asymmetric SWIR16 guard (`glint.py`, `scripts/run_glint_experiment.py`), evaluated all 6 arms + B0 via T2.1 harness across 1,001 scenes, persisted `glint_t23` features, logged ADR-008 (**KEEP** `hedley_swir` + `|delta_swir| <= 400`), updated `docs/journal.md`, and wrote `reports/glint_experiment_t23.md`.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,glint}.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `67 passed` (`7` in `test_glint.py`); `scripts/run_glint_experiment.py` -> non-event episodes `18` (`2.00/yr`, `-58.1%` vs B0 `43`, `-52.6%` vs T2.2 `38`), `0/21` labeled-`invalid` alerts, `wide` Mode A/B P/R `0.516/0.842` & `0.400/0.842`, `2026-04-05` stays strong alert (`dn/up=0.550`, `rz=4.146`, `dSWIR=-12.0`).
+- Problems / open: Raw `swir_direct` failed (`59` episodes, haze over-subtraction) — reported & rejected; `2026-04-30` (`dSWIR=+447`) flagged `SKIP_GLINT_ASYMMETRIC`.
+
+### T2.2 Water polygon and SCL screening (2026-12-27)
+- Done: Cached `scl.tif` & `swir16.tif` for all 999 scenes (`0` errors); added static pre-2026 WGS84 Tigris channel polygons, `((NDWI > 0.02) | (SCL == 6)) & scl_valid` water mask, corridor SCL (`>25%`) + surrounding-reach `SCL=3` cloud-shadow (`>10%`) checks (`screening.py`, `scripts/run_screening.py`), persisted `screen_t22` features, logged ADR-007 & `docs/journal.md`, and generated `reports/screening_t22.md`.
+- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,screening}.py`, `scripts/run_screening.py`, `tests/test_screening.py`, `reports/screening_t22.md`, `docs/{decisions,journal}.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `66 passed` (`9` new in `test_screening.py`); `scripts/run_screening.py` -> `valid=862/1001` (B0 `890`, `-28`), non-event episodes `38` (`4.22/yr`, B0 `43`), Apr 2026 first alert `2026-04-04` (`2026-04-05` measured in-channel `790 px`), `wide` Mode A P/R `0.425/0.895`, alerts on labeled `invalid` `6/21` (`0/6` cloud errors -> OmniCloudMask deferred).
+- Problems / open: All `6` remaining labeled-`invalid` alerts are `0.0-0.2%` cloud summer `R135` sunglint scenes (addressed in T2.3).
+
+### T2.1 PRD P10 evaluation harness for B0 and B1 (2026-12-26)
+- Done: Populated 3,282 Hamrin rain days (`total_gaps=0`) in `data/tpw.db`, built reusable PRD P10 evaluation harness (`eval.py` + `scripts/run_eval.py`, LOYO + past-only splits, dual `wide` metrics, `wide` date spread), logged ADR-006, and generated `reports/eval.md`.
+- Files: `src/tpw/config.py`, `src/tpw/model/{__init__,eval}.py`, `scripts/run_eval.py`, `tests/test_eval.py`, `reports/eval.md`, `docs/decisions.md`, `README.md`, `progress.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `46 passed`; `scripts/run_eval.py` -> B0: `43` non-event ep (`4.78/yr`), `wide` P/R `0.346/0.947` (excl. `uncertain`) & `0.225/0.947` (`uncertain` non-`wide`), Apr 2026 first alert `2026-04-05`; B1: `4` non-event ep (`0.44/yr`), `wide` P/R `0.273/0.158`, event start `2026-03-22`.
+- Problems / open: Provisional AI labels only (ADR-005) & single documented event (PRD P10). Waiting on owner to merge PR #4.
+
 ### T1.6 Import provisional AI labels, relabel agreement, and wide date spread (2026-12-26)
 - Done: Added migration `0002_add_label_source` (`label.source`, `label.notes`), updated `PRD.md` & `tasks.md` for provisional ADR-005 AI labels, implemented `labels.py` + `scripts/import_labels.py`, and imported 220 rows from `data/label_pack/labels_ai.csv` (`source=ai_consensus_5round`) into `data/tpw.db`.
 - Files: `PRD.md`, `tasks.md`, `src/tpw/db/models.py`, `src/tpw/db/migrations/versions/0002_add_label_source.py`, `src/tpw/process/{__init__,labels}.py`, `scripts/import_labels.py`, `tests/test_{db,labels_import}.py`, `reports/labels_summary.md`, `progress.md`

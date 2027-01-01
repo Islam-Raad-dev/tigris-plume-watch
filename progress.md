@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T5.5 (Gate G3: Owner approval to start frontend) | Status: WAITING FOR MERGE: PR #12
-- Last done step: Completed `T4.1` live closure (`2681465`, run `53187585411` `2m 18s` on `main`), `T5.1` (`d53fa9f`, 18 failure tests), `T5.2` (`4442fff`, fresh clean-clone reproduction in `/tmp/tpw_clean_clone_t52`), `T5.3` Arabic final evaluation & limitations report (`reports/final_evaluation_ar.md`, 100% exact parity verified against live re-runs of `run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py`), and fresh independent Pre-G3 leakage/claims audit (`0 CRITICAL`, `3 MAJOR`, `8 MINOR` all addressed + 2 regression tests added; `.venv/bin/ruff check .` clean, `openapi_identical: True`, `174 passed, 47 warnings in 135.89s`). Opened `PR #12` (`PR9`: `develop -> main`).
-- Next exact step (with command): Wait for owner to merge `PR #12` (`develop -> main`) and record explicit **Gate G3 (`T5.5`)** decision. After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, log G3 decision in `progress.md`/`docs/decisions.md`/`docs/journal.md`, and (only if G3 approved) write the separate Frontend PRD before writing any frontend code.
-- Uncommitted or running: Clean working tree once `T5.3` commits; `PR #12` open (`develop -> main`); **do not push to `develop` while PR #12 is open** (except owner-requested fixes).
-- Waiting on owner: (1) Review & merge `PR #12` (`develop -> main`); (2) Review `reports/final_evaluation_ar.md` and give explicit **Gate G3 (`T5.5`)** approval to begin frontend work. (`T5.4` 3 consecutive scheduled daily runs at `15:17 UTC` continue accumulating in parallel on `main`, `0/3` so far; `T3.3` public Render deploy stays postponed to final step per `ADR-019`.)
+- Task: T5.5 (Gate G3 Approved — Backend & Modeling Formally Closed) | Status: WAITING FOR MERGE: PR #13
+- Last done step: Synced `develop` via `git merge --ff-only origin/main` (`3567882`, `PR #12` merged with green CI), verified all Backend & Modeling tasks/deliverables (`T0.1`–`T5.3`, `T5.5`) complete with zero gaps, recorded owner's explicit **Gate G3 (`T5.5`)** approval and Backend & Modeling closure (`ADR-021`) across `docs/decisions.md`, `tasks.md`, `progress.md`, `docs/progress-archive.md`, and `docs/journal.md` (zero code/frontend changes), verified lint/tests, and opened docs-only `PR #13` (`develop -> main`).
+- Next exact step (with command): Wait for owner to merge `PR #13` (`develop -> main`) and give explicit start signal for the **Frontend** phase. After merge & start signal: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin the Frontend phase by writing the separate **Frontend PRD** before writing any frontend UI code (followed later by **Final Deployment** closing postponed `T3.3` public Render deploy per `ADR-019`).
+- Uncommitted or running: Clean working tree once `T5.5` closure commits; `PR #13` open (`develop -> main`); **do not push to `develop` while PR #13 is open** and **do not write frontend code yet**.
+- Waiting on owner: (1) Review & merge `PR #13` (`develop -> main`); (2) Give the explicit start signal to begin the **Frontend** phase (starting with the separate Frontend PRD). *(Remaining work after Backend & Modeling closure: Frontend -> Final Deployment; `T5.4` 3 scheduled daily runs on `main` continue accumulating in parallel [`0/3` so far], and `T3.3` public Render deploy stays postponed to Final Deployment per `ADR-019`.)*
 
 ## Board
 | Task | Status | Date | Commit | PR |
@@ -27,13 +27,13 @@
 | T2.6 | DONE | 2026-12-27 | `PR6` | PR6 |
 | T3.1 | DONE | 2026-12-27 | `3079dc0` | PR7a |
 | T3.2 | DONE | 2026-12-28 | `c3ca8ef` | PR7b |
-| T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to final step per ADR-019) |
+| T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (PR #9, PR #10 merged; public deploy postponed to Final Deployment per ADR-019) |
 | T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (PR #11 merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
-| T5.1 | DONE | 2027-01-01 | `d53fa9f` | PR9 (`PR #12`) |
-| T5.2 | DONE | 2027-01-01 | `4442fff` | PR9 (`PR #12`) |
-| T5.3 | DONE | 2027-01-01 | `T5.3` (`PR #12`) | PR9 (`PR #12`) |
-| T5.4 | IN PROGRESS | 2027-01-01 | - | PR9 (parallel on `main`; `0/3` unattended scheduled runs so far) |
-| T5.5 | WAITING ON OWNER | 2027-01-01 | - | PR9 (`PR #12` — Gate G3 owner approval) |
+| T5.1 | DONE | 2027-01-01 | `d53fa9f` | PR9 (`PR #12`, merged `3567882`) |
+| T5.2 | DONE | 2027-01-01 | `4442fff` | PR9 (`PR #12`, merged `3567882`) |
+| T5.3 | DONE | 2027-01-01 | `0ee0574` | PR9 (`PR #12`, merged `3567882`) |
+| T5.4 | IN PROGRESS | 2027-01-01 | - | Parallel on `main` (`0/3` unattended scheduled runs so far; first due `2027-01-02 15:17 UTC`) |
+| T5.5 | DONE | 2027-01-01 | `ADR-021` (`PR #13`) | Gate G3 APPROVED by owner; Backend & Modeling formally closed |
 
 ## Available tools, skills & MCP servers (M0 / M5 verified)
 - **CLI tools verified**: `python3` (3.12.3), `uv`, `git`, `gh` (logged in as `Islam-Raad-dev`, scopes `repo`, `workflow`), `.venv/bin/ruff`, `.venv/bin/pytest`. `rg` is not installed (`grep` available).
@@ -58,6 +58,12 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - `feasibility/.venv/`: Isolated old venv; do not reuse directly (create project root `.venv` from `pyproject.toml`).
 
 ## Log (newest first, max 6 lines per task)
+### T5.5 Gate G3 Owner Approval & Formal Closure of Backend & Modeling Phase (`PR #13`) (2027-01-01)
+- Done: Fast-forwarded `develop` to `origin/main` (`3567882`, `PR #12` merged with green CI), audited all Backend & Modeling deliverables (`T0.1`–`T5.3`, `T5.5`, `src/tpw/*`, `scripts/*`, `tests/*`, `reports/*`, `docs/openapi.json`, `.github/workflows/*`) with zero missing items, recorded owner's explicit **Gate G3 (`T5.5`)** approval and formal Backend & Modeling closure (`ADR-021`), archived `T2.1`–`T2.4` log entries to `docs/progress-archive.md`, and opened docs-only `PR #13` (`develop -> main`). Zero code or frontend files touched.
+- Files: `docs/decisions.md`, `tasks.md`, `progress.md`, `docs/progress-archive.md`, `docs/journal.md`
+- Verified by: `git merge --ff-only origin/main` -> `3567882`; `gh run list --workflow daily-pipeline.yml` -> live manual run `53187585411` `success` (`2m 18s`), `0/3` scheduled runs yet; `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `174` passed (`[100%]`, `47` upstream warnings, exit `0`); `git diff --stat 3567882..HEAD` -> docs-only (`5` files, `0` code/frontend changes).
+- Problems / open: `WAITING FOR MERGE: PR #13` and owner's explicit start signal to begin the **Frontend** phase (separate Frontend PRD first -> specialist Web UI/PWA without alerts -> **Final Deployment** closing postponed `T3.3` public Render deploy per `ADR-019`; `T5.4` continues accumulating in parallel on `main`).
+
 ### T5.3 Arabic Final Evaluation Report & Independent Pre-G3 Review (`PR9` / `PR #12`) (2027-01-01)
 - Done: Verified live exact script parity (`run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py` against temp copy of `data/tpw.db` -> `EXACT`), wrote Arabic final evaluation & limitations report `reports/final_evaluation_ar.md`, ran fresh independent Pre-G3 leakage & claims reviewer (`0 CRITICAL`, `3 MAJOR`, `8 MINOR`, core causality/leakage/metrics/scope `VERIFIED_OK`), addressed all findings (UTC date normalization, `/api/v1/rain` default `today_utc` cap, `math.isfinite` rain guard, qualified `NORMAL`/preview boundaries in report/`README.md`/`ADR-020`, + 2 regression tests), and opened `PR #12` (`develop -> main`).
 - Files: `reports/final_evaluation_ar.md`, `src/tpw/api/services.py`, `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
@@ -160,35 +166,11 @@ All files under `feasibility/`, `COMPETITOR_REPORT.md`, and `RESEARCH_LOG.md` ar
 - Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `77 passed` (incl. causal rain mutation, LOYO boundary & test-fold mutation, past-only future-mutation, brightening guard, G1 criteria tests); committed (`91242ae`) strictly before running `2026`.
 - Problems / open: Raw 9-feature `IsolationForest` (`M1_raw_f3`) isolated seasonal/stage outliers (`3/13` pre-2026 `wide`) — kept as failure ablation and replaced with directional positive-tail features + training-fold `rz >= 1.5`.
 
-### T2.4 Cross-river plume width F4 (2026-12-27)
-- Done: Implemented 10 perpendicular bank-to-bank transects across the island-free downstream Tigris reach (`rows 228..266`, `plume_width.py`, `scripts/run_plume_width.py`), added 6 synthetic-raster & persistence unit tests (`tests/test_plume_width.py`), persisted `1,001` `plume_width_t24` rows (`861` valid), updated `README.md` & `docs/journal.md`, and generated `reports/plume_width_t24.md` comparing Summer 2018 vs April 2026.
-- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,plume_width}.py`, `scripts/run_plume_width.py`, `tests/test_plume_width.py`, `reports/plume_width_t24.md`, `README.md`, `docs/journal.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `68 passed`; `scripts/run_plume_width.py` -> `861/1001` valid; pre-2026 class medians order cleanly (`normal 0.000`, `narrow 0.443`, `wide 0.710`) with substantial scene-level overlap (`6/19` `narrow` >= `0.5729`, `9/16` `wide` <= `0.7500`, `2019-04-04` at `0.0417`; `5/82` `normal` vs `4/19` `narrow` in `[0.1181, 0.3030]`); Summer 2018 all-valid `0.259` / B0-alerts `0.550` vs April 2026 `wide` `0.789` (peak `1.000` Apr 4, `0.933` Apr 5).
-- Problems / open: Provisional AI labels only (ADR-005). Waiting on owner to merge PR #5.
-
-### T2.3 Glint correction experiment (2026-12-27)
-- Done: Implemented clean-room `swir_direct`, `swir_floor`, `hedley_swir`, `hedley_nir`, and asymmetric SWIR16 guard (`glint.py`, `scripts/run_glint_experiment.py`), evaluated all 6 arms + B0 via T2.1 harness across 1,001 scenes, persisted `glint_t23` features, logged ADR-008 (**KEEP** `hedley_swir` + `|delta_swir| <= 400`), updated `docs/journal.md`, and wrote `reports/glint_experiment_t23.md`.
-- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,glint}.py`, `scripts/run_glint_experiment.py`, `tests/test_glint.py`, `reports/glint_experiment_t23.md`, `docs/{decisions,journal}.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `67 passed` (`7` in `test_glint.py`); `scripts/run_glint_experiment.py` -> non-event episodes `18` (`2.00/yr`, `-58.1%` vs B0 `43`, `-52.6%` vs T2.2 `38`), `0/21` labeled-`invalid` alerts, `wide` Mode A/B P/R `0.516/0.842` & `0.400/0.842`, `2026-04-05` stays strong alert (`dn/up=0.550`, `rz=4.146`, `dSWIR=-12.0`).
-- Problems / open: Raw `swir_direct` failed (`59` episodes, haze over-subtraction) — reported & rejected; `2026-04-30` (`dSWIR=+447`) flagged `SKIP_GLINT_ASYMMETRIC`.
-
-### T2.2 Water polygon and SCL screening (2026-12-27)
-- Done: Cached `scl.tif` & `swir16.tif` for all 999 scenes (`0` errors); added static pre-2026 WGS84 Tigris channel polygons, `((NDWI > 0.02) | (SCL == 6)) & scl_valid` water mask, corridor SCL (`>25%`) + surrounding-reach `SCL=3` cloud-shadow (`>10%`) checks (`screening.py`, `scripts/run_screening.py`), persisted `screen_t22` features, logged ADR-007 & `docs/journal.md`, and generated `reports/screening_t22.md`.
-- Files: `src/tpw/config.py`, `src/tpw/process/{__init__,screening}.py`, `scripts/run_screening.py`, `tests/test_screening.py`, `reports/screening_t22.md`, `docs/{decisions,journal}.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `66 passed` (`9` new in `test_screening.py`); `scripts/run_screening.py` -> `valid=862/1001` (B0 `890`, `-28`), non-event episodes `38` (`4.22/yr`, B0 `43`), Apr 2026 first alert `2026-04-04` (`2026-04-05` measured in-channel `790 px`), `wide` Mode A P/R `0.425/0.895`, alerts on labeled `invalid` `6/21` (`0/6` cloud errors -> OmniCloudMask deferred).
-- Problems / open: All `6` remaining labeled-`invalid` alerts are `0.0-0.2%` cloud summer `R135` sunglint scenes (addressed in T2.3).
-
-### T2.1 PRD P10 evaluation harness for B0 and B1 (2026-12-26)
-- Done: Populated 3,282 Hamrin rain days (`total_gaps=0`) in `data/tpw.db`, built reusable PRD P10 evaluation harness (`eval.py` + `scripts/run_eval.py`, LOYO + past-only splits, dual `wide` metrics, `wide` date spread), logged ADR-006, and generated `reports/eval.md`.
-- Files: `src/tpw/config.py`, `src/tpw/model/{__init__,eval}.py`, `scripts/run_eval.py`, `tests/test_eval.py`, `reports/eval.md`, `docs/decisions.md`, `README.md`, `progress.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v` -> `46 passed`; `scripts/run_eval.py` -> B0: `43` non-event ep (`4.78/yr`), `wide` P/R `0.346/0.947` (excl. `uncertain`) & `0.225/0.947` (`uncertain` non-`wide`), Apr 2026 first alert `2026-04-05`; B1: `4` non-event ep (`0.44/yr`), `wide` P/R `0.273/0.158`, event start `2026-03-22`.
-- Problems / open: Provisional AI labels only (ADR-005) & single documented event (PRD P10). Waiting on owner to merge PR #4.
-
-*Older entries (`T0.1`–`T1.6`) archived in `docs/progress-archive.md` per `AGENTS.md` §8.*
+*Older entries (`T0.1`–`T2.4`) archived in `docs/progress-archive.md` per `AGENTS.md` §8.*
 
 ## Gates
 | Gate | Decision | Date |
 |---|---|---|
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
 | G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |
-| G3 | WAITING ON OWNER (`T5.5`): `PR #12` (`T5.1`–`T5.3` + independent Pre-G3 audit) open for merge and explicit approval to begin frontend | - |
+| G3 | APPROVED by owner (`T5.5`, `ADR-021`): `reports/final_evaluation_ar.md` reviewed, `PR #12` (`3567882`) merged to `main`, Backend & Modeling phase formally closed; remaining scope = Frontend (separate Frontend PRD first, on owner's start signal after `PR #13` merge) -> Final Deployment (`T3.3` public Render deploy; `T5.4` continuing in parallel on `main`) | 2027-01-01 |

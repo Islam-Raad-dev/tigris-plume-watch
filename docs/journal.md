@@ -899,3 +899,26 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** Initial draft of `reports/final_evaluation_ar.md` omitted the `ADR-005` `20/20` inflated within-context duplicate comparison and used slightly unqualified `"0 false NORMAL"` wording — caught by the fresh Pre-G3 reviewer and corrected prior to commit.
 - **Anomalies and limitations:** `T5.4` (`3` consecutive unattended scheduled daily runs at `15:17 UTC` on `main`) is still `0/3` (runs automatically in parallel on `main`); live GitHub Actions failure email delivery has not been triggered on a failing live run yet; `T3.3` public Render deployment remains postponed to the final step per `ADR-019`. Gate G3 (`T5.5`) awaits owner approval.
 - **Plain Arabic sentence (for a non-specialist):** أعددنا التقرير النهائي للتقييم والقيود بالعربية بأرقام مطابقة تماماً لمخرجات البرنامج، وأجرينا مراجعة مستقلة قبل بوابة الاعتماد الثالثة للتأكد من عدم وجود تسريب للبيانات أو ادعاءات غير مدعومة، وفتحنا طلب الدمج بانتظار موافقة صاحب المشروع لبدء الواجهة.
+
+---
+
+### T5.5 — Gate G3 Owner Approval (`ADR-021`) & Formal Closure of Backend & Modeling Phase (`PR #13`) (2027-01-01)
+- **What was done:**
+  - Synced `develop` via `git merge --ff-only origin/main` (`3567882`, `PR #12` merged with green CI).
+  - Audited all Backend & Modeling tasks and repository deliverables (`T0.1`–`T5.3`, `T5.5`, `src/tpw/*`, `scripts/*`, `tests/*`, `reports/*`, `docs/openapi.json`, `.github/workflows/{ci,daily-pipeline}.yml`) and confirmed zero missing items, zero frontend code written, and zero locked-file changes.
+  - Recorded `ADR-021` in `docs/decisions.md` (append-only), updated `tasks.md`, `progress.md` (archiving `T2.1`–`T2.4` to `docs/progress-archive.md` to keep `progress.md` under 200 lines), and appended this entry to `docs/journal.md` to formally log owner's explicit **Gate G3 (`T5.5`)** approval and closure of the Backend & Modeling phase.
+  - Verified `.venv/bin/ruff check .` and `.venv/bin/pytest -q` cleanly on `develop`, committed docs-only changes, pushed `origin develop`, and opened `PR #13` (`develop -> main`), stopping strictly before writing any frontend code.
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** `T5.4` (three consecutive unattended scheduled daily runs at `15:17 UTC` on `main`) currently sits at `0/3` because the first scheduled trigger is due on `2027-01-02 15:17 UTC` (only the manual `workflow_dispatch` run `53187585411` has executed so far); `T3.3` remains `IN PROGRESS` solely for the postponed public Render deployment per `ADR-019`. Both are tracked transparently without claiming premature completion.
+- **Decisions & reasons:**
+
+#### Decision: Gate G3 (`T5.5`) Approved & Backend/Modeling Phase Formally Closed (`ADR-021`)
+- **Date:** 2027-01-01
+- **What was decided and by whom:** Owner (`Islam`), after reviewing `reports/final_evaluation_ar.md` and merging `PR #12` (`3567882`), explicitly approved **Gate G3 (`T5.5`)** and declared the **Backend & Modeling** phase formally closed, instructing a docs-only closure PR (`PR #13`) before any frontend work begins.
+- **Why:** All backend, data, modeling (`M1`, Gate G1), operational rules (`Option A` & Arabic templates, Gate G2), read-only `/api/v1` API, live Neon daily automation (`T4.1`), failure tests (`T5.1`), clean-clone reproduction (`T5.2`), Arabic final evaluation report (`T5.3`), and fresh independent Pre-G3 audit are complete, verified, and merged on `main`.
+- **Alternatives:** Combining Gate G3 closure docs with the start of frontend implementation in one PR (rejected per owner instruction to stop cleanly after merging `PR #13` and await the explicit frontend start signal); marking `T3.3` or `T5.4` `DONE` early (rejected per `AGENTS.md` §4).
+- **Key numbers:** `PR #12` merged commit `3567882` (CI `531924...` passed); `T0.1`–`T5.3` & `T5.5` all `DONE`; `T3.3` public deploy postponed to Final Deployment (`ADR-019`); `T5.4` scheduled runs `0/3` (accumulating in parallel on `main`); `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `174` passed (`[100%]`, `47` upstream warnings, exit `0`); docs-only diff (`5` files, `0` code/frontend files touched).
+- **Problems:** None recorded.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** Remaining work after this closure PR consists strictly of **Frontend** (separate Frontend PRD first -> specialist Web UI/PWA without alerts per `DESIGN.md` & `ADR-015`–`ADR-017`, starting only on owner's signal after `PR #13` merge) followed by **Final Deployment** (closing postponed `T3.3` public Render deploy after pricing/bandwidth checks), while `T5.4` runs daily in parallel on `main`.
+- **Plain Arabic sentence (for a non-specialist):** وافق صاحب المشروع رسمياً على اجتياز البوابة الثالثة وإغلاق مرحلة النظام الخلفي والنمذجة بالكامل بعد مراجعة التقرير النهائي، ولم يتبقَّ الآن سوى مرحلة الواجهة الأمامية ثم النشر النهائي.
