@@ -1,16 +1,16 @@
 # Progress
 ## Resume here
-- Task: F0.1 (Phase F0: Audit — PR 1) | Status: IN PROGRESS
-- Last done step: Verified `PR #13` (`T5.5` / Gate G3 approval) merged on GitHub (`f0b2b5f`, `2027-01-01T20:23:58Z`), synced `develop` via `git merge --ff-only origin/main`, verified backend status (`T0.1`–`T5.3` & `T5.5` DONE; `T3.3` postponed public deploy & `T5.4` `0/3` scheduled runs remain `IN PROGRESS` per `ADR-019`/`ADR-021`), recorded Frontend Phase Start & default stack (`ADR-022`), linked `FRONTEND_PRD.md` and `FRONTEND_TASKS.md` from `PRD.md` and `tasks.md`, and archived `T2.5`–`T3.2` log entries to `docs/progress-archive.md`.
-- Next exact step (with command): Commit Frontend Phase Start docs (`FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `PRD.md`, `tasks.md`, `docs/decisions.md`, `docs/journal.md`, `progress.md`, `docs/progress-archive.md`), then run `F0.1`: `.venv/bin/ruff check .`, `.venv/bin/pytest -q`, OpenAPI parity check, and local `uvicorn` API verification across all `/api/v1` endpoints.
-- Uncommitted or running: Docs-only Frontend Phase Start changes ready to commit on `develop`; zero frontend code written yet.
-- Waiting on owner: None until Phase F0 PR (`PR #14`, `develop -> main`) and any `F0.2` audit gaps are presented.
+- Task: F0.2 (Phase F0: Audit — PR 1) | Status: IN PROGRESS
+- Last done step: Completed `F0.1` — read all `FRONTEND_PRD.md` §0 sources (`docs/decisions.md`, `FRONTEND_PRD.md`, `src/tpw/api/*`, `src/tpw/rules/*`, `src/tpw/config.py`, `docs/openapi.json`, `DESIGN.md`, `design/tailwind.config.js`, all `22` `design/screens/` HTML files, `docs/frontend_api_needs.md`, `tasks.md` `FE-01`..`FE-13`), ran `.venv/bin/ruff check .` + `.venv/bin/pytest -q` (`174` passed across `18` test files), verified `docs/openapi.json` (`60,509` bytes, `2,313` lines, `9` paths, `22` schemas, `openapi_identical_to_live_app=True`), and verified live local `uvicorn` on all `9` `/api/v1` endpoints + CORS + structured errors.
+- Next exact step (with command): Write `reports/frontend_audit.md` (`F0.2`), update `FRONTEND_TASKS.md`/`progress.md`/`docs/journal.md`, commit `F0.2`, push `develop`, and open Phase F0 PR (`PR #14`, `develop -> main`), then stop and wait for owner merge and any gap/conflict decisions.
+- Uncommitted or running: `F0.1` updates ready to commit on `develop`.
+- Waiting on owner: None until Phase F0 PR (`PR #14`) and `reports/frontend_audit.md` are opened.
 
 ## Frontend Board (`FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
-| F0.1 | IN PROGRESS | 2027-01-02 | - | F0 (PR #14) |
-| F0.2 | TODO | - | - | F0 (PR #14) |
+| F0.1 | DONE | 2027-01-02 | pending (`F0.1`) | F0 (PR #14) |
+| F0.2 | IN PROGRESS | 2027-01-02 | - | F0 (PR #14) |
 | F1.1 | TODO | - | - | F1 |
 | F1.2 | TODO | - | - | F1 |
 | F1.3 | TODO | - | - | F1 |
@@ -49,6 +49,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F0.1 Read All PRD §0 Sources, Run Backend Tests, & Verify Local API (2027-01-02)
+- Done: Read all `FRONTEND_PRD.md` §0 sources (`docs/decisions.md`, `FRONTEND_PRD.md`, `src/tpw/api/{app,schemas,services,preview}.py`, `src/tpw/rules/*`, `src/tpw/config.py`, `docs/openapi.json`, `DESIGN.md`, `design/tailwind.config.js`, all `22` `design/screens/` HTML exports, `docs/frontend_api_needs.md`, `tasks.md` `FE-01`..`FE-13`), ran full backend lint/tests, verified OpenAPI schema parity, and exercised all `9` `/api/v1` endpoints + CORS + error responses against local `uvicorn` on `data/tpw.db` (zero DB/cache writes).
+- Files: `FRONTEND_TASKS.md`, `progress.md`, `docs/journal.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `174` passed (`18` files, `[100%]`, `47` upstream warnings, exit `0`); `docs/openapi.json` (`60,509` B, `2,313` lines, SHA-256 `73e2b2f0...89bc0`, `9` paths, `22` schemas) -> `openapi_identical_to_live_app=True`; live local `uvicorn` (`TPW_CORS_ORIGINS=http://localhost:5173`, isolated temp preview dir) -> `HTTP 200` on all `9` endpoints (`/health`, `/status`=`STALE`, `/observations`, `/observations/{id}`, `/preview?format=json`, `/preview` PNG `892,106` B `PRECOMPUTED` + `X-TPW-*` headers, `/geometry/river`, `/rain`, `/replay/april-2026`, `/eta`) + `404 OBSERVATION_NOT_FOUND`, `422 INVALID_DATE_RANGE`, `404 PREVIEW_UNAVAILABLE`.
+- Problems / open: First local `uvicorn` smoke script timed out after `10 s` under parallel `pytest` load (resolved with longer startup wait) and queried a guessed `S2A` scene ID for `2026-04-05` before reading the real `S2C_38SMB_20260405_0_L2A` ID from `/observations`. Proceeding to `F0.2` (`reports/frontend_audit.md`).
+
 ### F0 Start — Sync `develop`, Commit Frontend PRD/Tasks, & Record `ADR-022` (2027-01-02)
 - Done: Verified `PR #13` (`T5.5` / Gate G3) merged on GitHub (`f0b2b5f`), fast-forwarded `develop` to `origin/main`, verified backend state (reporting `T3.3` postponed public deploy & `T5.4` `0/3` scheduled runs honestly as `IN PROGRESS` per `ADR-019`/`ADR-021`), added `FRONTEND_PRD.md` and `FRONTEND_TASKS.md`, linked both from `PRD.md` and `tasks.md`, recorded `ADR-022` (Frontend phase start + `FRONTEND_PRD.md` §9 stack: React + Vite + TypeScript + React Router + Leaflet + plain CSS variables), archived `T2.5`–`T3.2` logs to `docs/progress-archive.md`, and logged `ADR-022` in `docs/journal.md`.
 - Files: `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `PRD.md`, `tasks.md`, `docs/{decisions,journal,progress-archive}.md`, `progress.md`

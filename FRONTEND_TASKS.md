@@ -3,7 +3,7 @@
 Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop after each PR and wait for the owner to merge. A task is done only when its "Done when" check passes and the result is written in `progress.md`.
 
 ## Phase F0: Audit (PR 1)
-- [ ] F0.1 Read all sources in PRD section 0. Run backend tests and the API locally. **Done when:** test count and OpenAPI file are recorded.
+- [x] F0.1 Read all sources in PRD section 0. Run backend tests and the API locally. **Done when:** test count and OpenAPI file are recorded.
 - [ ] F0.2 Write `reports/frontend_audit.md`: endpoint per screen and state, API gaps, design vs PRD conflicts, missing states, mapping of FE-01..FE-13 to these tasks. **Done when:** every screen and state has a data source or is listed as a gap. If there are gaps, stop and ask.
 
 ## Phase F1: Foundation (PR 2)
