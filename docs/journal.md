@@ -922,3 +922,31 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** Remaining work after this closure PR consists strictly of **Frontend** (separate Frontend PRD first -> specialist Web UI/PWA without alerts per `DESIGN.md` & `ADR-015`–`ADR-017`, starting only on owner's signal after `PR #13` merge) followed by **Final Deployment** (closing postponed `T3.3` public Render deploy after pricing/bandwidth checks), while `T5.4` runs daily in parallel on `main`.
 - **Plain Arabic sentence (for a non-specialist):** وافق صاحب المشروع رسمياً على اجتياز البوابة الثالثة وإغلاق مرحلة النظام الخلفي والنمذجة بالكامل بعد مراجعة التقرير النهائي، ولم يتبقَّ الآن سوى مرحلة الواجهة الأمامية ثم النشر النهائي.
+
+---
+
+## Frontend Phase (`FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `F0`–`F5`)
+
+### F0 Start — Verify Backend/G3 State, Sync `develop`, Commit Frontend PRD & Tasks, & Record `ADR-022` (2027-01-02)
+- **What was done:**
+  - Read all required project and design sources (`AGENTS.md`, `PRD.md`, `tasks.md`, `progress.md`, `docs/decisions.md`, `docs/journal.md`, `docs/frontend_api_needs.md`, `DESIGN.md`, `design/tailwind.config.js`, `design/screens/` HTML exports, `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `src/tpw/api/*`, `src/tpw/rules/*`, `src/tpw/config.py`, `reports/final_evaluation_ar.md`).
+  - Verified GitHub PR and workflow state (`gh pr view 13` confirmed `PR #13` merged `2027-01-01T20:23:58Z` at `f0b2b5f`, `0` open PRs; `gh run list --workflow daily-pipeline.yml` confirmed `1` manual run `53187585411` and `0/3` scheduled runs yet), and fast-forwarded `develop` to `origin/main` (`a250f4e..f0b2b5f`).
+  - Committed `FRONTEND_PRD.md` and `FRONTEND_TASKS.md`, linked both files from `PRD.md` and `tasks.md`, recorded `ADR-022` in `docs/decisions.md` (append-only) formally starting the Frontend phase and locking the `FRONTEND_PRD.md` §9 stack (React + Vite + TypeScript, React Router, Leaflet, plain CSS with variables), archived `T2.5`–`T3.2` entries from `progress.md` to `docs/progress-archive.md` (keeping `progress.md` under 200 lines), and appended this entry to `docs/journal.md`.
+- **Problems & errors (and how solved):**
+  - Local `origin/main` ref lagged at `3567882` and `progress.md` still said `WAITING FOR MERGE: PR #13` even though `PR #13` had already merged on GitHub -> solved via `git fetch origin && git merge --ff-only origin/main` (`f0b2b5f`) and updating `progress.md` per `AGENTS.md` §1 & §9.
+- **Anomalies / unusual findings (backend/G3 verification mismatches reported to owner):**
+  - Gate G3 (`T5.5`, `ADR-021`) and core Backend & Modeling (`T0.1`–`T5.3`, `T5.5`) ARE complete and merged on `main` (`f0b2b5f`), **but** two backend tasks intentionally remain `IN PROGRESS` (not `DONE`) per `ADR-019` and `ADR-021`: (1) `T3.3` public Render deployment and live `/api/v1/health` `HTTP 200` check (postponed to Final Deployment after frontend); (2) `T5.4` three consecutive unattended scheduled daily runs on `main` at `15:17 UTC` (`0/3` so far; first scheduled trigger due `2027-01-02 15:17 UTC`).
+  - `AGENTS.md` line 3 still reads `Current phase: backend, data, AI. Do not build any frontend until gate G3 is approved.` (minor wording lag; left untouched pending owner direction).
+  - No prior frontend framework stack was recorded in `PRD.md` or `docs/decisions.md` (Stitch HTML files used Tailwind CDN strictly as visual mockups), so `FRONTEND_PRD.md` §9 default stack was recorded in `ADR-022`.
+- **Decisions & reasons:**
+
+#### Decision: ADR-022 — Start of Frontend Phase & Default Frontend Technical Stack (`F0`)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Owner (`Islam`) started the Frontend phase (`FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, phases `F0`–`F5`) after Gate G3 (`ADR-021`) and `PR #13` merge (`f0b2b5f`), directing that `FRONTEND_PRD.md` and `FRONTEND_TASKS.md` be committed, linked from `PRD.md` and `tasks.md`, and recorded in `docs/decisions.md`; per `FRONTEND_PRD.md` §9 (no prior stack recorded in repo), the default stack (**React + Vite + TypeScript, React Router, Leaflet, plain CSS with variables** in `frontend/`) is recorded in `ADR-022`.
+- **Why:** Establishes explicit frontend product requirements, phased execution gates (`F0`–`F5`, `Gate FG`), and a lightweight static-build stack with zero third-party map tiles and plain CSS variables matching `DESIGN.md` and `ADR-018`'s read-only CORS architecture.
+- **Alternatives:** Writing frontend code without linking/committing `FRONTEND_PRD.md` & `FRONTEND_TASKS.md`; using Tailwind CSS or a third-party map tile provider against `FRONTEND_PRD.md` §8–§9; or claiming `T3.3`/`T5.4` are done while still `IN PROGRESS`.
+- **Key numbers:** `PR #13` merged `f0b2b5f` (`2027-01-01T20:23:58Z`), `0` open PRs; `T3.3` `IN PROGRESS` (postponed), `T5.4` `0/3` scheduled runs (`1` manual run `53187585411` passed); `node v20.20.2`, `npm 10.8.2`; `0` backend code/model/rule/template changes.
+- **Problems:** Local `origin/main` ref lagged until `git fetch origin`; `progress.md` needed archival of `T2.5`–`T3.2` entries to stay under 200 lines.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** `T3.3` public Render deployment and `T5.4` 3 scheduled daily runs remain open in parallel/postponed per `ADR-019`/`ADR-021`; direct frontend npm dependency licences will be recorded in `docs/decisions.md` once pinned in `F1.1`.
+- **Plain Arabic sentence (for a non-specialist):** تحققنا من إغلاق مرحلة النظام الخلفي ودمج البوابة الثالثة، وبدأنا رسمياً مرحلة الواجهة الأمامية بتثبيت وثيقة المتطلبات وخطة المهام واختيار أدوات البناء الخفيفة دون المساس بالنماذج أو القواعد المعتمدة.

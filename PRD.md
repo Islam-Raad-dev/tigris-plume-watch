@@ -1,5 +1,7 @@
 # Tigris Plume Watch: Product Requirements (v1, backend + data + AI)
 
+> **Frontend phase (started 2027-01-02, `ADR-022`):** See [FRONTEND_PRD.md](FRONTEND_PRD.md) for frontend product requirements and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) for frontend tasks (`F0`–`F5`).
+
 Read by section ID. Do not load the whole file for a single task.
 
 ## P1. Problem and users
