@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F3.2 | Status: IN PROGRESS
-- Last done step: Completed `F3.1` Evidence screen (latest scene, `/evidence/:sceneId` direct routing, view-only lazy preview map via embedded `RiverMap`, honest optical width bar per `Q-02`, date/validity filters & inclusive-`to` + `scene_id` deduplicated pagination per `ADR-023` `Q-03`, rejected images section, calm empty archive, `404` unknown scene, and loading/error retry states); all `50` tests + lint + typecheck + build passed.
-- Next exact step (with command): Implement `F3.2` Hamrin rain chart (`rainSeries.ts`, `HamrinRainChart.tsx`, integrate into `EvidencePage.tsx`, unit tests verifying units, period, missing days visibly missing and never `0`, broken rolling line on `null`, rain-unavailable & sticky-active states) and run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
-- Uncommitted or running: Committing `F3.1` on `develop`, then starting `F3.2`.
+- Task: F3.3 | Status: IN PROGRESS
+- Last done step: Completed `F3.2` Hamrin rain chart on Evidence (`rainSeries.ts`, `HamrinRainChart.tsx`): verified against backend `services.py` that `/api/v1/rain` never fills missing days with `0` (`mm: null` / omitted dates / trailing outdated days up to `summary.as_of_date`), built full UTC calendar axis rendering missing days as visibly hatched columns (`data-rain-status="missing"`, never `0`) distinct from dry `0.0 ملم` markers, segmented 17-day rolling curve breaking on `null`, explicit `ملم` units, period, `100 ملم` threshold line, live vs 30-day scene-window switcher, keyboard day inspector, collapsible data table, and `5` unit tests (`rainChart.test.tsx`); `12` test files (`55` tests) + lint + typecheck + build green.
+- Next exact step (with command): Implement `F3.3` April 2026 Replay (`replayCalendar.ts`, `ReplayPage.tsx`, `replay.test.tsx`) with manual stepping, full RTL keyboard navigation, clamped first/last day boundaries, carried alert + small rejected-image icon (`Apr 12`/`Apr 30`), distinct `STALE` vs missing-day states, unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, and lazy view-only map preview toggle; then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
+- Uncommitted or running: Committing `F3.2` on `develop`, then starting `F3.3`.
 - Waiting on owner: Nothing; executing Phase F3 (`F3.1`–`F3.4`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -19,9 +19,9 @@
 | F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`, merged `a700dff`) |
 | F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
 | F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
-| F3.1 | DONE | 2027-01-02 | pending commit | F3 |
-| F3.2 | IN PROGRESS | 2027-01-02 | - | F3 |
-| F3.3 | TODO | - | - | F3 |
+| F3.1 | DONE | 2027-01-02 | `7899114` | F3 |
+| F3.2 | DONE | 2027-01-02 | pending commit | F3 |
+| F3.3 | IN PROGRESS | 2027-01-02 | - | F3 |
 | F3.4 | TODO | - | - | F3 |
 | F4.1 | TODO | - | - | F4 |
 | F4.2 | TODO | - | - | F4 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F3.2 Hamrin Rain Chart (Units, Period, Visibly Missing Days) (2027-01-02)
+- Done: Audited `backend/src/tpw/api/services.py` (`compute_rain_history`) confirming `/api/v1/rain` never fills missing `days[].mm` with `0` (omits absent dates & returns `null` for null rows; `Q-01` handled in `web/`). Built `rainSeries.ts` + `HamrinRainChart.tsx` integrated into `EvidencePage.tsx`: full UTC calendar axis (`from_date..max(to_date, summary.as_of_date)` live or 30d scene window), explicit `ملم` units, period, Hamrin coordinates, `100 ملم` threshold line, full-height hatched missing-day columns (`data-rain-status="missing"`) distinct from dry `0.0 ملم` markers, segmented 17d rolling curve breaking on `null`, rain-unavailable & sticky-active notices (`FE-03`), keyboard day inspector, lazy collapsible data table, and `5` unit tests (`rainChart.test.tsx`).
+- Files: `web/src/utils/rainSeries.ts`, `web/src/components/HamrinRainChart.tsx`, `web/src/pages/EvidencePage.tsx`, `web/src/styles/global.css`, `web/src/test/setup.ts`, `web/src/__tests__/{rainChart,evidence,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `12 passed (12)`, `55 passed (55)`; `npm run build` -> exit `0`.
+- Problems / open: Initial `HamrinRainChart` set `selectedDayIndex` via `useEffect` (1-frame delay) and rendered closed `<details>` table rows eagerly -> derived `selectedDayIndex` synchronously on first render, rendered table rows lazily on open, and raised `@testing-library/react` `asyncUtilTimeout` to `3000ms` in `setup.ts` to prevent parallel-worker cold-start flakes. Proceeding to `F3.3`.
+
 ### F3.1 Evidence Screen: Latest Scene, Date List, & Quality Reasons (2027-01-02)
 - Done: Implemented `EvidencePage` (`/evidence` & `/evidence/:sceneId`) and `EvidenceSceneDetail` backed by `/api/v1/observations` and `/api/v1/observations/{scene_id}` with embedded `RiverMap` fetching a preview ONLY for the currently viewed scene, honest optical plume-width gauge (never styled as `CHECK_NOW` red per `Q-02`), optical metrics (`dn_over_up`, `darkening_pct`, `ndti_shift`, `b1_rain_alert`), validity/date filters + inclusive-`to` deduplicated pagination (`ADR-023` `Q-03`), recent rejected scenes table, empty archive state, Arabic `404` unknown-scene view (`FE-12`), and loading/error retry states; added `8` unit tests (`evidence.test.tsx`).
 - Files: `web/src/pages/EvidencePage.tsx`, `web/src/components/{EvidenceSceneDetail,RiverMap,Icon}.tsx`, `web/src/utils/evidence.ts`, `web/src/styles/global.css`, `web/src/__tests__/{evidence,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

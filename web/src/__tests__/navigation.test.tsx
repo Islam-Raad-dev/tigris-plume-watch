@@ -23,6 +23,7 @@ describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', (
     vi.spyOn(apiClient, 'getObservationDetail').mockResolvedValue(
       realApiFixtures.observationDetailApr05,
     );
+    vi.spyOn(apiClient, 'getRainHistory').mockResolvedValue(realApiFixtures.rainLiveDefault);
   });
 
   afterEach(() => {

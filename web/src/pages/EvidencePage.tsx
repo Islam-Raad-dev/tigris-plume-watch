@@ -9,6 +9,7 @@ import {
 import type { ObservationSummaryResponse } from '../api/types';
 import { ErrorPanel, LoadingPanel } from '../components/ApiStatePanels';
 import { EvidenceSceneDetail } from '../components/EvidenceSceneDetail';
+import { HamrinRainChart } from '../components/HamrinRainChart';
 import { Icon } from '../components/Icon';
 import { useApiResource } from '../hooks/useApiResource';
 import { formatPlatformLabel } from '../utils/evidence';
@@ -297,6 +298,19 @@ export function EvidencePage() {
             ) : detailResource.status === 'success' && detailResource.data ? (
               <EvidenceSceneDetail detail={detailResource.data} />
             ) : null}
+
+            <hr className="divider" />
+
+            {/* Hamrin Basin Rainfall Chart (F3.2, Q-01: missing days visibly missing, never 0) */}
+            <HamrinRainChart
+              selectedSceneDate={
+                detailResource.status === 'success' && detailResource.data
+                  ? detailResource.data.acquired_date
+                  : (observationsList.find((item) => item.scene_id === selectedSceneId)
+                      ?.acquired_date ?? null)
+              }
+              defaultPeriodMode={routeSceneId ? 'scene' : 'live'}
+            />
 
             <hr className="divider" />
 

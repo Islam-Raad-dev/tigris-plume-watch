@@ -90,6 +90,7 @@ describe('Evidence screen (F3.1): latest scene, date list, quality reasons, and 
     vi.clearAllMocks();
     vi.spyOn(apiClient, 'getRiverGeometry').mockResolvedValue(realApiFixtures.riverGeometry);
     vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue(realApiFixtures.previewMetaApr05);
+    vi.spyOn(apiClient, 'getRainHistory').mockResolvedValue(realApiFixtures.rainLiveDefault);
   });
 
   afterEach(() => {
