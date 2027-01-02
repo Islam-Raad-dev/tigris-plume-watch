@@ -1,12 +1,50 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { expect, type Page } from '@playwright/test';
 import type {
   AprilReplayResponse,
   RainHistoryResponse,
   ReplayDayResponse,
   StatusResponse,
 } from '../src/api/types';
+
+/**
+ * Tracks browser console errors and uncaught page errors during a test.
+ * Pass `ignoreHttpErrorLogs: true` ONLY in tests that intentionally inject HTTP 503/404 network failures.
+ */
+export function attachErrorCollector(page: Page, options: { ignoreHttpErrorLogs?: boolean } = {}) {
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+
+  page.on('console', (msg) => {
+    if (msg.type() !== 'error') {
+      return;
+    }
+    const text = msg.text();
+    if (
+      options.ignoreHttpErrorLogs &&
+      (text.includes('Failed to load resource') ||
+        text.includes('status of 503') ||
+        text.includes('status of 404') ||
+        text.includes('net::ERR_FAILED'))
+    ) {
+      return;
+    }
+    consoleErrors.push(text);
+  });
+
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message);
+  });
+
+  return {
+    assertClean() {
+      expect(consoleErrors, `Unexpected console errors: ${consoleErrors.join('; ')}`).toEqual([]);
+      expect(pageErrors, `Unexpected page errors: ${pageErrors.join('; ')}`).toEqual([]);
+    },
+  };
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const fixturePath = path.resolve(__dirname, '../src/test/fixtures/realApiResponses.json');

@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F4.2 | Status: READY
-- Last done step: Completed `F4.1` — added Playwright E2E suite (`web/e2e/e2e.spec.ts`, `9` tests using role/name selectors), caught and fixed `BUG-01` (`RiverMap.tsx` Leaflet `_leaflet_pos` unmount crash after resize/navigation; proven failing before fix and passing `9/9` after), initialized `reports/frontend_qa.md`, and recorded `ADR-025`.
-- Next exact step (with command): Write `web/e2e/a11y.spec.ts` (`@axe-core/playwright` on every screen & state, keyboard-only pass, focus order, `200%` zoom, `prefers-reduced-motion`) and run against local `uvicorn` + `vite preview`.
-- Uncommitted or running: Committing `F4.1` on `develop`.
+- Task: F4.3 | Status: READY
+- Last done step: Completed `F4.2` — built `web/e2e/a11y.spec.ts`, caught and fixed `BUG-02` (`HamrinRainChart.tsx` `<svg role="img">` -> `role="group"` eliminating `nested-interactive` serious axe violation) and `BUG-03` (`tokens.css` typography `px` -> exact `rem` equivalents enabling WCAG 1.4.4 200% text scaling), verified `0` axe violations of any severity across all `17` views + keyboard/focus/200% zoom/reduced-motion (`4/4` passed).
+- Next exact step (with command): Capture screenshots at `360`, `390`, and `1440 px` (plus `768`/`1024 px` overflow verification) for every screen and state, visually compare against `design/screens/` & `design/DESIGN.md`, and inspect river corridor polygon alignment on real Sentinel-2 preview images.
+- Uncommitted or running: Committing `F4.2` on `develop`.
 - Waiting on owner: Nothing; executing Phase F4 (`F4.1`–`F4.6`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -23,8 +23,8 @@
 | F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`, merged `480091b`) |
 | F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`, merged `480091b`) |
 | F3.4 | DONE | 2027-01-02 | `6c36a0d` | F3 (`PR #18`, merged `480091b`) |
-| F4.1 | DONE | 2027-01-02 | pending | F4 |
-| F4.2 | TODO | - | - | F4 |
+| F4.1 | DONE | 2027-01-02 | `ee93479` | F4 |
+| F4.2 | DONE | 2027-01-02 | pending | F4 |
 | F4.3 | TODO | - | - | F4 |
 | F4.4 | TODO | - | - | F4 |
 | F4.5 | TODO | - | - | F4 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F4.2 Accessibility Verification (`axe`, Keyboard, Focus Order, `200%` Zoom, Reduced Motion; `BUG-02` & `BUG-03`) (2027-01-02)
+- Done: Added `web/e2e/a11y.spec.ts` scanning `17` screen/state views with `@axe-core/playwright` (WCAG 2.2 AA), keyboard-only navigation/skip link/focus order/visible outlines/no traps/mobile Escape focus return, `720px` (200% zoom) + `200%` root text scaling across all `5` routes, and `prefers-reduced-motion: reduce`; caught and fixed `BUG-02` (`HamrinRainChart.tsx` `role="img"` -> `role="group"` for `nested-interactive`) and `BUG-03` (`tokens.css` typography `px` -> exact `rem` for WCAG 1.4.4 Resize Text), and updated `reports/frontend_qa.md`.
+- Files: `web/e2e/{a11y.spec.ts,fixtures.ts}`, `web/src/components/HamrinRainChart.tsx`, `web/src/styles/tokens.css`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Pre-fix `a11y.spec.ts` -> `2 failed` (proving `BUG-02` `nested-interactive` & `BUG-03` `bodyFontPx=15`); post-fix `npm run lint` clean, `npm run typecheck` clean, `npm run test` -> `14 passed (14)`, `65 passed (65)`, `npm run build` exit `0`, `a11y.spec.ts` -> **`4 passed (32.8s)`** (`0` critical/serious/moderate/minor axe violations across all `17` views).
+- Problems / open: None open; both `F4.2` accessibility bugs fixed with zero design change (`rem` tokens are pixel-identical at `16px` default root). Proceeding to `F4.3`.
+
 ### F4.1 Playwright End-to-End Suite & Leaflet Unmount Fix (`BUG-01`) (2027-01-02)
 - Done: Installed `@playwright/test@1.66.1` (`Apache-2.0`) + `@axe-core/playwright@4.13.0` (`MPL-2.0`) (`ADR-025`, `0` audit vulnerabilities), configured `web/playwright.config.ts` (`chromium`/`firefox`/`webkit` against `vite preview`), wrote `9` role/name E2E tests (`web/e2e/e2e.spec.ts`) covering navigation (`1440px`/`390px`), map controls, all operational states, API down, preview `503` retry, slow-wake & offline, full Apr 1–30 replay, Evidence view-only previews & missing rain days, direct URL refreshes, and `404`; caught and fixed `BUG-01` (`RiverMap.tsx` Leaflet `_leaflet_pos` unmount crash), and initialized `reports/frontend_qa.md`.
 - Files: `web/playwright.config.ts`, `web/e2e/{e2e.spec.ts,fixtures.ts}`, `web/src/components/RiverMap.tsx`, `web/{package.json,package-lock.json,vite.config.ts,tsconfig.node.json,eslint.config.js}`, `.gitignore`, `reports/frontend_qa.md`, `docs/{decisions,FRONTEND_TASKS,journal}.md`, `progress.md`

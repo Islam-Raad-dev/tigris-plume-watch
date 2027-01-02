@@ -357,7 +357,7 @@ export function HamrinRainChart({
               <svg
                 className="rain-chart-svg"
                 viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-                role="img"
+                role="group"
                 aria-label={`مخطط أمطار حوض حمرين اليومية والمجموع التراكمي لـ ${rollingDays} يوماً بالملليمتر من ${series.periodFrom} إلى ${series.periodTo}. أيام مسجّلة: ${series.recordedDaysCount}، أيام مفقودة: ${series.missingDaysCount}.`}
               >
                 <defs>

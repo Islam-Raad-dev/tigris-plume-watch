@@ -12,6 +12,8 @@
 | ID | Task | Severity | Type | Description | Status / Proof |
 |---|---|---|---|---|---|
 | `BUG-01` | `F4.1` | High | Small frontend runtime bug | Navigating away from Home (`/`) right after viewport resize triggered an uncaught Leaflet runtime error in Chromium: `Cannot read properties of undefined (reading '_leaflet_pos')`. Root cause: Leaflet's default `zoomAnimation`/`fadeAnimation`/`markerZoomAnimation` left post-transition callbacks touching `this._mapPane` after React cleanup called `map.remove()`. | **FIXED (red -> green proven):** `e2e/e2e.spec.ts` Test #1 failed BEFORE fix with `Unexpected page errors: Cannot read properties of undefined (reading '_leaflet_pos')`; disabled Leaflet animations (`zoomAnimation: false`, `fadeAnimation: false`, `markerZoomAnimation: false`), added `{ animate: false }` on `fitBounds`/`invalidateSize`, guarded `ResizeObserver` against unmounted map, and called `map.stop()` before `map.remove()` in `web/src/components/RiverMap.tsx`. Re-run passed `9/9` (`0` page/console errors). |
+| `BUG-02` | `F4.2` | Serious (WCAG 4.1.2) | Small frontend a11y bug | `@axe-core/playwright` reported serious violation `nested-interactive` on `.rain-chart-svg` across all 3 Evidence chart views (`evidence-live-latest`, `evidence-apr05-valid`, `evidence-apr12-rejected`) because `<svg role="img">` contained focusable `<rect role="button" tabindex="0">` day slots. | **FIXED (red -> green proven):** `e2e/a11y.spec.ts` Test #1 failed BEFORE fix with `nested-interactive` on `.rain-chart-svg`; changed `<svg role="img">` to `role="group"` in `web/src/components/HamrinRainChart.tsx` (preserving full `aria-label` and day-slot buttons). Re-run passed with **`0` critical, `0` serious, `0` moderate, `0` minor** violations across all `17` screen/state views. |
+| `BUG-03` | `F4.2` | Serious (WCAG 1.4.4) | Small frontend a11y bug | Typography tokens in `web/src/styles/tokens.css` used fixed `px` values instead of `rem`, so setting browser default text size to `200%` kept `body` locked at `15px` instead of scaling to `30px`. | **FIXED (red -> green proven):** `e2e/a11y.spec.ts` Test #3 failed BEFORE fix (`bodyFontPx = 15`, expected `>= 28`); converted `--text-*-size` and `--text-*-line` tokens to exact `rem` equivalents (`value / 16`, pixel-identical at `100%` / `16px` root, zero design change). Re-run passed on all `5` routes at both `720px` (200% zoom) and `200%` text size with `0` horizontal overflow. |
 
 *(Additional failures discovered in `F4.2`–`F4.6` will be appended to this table first before any fix is applied.)*
 
@@ -61,7 +63,16 @@
 
 ## 3. F4.2 — Accessibility (axe, Keyboard, Focus Order, 200% Zoom, Reduced Motion)
 
-- **Status:** `not run` (pending task `F4.2`).
+- **Suite file:** `web/e2e/a11y.spec.ts` using `@axe-core/playwright@4.13.0` with WCAG 2.2 AA rule tags `['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']`.
+- **`17` screen/state views audited by `axe`:** `home-live-stale-1440`, `home-live-stale-390`, `home-live-mobile-menu-open-390`, `home-check-now-active`, `home-watch`, `home-normal`, `home-api-error`, `evidence-live-latest`, `evidence-apr05-valid`, `evidence-apr12-rejected`, `evidence-empty`, `replay-apr01`, `replay-apr05-with-map`, `replay-apr12-rejected`, `eta-live`, `about-live`, `not-found-404`.
+
+### Checks & Real Outputs (`F4.2`)
+
+| Check | Command | Real Result | Pass / Fail |
+|---|---|---|---|
+| Pre-fix `F4.2` accessibility baseline | `PW_PREVIEW_PORT=4175 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8015 npx playwright test e2e/a11y.spec.ts --project=chromium --reporter=list` | `2 passed, 2 failed`: Test #1 caught `BUG-02` (`nested-interactive` on `.rain-chart-svg` in 3 Evidence views; `0` violations across other 14 views); Test #3 caught `BUG-03` (`bodyFontPx = 15` at 200% text scaling) | **FAIL (reproduced `BUG-02` & `BUG-03`)** |
+| Web lint, typecheck, unit tests, build (post-fix) | `cd web && npm run lint && npm run typecheck && npm run test && npm run build` | `eslint` clean; `tsc -b --noEmit` exit `0`; Vitest `14 passed (14)`, `65 passed (65)`; `vite build` exit `0` | **PASS** |
+| Post-fix `F4.2` accessibility suite (Chromium, production `vite preview` + live local `uvicorn`) | `unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy && export NO_PROXY="127.0.0.1,localhost" && cd web && PW_PREVIEW_PORT=4175 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8015 npx playwright test e2e/a11y.spec.ts --project=chromium --reporter=list` | **`4 passed (32.8s)`**: `0` critical / `0` serious / `0` moderate / `0` minor `axe` violations across all `17` views; keyboard-only pass + skip link + focus order + visible focus rings + zero keyboard traps + mobile Escape focus return passed; `720px` (200% zoom) and `200%` text scaling (`bodyFontPx >= 28px`) passed with `0` horizontal overflow on all `5` routes; `prefers-reduced-motion: reduce` (`--motion-duration: 0ms`, `transitionDuration` `0s`) passed | **PASS** |
 
 ---
 
