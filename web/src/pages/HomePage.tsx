@@ -1,14 +1,14 @@
 import { apiClient } from '../api/client';
-import { AdvisoryBlock } from '../components/AdvisoryBlock';
 import { ErrorPanel, LoadingPanel } from '../components/ApiStatePanels';
+import { HomeStatusColumn } from '../components/HomeStatusColumn';
 import { Icon } from '../components/Icon';
-import { SceneDateAge } from '../components/SceneDateAge';
-import { StateBadge } from '../components/StateBadge';
 import { useApiResource } from '../hooks/useApiResource';
-import { formatIsoDate, formatPercent, formatRainMm } from '../utils/format';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { formatIsoDate } from '../utils/format';
 
 export function HomePage() {
-  const { status, data, error, isSlowWake, retry } = useApiResource(
+  const isOnline = useOnlineStatus();
+  const { status, data, error, isSlowWake, fetchedAt, retry } = useApiResource(
     (signal) => apiClient.getStatus(signal),
     [],
   );
@@ -19,69 +19,27 @@ export function HomePage() {
   return (
     <div className="home-layout">
       <section aria-label="حالة النهر والقياسات" className="home-status-col">
-        <div className="home-status-stack">
-          {status === 'loading' ? (
-            <>
-              <h1 className="sr-only">الحالة الحالية للنهر</h1>
-              <LoadingPanel
-                label="جارٍ تحميل الحالة الحالية للنهر..."
-                isSlowWake={isSlowWake}
-                onRetry={retry}
-              />
-            </>
-          ) : null}
+        {status === 'loading' ? (
+          <div className="home-status-stack">
+            <h1 className="sr-only">الحالة الحالية للنهر</h1>
+            <LoadingPanel
+              label="جارٍ تحميل الحالة الحالية للنهر..."
+              isSlowWake={isSlowWake}
+              onRetry={retry}
+            />
+          </div>
+        ) : null}
 
-          {status === 'error' && error ? (
-            <>
-              <h1 className="sr-only">تعذّر تحميل حالة النهر</h1>
-              <ErrorPanel title="تعذّر تحميل حالة النهر" error={error} onRetry={retry} />
-            </>
-          ) : null}
+        {status === 'error' && error ? (
+          <div className="home-status-stack">
+            <h1 className="sr-only">تعذّر تحميل حالة النهر</h1>
+            <ErrorPanel title="تعذّر تحميل حالة النهر" error={error} onRetry={retry} />
+          </div>
+        ) : null}
 
-          {status === 'success' && data ? (
-            <>
-              <StateBadge state={data.state} variant="prominent" headingLevel="h1" />
-
-              <ul className="meta-list">
-                <li className="meta-list__item">
-                  <SceneDateAge
-                    acquiredAt={data.latest_valid_acquired_at}
-                    ageDays={data.image_age_days}
-                    isStale={data.is_stale}
-                  />
-                </li>
-                <li className="meta-list__item">
-                  <span className="meta-list__label">عرض البقعة الداكنة (نسبة من عرض النهر)</span>
-                  <span className="meta-list__value tabular-nums">
-                    {formatPercent(data.plume_width_fraction)}
-                  </span>
-                </li>
-                <li className="meta-list__item">
-                  <span className="meta-list__label">أعلى مجموع أمطار حمرين (17 يوماً)</span>
-                  <span className="meta-list__value tabular-nums">
-                    {data.rain_data_available || data.rain_flag_active
-                      ? formatRainMm(data.rain_peak_17d_in_prior_14d_mm)
-                      : 'غير متوفرة'}
-                  </span>
-                </li>
-                <li className="meta-list__item">
-                  <span className="meta-list__label">تاريخ التقييم التشغيلي</span>
-                  <span className="meta-list__value">
-                    <bdi className="ltr-inline" dir="ltr">
-                      {formatIsoDate(data.as_of_date)}
-                    </bdi>
-                  </span>
-                </li>
-              </ul>
-
-              <AdvisoryBlock
-                headingAr={data.advisory_heading_ar}
-                advisory={data.advisory}
-                nonSafetyNoteAr={data.non_safety_note_ar}
-              />
-            </>
-          ) : null}
-        </div>
+        {status === 'success' && data ? (
+          <HomeStatusColumn status={data} isOnline={isOnline} fetchedAt={fetchedAt} />
+        ) : null}
       </section>
 
       <section aria-label="الخريطة الفضائية" className="home-map-col">
@@ -95,9 +53,9 @@ export function HomePage() {
             <bdi className="ltr-inline" dir="ltr">
               10 m
             </bdi>{' '}
-            في المرحلة{' '}
+            في المهمة{' '}
             <bdi className="ltr-inline" dir="ltr">
-              F2
+              F2.3
             </bdi>
             .
           </p>

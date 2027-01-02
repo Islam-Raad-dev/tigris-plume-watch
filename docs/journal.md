@@ -1090,3 +1090,16 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Verified GitHub Actions `daily-pipeline.yml` status (`T5.4`): `2` manual (`workflow_dispatch`) runs on `main` succeeded (`53187585411` on `2027-01-01T19:25:26Z` and `53222960045` on `2027-01-02T00:28:13Z`), and **`0/3` scheduled (`schedule`) runs** have fired yet (first scheduled run due `2027-01-02 15:17 UTC`).
   - Verified `0` changes to `backend/` and `docs/openapi.json` SHA-256 unchanged (`73e2b2f0fa3b66f1d88bac3189be7f8781168bd083c23ff8c13336f921789bc0`).
 - **Decisions & reasons:** None new beyond `ADR-014`/`ADR-015`/`ADR-022`–`ADR-024` (isolating embedded ISO timestamps inside `<bdi dir="ltr">` directly implements `FRONTEND_PRD.md` §6 and `design/DESIGN.md` while keeping approved Arabic prose 100% verbatim).
+
+---
+
+### F2.1 — Home Status Column for All Four States, Old Image, & Rain Unavailable (2027-01-02)
+- **What was done:**
+  - Verified `PR #16` (Phase F1) merged on `main` (`e60a789`, `2027-01-02T01:00:35Z`) and fast-forwarded `develop` via `git merge --ff-only origin/main`.
+  - Implemented `web/src/components/HomeStatusColumn.tsx`, `formatRainUnavailableReasonAr` in `web/src/utils/format.ts`, and flat border-accented `.home-notice` styles in `web/src/styles/global.css`, wired into `HomePage.tsx` with `useOnlineStatus` and `fetchedAt`.
+  - Covered every `FRONTEND_PRD.md` §4–§5 and `FE-01`–`FE-05`/`FE-11` Home status requirement: all 4 operational states (`CHECK_NOW`, `WATCH`, `NORMAL` with mandatory `"هذا لا يعني أن الماء آمن."`, `STALE` with last valid date & `NO_VALID_IMAGE_EVER`), combined `WATCH + STALE` secondary old-image warning (`IMAGE_STALE_DURING_WATCH`), rain data unavailable (`NO_RAIN_DATA`/`RAIN_DATA_OUTDATED`/`RAIN_DATA_MOSTLY_MISSING`/`RAIN_DATA_OUTDATED_AND_MISSING`) for both non-active (`غير متوفرة`, never `0.0 ملم`) and sticky-active (recorded peak + incomplete caveat), rejected latest satellite pass reason, operational freshness (`as_of_date`, `last_updated_at`), and offline cached-timestamp notice.
+  - Added clearly documented `TEST DATA ONLY` status fixtures (`web/src/test/fixtures/statusFixtures.ts` distinguishing verbatim real local API responses, real April 2026 replay adaptations, and synthetic schema-valid edge-case scenarios) and `8` unit tests in `web/src/__tests__/homeStatus.test.tsx`.
+- **Problems & errors (and how solved):**
+  - Initial `homeStatus.test.tsx` run failed `2/8` assertions with `getMultipleElementsFoundError` on `2026-04-05 11:00` and `2026-12-23 11:00` because both `SceneDateAge` and `AdvisoryBlock` properly isolate embedded ISO timestamps inside `<bdi dir="ltr">` -> updated those two queries to `getAllByText(...).length >= 1` and re-verified all `32/32` tests passing.
+- **Anomalies / unusual findings:** None.
+- **Decisions & reasons:** None new beyond `ADR-013`/`ADR-014`/`ADR-015`/`ADR-023` (implemented backend state machine, rain availability, and unchanged farmer advisory rules directly in `web/`).

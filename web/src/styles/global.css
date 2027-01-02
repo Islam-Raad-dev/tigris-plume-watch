@@ -730,6 +730,77 @@ button:disabled {
   color: var(--color-status-check-now-fg);
 }
 
+/* Operational Notices inside Home Status Column (flat, border-separated, zero shadows) */
+.home-notice {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-outline-subtle);
+  border-inline-start-width: 3px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-notice--stale {
+  background-color: var(--color-status-no-recent-bg);
+  color: var(--color-status-no-recent-fg);
+  border-inline-start-color: var(--color-status-no-recent);
+}
+
+.home-notice--rain {
+  background-color: var(--color-status-watch-bg);
+  color: var(--color-status-watch-fg);
+  border-inline-start-color: var(--color-status-watch);
+}
+
+.home-notice--rejected {
+  background-color: var(--color-surface-tint);
+  color: var(--color-on-surface-tint);
+  border-inline-start-color: var(--color-primary);
+}
+
+.home-notice--offline {
+  background-color: var(--color-status-watch-bg);
+  color: var(--color-status-watch-fg);
+  border-inline-start-color: var(--color-status-watch);
+}
+
+.home-notice__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-label-md-size);
+  font-weight: 600;
+  line-height: var(--text-label-md-line);
+}
+
+.home-notice__body {
+  margin: 0;
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line);
+}
+
+.home-notice__meta {
+  margin: 0;
+  font-size: var(--text-label-sm-size);
+  font-weight: 500;
+  line-height: var(--text-label-sm-line);
+}
+
+.meta-list__value-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.meta-list__subnote {
+  font-size: var(--text-label-sm-size);
+  font-weight: 500;
+  line-height: var(--text-label-sm-line);
+  color: var(--color-status-watch-fg);
+}
+
 /* Action Buttons & Links */
 .btn-action {
   min-height: var(--touch-target-min);
