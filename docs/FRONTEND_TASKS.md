@@ -36,5 +36,5 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 ## Phase F5: Handover (PR 6)
 - [x] F5.1 Fix all failures and re-run the full suite.
 - [x] F5.2 `web/README.md`: run, test, build, environment variables, CORS needs, deploy notes (no deployment).
-- [ ] F5.3 Update `docs/tasks.md`, `progress.md`, `docs/journal.md`, `docs/decisions.md`.
+- [x] F5.3 Update `docs/tasks.md`, `progress.md`, `docs/journal.md`, `docs/decisions.md`.
 - [ ] F5.4 **Gate FG:** give the owner a 5-minute manual test list and screenshots, then wait for approval.

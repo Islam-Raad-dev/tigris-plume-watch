@@ -1350,3 +1350,25 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Problems & errors (and how solved):** None.
 - **Anomalies / unusual findings:** None recorded.
 - **Decisions & reasons:** None new (documentation handover only; zero code changes, zero deployments).
+
+
+---
+
+### F5.3 Project Documentation Sync & `ADR-026` (Frontend Hardening & Gate FG Readiness) (2027-01-02)
+- **What was done:**
+  - Updated `docs/tasks.md` header and frontend `FE-01`–`FE-13` section to reflect completion and live verification of all `12` in-scope frontend items (`FE-01`–`FE-08`, `FE-10`–`FE-13`; `FE-09` removed per `ADR-015 #12`) without touching any backend task ID, acceptance criterion, or Gate `G1`–`G3` record.
+  - Appended `ADR-026` to `docs/decisions.md` (append-only) locking the Phase F4–F5 frontend engineering choices and Gate FG readiness boundaries, and synced `progress.md`, `docs/FRONTEND_TASKS.md`, and `docs/journal.md`.
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** `T5.4` (three consecutive unattended scheduled daily runs at `15:17 UTC` on `main`) remains `0/3` as of `2027-01-02T07:37Z` (first scheduled trigger due `2027-01-02 15:17 UTC`), and `T3.3` public deployment remains postponed to Final Deployment after Gate FG (`ADR-019`).
+- **Decisions & reasons:**
+
+#### Decision: `ADR-026` — Frontend Verification Hardening & Phase F5 Handover Readiness (Gate FG)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Agent recorded `ADR-026` during `F5.3` (pending owner review of `PR #20` and **Gate FG** approval): lock Leaflet non-animated lifecycle (`BUG-01`), WCAG 2.2 AA `role="group"` rain SVG & `rem` typography (`BUG-02`/`BUG-03`), brand SVG favicon + `scrollbar-gutter: stable` + loading `min-height` reserves + lazy route/Leaflet code-splitting (`BUG-04`–`BUG-06`), honest documentation of host WebKit block (`ENV-01`) and `907.7 KB` native PNG mobile slow-4G cost (`PERF-01`) with zero backend changes, and pause public deployment until owner approves **Gate FG**.
+- **Why:** Preserves every non-design fix proven red -> green in Phase F4–F5, guarantees zero regressions in locked backend/modeling contracts, and gives the owner an honest, evidence-backed handover for Gate FG.
+- **Alternatives:** Installing `libavif16` via `sudo` in the sandbox (forbidden); converting backend native 10 m PNGs to WebP without owner approval (violates `ADR-017` and zero-backend-change scope); or deploying before Gate FG sign-off.
+- **Key numbers:** `14` Vitest files / `65 passed`; `42 passed` Playwright (`21/21` Chromium + `21/21` Firefox across all `5` specs, `0` axe WCAG 2.2 AA violations across `17` views); WebKit `not run` (missing host `libavif16`); Lighthouse A11y `100` (all `10`), BP `96–100` (all `10`), Desktop Perf `93–100` (all `5`), Mobile Perf `87–88` non-map / `65` Home & `57` Evidence (`907.7 KB` native PNG = `67.3–69.5%` bytes); backend Ruff `All checks passed!`, full local backend pytest `174 passed`; `npm audit --omit=optional` `0` vulnerabilities; `0` changes in `backend/` or `docs/openapi.json`; `T5.4` scheduled daily runs `0/3`.
+- **Problems:** None in `F5.3`; all `6` Phase F4 code bugs (`BUG-01`–`BUG-06`) and `3` Firefox harness quirks were resolved and re-verified in `F4.1`–`F5.1`.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** WebKit execution remains `not run` on this host (`libavif16` absent); simulated slow-4G mobile map routes stay `<85` due to the backend's `907.7 KB` native PNG (`ADR-017`); `T5.4` scheduled runs (`0/3`) and postponed `T3.3` public deploy remain open until after Gate FG.
+- **Plain Arabic sentence (for a non-specialist):** أكملنا توثيق واجهة الموقع وقرارات التحسين وسجل المهام بعد اجتياز جميع اختبارات المتصفحات والنظام الخلفي بنجاح، وأصبح المشروع جاهزاً لمراجعة صاحب المشروع واعتماد البوابة النهائية قبل النشر.

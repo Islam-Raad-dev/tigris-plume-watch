@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F5.3 | Status: READY
-- Last done step: Completed `F5.2` — authored `web/README.md` (run, test, build, env vars, CORS `Q-04` guardrails, SPA rewrite & static deploy notes without deploying) and linked it from root `README.md`.
-- Next exact step (with command): Execute `F5.3` (update `docs/tasks.md`, `progress.md`, `docs/journal.md`, `docs/decisions.md`) and `F5.4` (Gate FG 5-minute manual test list + screenshots, open `PR #20`, watch CI, stop).
-- Uncommitted or running: Committing `F5.2` on `develop`.
-- Waiting on owner: Nothing; finishing `F5.3` & `F5.4` -> `PR #20` then stopping for Gate FG approval.
+- Task: F5.4 | Status: READY
+- Last done step: Completed `F5.3` — updated `docs/tasks.md` (`FE-01`–`FE-13` status), appended `ADR-026` to `docs/decisions.md`, updated `progress.md`, and logged `ADR-026` in `docs/journal.md`.
+- Next exact step (with command): Complete `F5.4` (Gate FG 5-minute manual test list + screenshot review guide in `reports/frontend_qa.md` & `gate_fg_handover.md`), mark `WAITING FOR MERGE: PR #20` & `WAITING FOR GATE FG`, commit `F5.4`, push `develop`, open `PR #20`, watch CI, and stop.
+- Uncommitted or running: Committing `F5.3` on `develop`.
+- Waiting on owner: Nothing until `PR #20` opens for Gate FG review.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -30,8 +30,8 @@
 | F4.5 | DONE | 2027-01-02 | `3f27d3c` | F4 (`PR #19`, merged `e1f990d`) |
 | F4.6 | DONE | 2027-01-02 | `377e219` | F4 (`PR #19`, merged `e1f990d`) |
 | F5.1 | DONE | 2027-01-02 | `37457c3` | F5 |
-| F5.2 | DONE | 2027-01-02 | pending | F5 |
-| F5.3 | TODO | - | - | F5 |
+| F5.2 | DONE | 2027-01-02 | `769a883` | F5 |
+| F5.3 | DONE | 2027-01-02 | pending | F5 |
 | F5.4 | TODO | - | - | F5 (Gate FG) |
 
 ## Backend Board (Backend & Modeling Closed per `ADR-021`, `PR #13` merged `f0b2b5f`)
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F5.3 Sync Project Docs (`docs/tasks.md`, `progress.md`, `docs/journal.md`, `docs/decisions.md` / `ADR-026`) (2027-01-02)
+- Done: Updated `docs/tasks.md` frontend status summary (`FE-01`–`FE-08`, `FE-10`–`FE-13` implemented & verified; `FE-09` removed; backend tasks/gates unchanged), appended `ADR-026` to `docs/decisions.md` locking Phase F4–F5 technical hardening & Gate FG readiness, and updated `progress.md` and `docs/journal.md` (with full decision fields + Arabic presentation sentence).
+- Files: `docs/{tasks,decisions,FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Verified `docs/decisions.md` & `docs/journal.md` strictly append-only, confirmed all links in `docs/tasks.md` resolve on disk, and verified `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` empty.
+- Problems / open: None. Proceeding to `F5.4` (Gate FG handover & `PR #20`).
+
 ### F5.2 Frontend Documentation (`web/README.md` & Root Link Updates) (2027-01-02)
 - Done: Created `web/README.md` documenting local dev (Vite proxy and direct CORS modes), production preview, all environment variables (zero secrets), locked `GET`-only CORS requirements (`ADR-018`/`Q-04`), unit/contract/Playwright commands (including Linux `libavif16` WebKit note), and static-hosting deploy notes (`web/dist/`, SPA fallback rewrite, Render cold-wake, `ADR-019` pricing check, no deployment executed); linked `web/README.md` and `reports/frontend_qa.md` from root `README.md`.
 - Files: `web/README.md`, `README.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

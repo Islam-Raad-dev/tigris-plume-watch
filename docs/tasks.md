@@ -1,6 +1,6 @@
 # Tasks: backend, data, AI
 
-> **Frontend phase (started 2027-01-02, `ADR-022`; monorepo layout `ADR-023`):** Gate G3 (`T5.5`, `ADR-021`) passed and `PR #13` merged (`f0b2b5f`). Active frontend requirements and execution tasks live in [FRONTEND_PRD.md](FRONTEND_PRD.md) and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`, targeting `web/`).
+> **Frontend phase (started 2027-01-02, `ADR-022`; monorepo layout `ADR-023`; handover `ADR-026`):** Gate G3 (`T5.5`, `ADR-021`) passed and `PR #13` merged (`f0b2b5f`). All `12` in-scope frontend requirements (`FE-01`–`FE-08`, `FE-10`–`FE-13`; `FE-09` removed per `ADR-015 #12`) and Phase `F0`–`F5` deliverables in [FRONTEND_PRD.md](FRONTEND_PRD.md) and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) are built in `web/` ([web/README.md](../web/README.md)) and verified in [reports/frontend_qa.md](../reports/frontend_qa.md), awaiting **Gate FG** owner approval before Final Deployment (postponed `T3.3`). `T5.4` continues accumulating in parallel on `main` (`0/3` scheduled runs yet; first due `2027-01-02 15:17 UTC`).
 
 Day 1 = 2026-12-27. Status lives in `progress.md`, not here. Do tasks in order unless dependencies allow otherwise. `OWNER` = needs the human. References like P6 point to `PRD.md` sections. The `PR` column groups tasks into one pull request (AGENTS.md section 9).
 
@@ -64,7 +64,7 @@ Days 11-15 specialist Web UI and PWA (current website ships without alerts), 16 
 
 ## Frontend: missing screens and states
 
-*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`–`ADR-019` & `docs/frontend_api_needs.md`. Now governed by [FRONTEND_PRD.md](FRONTEND_PRD.md) and scheduled via [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`, targeting `web/` per `ADR-023`). Backend task IDs, acceptance criteria, and gates (`G1`–`G3`) above are unchanged.*
+*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`–`ADR-026` & `docs/frontend_api_needs.md`. Governed by [FRONTEND_PRD.md](FRONTEND_PRD.md) and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`, `web/`). **Status as of 2027-01-02:** all `12` items below (`FE-01`–`FE-08`, `FE-10`–`FE-13`; `FE-09` removed per `ADR-015 #12`) are implemented in `web/`, verified against the live local API (`65/65` Vitest, `42/42` Playwright Chromium+Firefox, `0` axe WCAG 2.2 AA violations, `reports/frontend_qa.md`), and await **Gate FG** owner approval. Backend task IDs, acceptance criteria, and gates (`G1`–`G3`) above are unchanged.*
 
 | ID | Missing Screen or State | Verified Against `design/screens/` | Scope / Notes (`ADR-015`) |
 |---|---|---|---|
