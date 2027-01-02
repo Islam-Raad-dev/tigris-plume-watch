@@ -1,8 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiClient } from '../api/client';
 import { AppRoutes } from '../App';
+import { realApiFixtures } from '../test/fixtures/apiFixtures';
 
 function renderAt(path: string) {
   return render(
@@ -13,7 +15,15 @@ function renderAt(path: string) {
 }
 
 describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', () => {
-  it('renders the skip link and all five primary navigation items', () => {
+  beforeEach(() => {
+    vi.spyOn(apiClient, 'getStatus').mockResolvedValue(realApiFixtures.statusLiveStale);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('renders the skip link and all five primary navigation items', async () => {
     renderAt('/');
 
     const skipLink = screen.getByRole('link', { name: 'تخطّي إلى المحتوى الرئيسي' });
@@ -28,6 +38,9 @@ describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', (
     expect(within(primaryNav).getByRole('link', { name: 'إعادة نيسان 2026' })).toBeInTheDocument();
     expect(within(primaryNav).getByRole('link', { name: 'زمن الوصول' })).toBeInTheDocument();
     expect(within(primaryNav).getByRole('link', { name: 'عن المشروع' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'لا توجد صورة حديثة' }),
+    ).toBeInTheDocument();
   });
 
   it('highlights Evidence for both /evidence and /evidence/:sceneId', () => {
@@ -80,7 +93,7 @@ describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', (
 
     await user.click(homeLink);
     expect(
-      screen.getByRole('heading', { level: 1, name: 'الحالة الحالية للنهر' }),
+      await screen.findByRole('heading', { level: 1, name: 'لا توجد صورة حديثة' }),
     ).toBeInTheDocument();
   });
 });

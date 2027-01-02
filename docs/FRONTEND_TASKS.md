@@ -10,7 +10,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 - [x] F1.1 Scaffold `web/` with lint, type check, unit tests, build, and CI job. **Done when:** CI is green.
 - [x] F1.2 Design tokens, self-hosted Arabic font with fallback (`ADR-023`), RTL layout, navigation, 404. **Done when:** matches `design/DESIGN.md` at 390 and 1440 px.
 - [x] F1.3 Typed API client, loading/error/retry/slow-wake handling, fixtures copied from real API responses (clearly marked test data). **Done when:** contract tests pass.
-- [ ] F1.4 Shared components: state badge (icon + text), advisory block, scene date and age, formatting for dates and numbers. **Done when:** unit tests cover all four states.
+- [x] F1.4 Shared components: state badge (icon + text), advisory block, scene date and age, formatting for dates and numbers. **Done when:** unit tests cover all four states.
 
 ## Phase F2: Home and map (PR 3)
 - [ ] F2.1 Status column for all four states, old image, rain unavailable. **Done when:** tests pass for each.

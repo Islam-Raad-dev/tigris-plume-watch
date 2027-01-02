@@ -560,6 +560,12 @@ button:disabled {
   color: var(--color-on-surface-muted);
 }
 
+.advisory-block__disclaimer-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: inline-flex;
+}
+
 /* Metadata / Readings List */
 .meta-list {
   list-style: none;

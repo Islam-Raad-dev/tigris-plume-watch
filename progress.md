@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F1.4 | Status: IN PROGRESS
-- Last done step: Completed `F1.3` (generated strict TypeScript types `web/src/api/openapi.generated.ts` from `docs/openapi.json` + `npm run check:api-types` CI drift check, typed API client with strictly zero custom headers per `Q-04` and `Q-03` inclusive `to` + `scene_id` deduplication, `useApiResource` loading/slow-wake/error/retry hook, `useOnlineStatus` + `OfflineBanner` without service worker caching, `13` real local API fixtures captured from local `uvicorn` on `data/tpw.db` clearly marked test data, and full contract/state tests).
-- Next exact step (with command): Implement `F1.4` (shared `StateBadge` icon+text for all 4 states, `AdvisoryBlock` unchanged backend text under `"الإرشاد الموجه للمربي"` + mandatory `"هذا لا يعني أن الماء آمن."` on `NORMAL`, `SceneDateAge` Baghdad timestamp + Arabic age, date/number formatters with Western digits `0-9`, wire Home live preview, unit tests for all 4 states, capture & inspect `390px`/`1440px` screenshots against local live API), update `progress.md` (`WAITING FOR MERGE: PR #16`), commit `F1.4`, and open `PR #16` (`develop -> main`).
-- Uncommitted or running: Staging and committing `F1.3` before starting `F1.4`.
-- Waiting on owner: None.
+- Task: Phase F1 (`F1.1`–`F1.4`) | Status: WAITING FOR MERGE: PR #16
+- Last done step: Completed all Phase F1 tasks (`F1.1`–`F1.4`, `4` commits on `develop`): `web/` scaffold + separate Node 20 `web-lint-and-test` CI job (`ADR-024`), `design/DESIGN.md` CSS custom properties + self-hosted `IBM Plex Sans Arabic` (`arabic`+`latin` `400–700`, `0` external CDNs) + RTL desktop right-rail & mobile collapsible nav (`FE-10`) + Arabic `404` (`FE-12`), OpenAPI TypeScript codegen + CI drift check + zero-custom-header API client (`Q-04`) + inclusive-`to`/`scene_id`-dedupe pagination (`Q-03`) + loading/slow-wake/error/retry/offline handling (`FE-01`/`FE-02`/`FE-11`, no SW caching) + `13` real local API fixtures (`data/tpw.db`), and shared `StateBadge` (all 4 states icon+text), `AdvisoryBlock` (unchanged backend advisory under `"الإرشاد الموجه للمربي"`, `<bdi dir="ltr">` BiDi ISO date isolation, `"هذا لا يعني أن الماء آمن."` on `NORMAL`), `SceneDateAge`, and Western-digit Baghdad formatters; verified live screenshots at `390px` & `1440px` against local `uvicorn` (`data/tpw.db`) with `0` backend changes; opening `PR #16` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #16` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F2 (`F2.1`–`F2.3`: full Home status column for all 4 states/old image/rain unavailable, Home `CHECK_NOW` non-expired arrival windows, and interactive Leaflet map over native 10 m previews).
+- Uncommitted or running: Clean working tree once `F1.4` commits; `PR #16` open (`develop -> main`); **do not push to `develop` while PR #16 is open** and **do not start Phase F2 yet**.
+- Waiting on owner: Review `390px`/`1440px` screenshots & merge `PR #16` (`develop -> main`) to unblock Phase F2.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -12,10 +12,10 @@
 | F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
 | F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
 | Mono | DONE | 2027-01-02 | `9f6bad8` | Monorepo restructure (`PR #15`, merged `d2170a6`) |
-| F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 |
-| F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 |
-| F1.3 | DONE | 2027-01-02 | `pending` | F1 |
-| F1.4 | IN PROGRESS | 2027-01-02 | - | F1 |
+| F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 (`PR #16`) |
+| F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`) |
+| F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`) |
+| F1.4 | DONE | 2027-01-02 | `PR #16` | F1 (`PR #16`) |
 | F2.1 | TODO | - | - | F2 |
 | F2.2 | TODO | - | - | F2 |
 | F2.3 | TODO | - | - | F2 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F1.4 Shared Components, Formatters, Live Screenshots (`390px`/`1440px`), & Phase F1 PR (`PR #16`) (2027-01-02)
+- Done: Added `utils/format.ts` (Asia/Baghdad UTC+3 formatting, Western digits `0-9`, backend-matched Arabic age rules, null-safe percent/rainfall never formatting `null` as `0.0`), `utils/statePresentation.ts`, `StateBadge` (icon+text for all 4 states), `AdvisoryBlock` (unchanged backend text under `"الإرشاد الموجه للمربي"`, `<bdi dir="ltr">` BiDi ISO date isolation, mandatory `"هذا لا يعني أن الماء آمن."` on `NORMAL`), `SceneDateAge`, wired live `/api/v1/status` preview on `HomePage`, tightened ESLint to `--max-warnings=0`, verified all 4 states in unit tests, and captured/inspected live `390px` & `1440px` screenshots against local `uvicorn` (`data/tpw.db`).
+- Files: `web/src/utils/{format,statePresentation}.ts`, `web/src/components/{StateBadge,AdvisoryBlock,SceneDateAge}.tsx`, `web/src/pages/HomePage.tsx`, `web/src/styles/global.css`, `web/package.json`, `web/src/__tests__/{format.test.ts,sharedComponents.test.tsx,app.smoke.test.tsx,navigation.test.tsx}`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `7 passed (7)`, `24 passed (24)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` fonts); live local `uvicorn` + `vite preview` proxy `/api/v1/status` -> `200 STALE` + `390px`/`1440px` Home & `404` screenshots visually verified; backend `ruff check` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
+- Problems / open: Caught `react-refresh/only-export-components` warning on `StateBadge.tsx` (moved constants to `utils/statePresentation.ts` and enabled `--max-warnings=0`) and caught RTL BiDi reversal of embedded ISO dates inside `advisory.last_valid_image_ar` (`23-12-2026` -> fixed cleanly via `<bdi dir="ltr">` isolation while preserving 100% verbatim `textContent`). `WAITING FOR MERGE: PR #16`.
+
 ### F1.3 Typed OpenAPI Client, Loading/Error/Slow-Wake/Offline Handling, & Real Fixtures (2027-01-02)
 - Done: Generated `web/src/api/openapi.generated.ts` from `docs/openapi.json` and added `npm run check:api-types` CI step; implemented typed `apiClient` (`client.ts`/`types.ts`) covering all `9` `/api/v1` endpoints with strictly zero custom request headers (`Q-04`), `ApiClientError` parsing, and `Q-03` inclusive `to` + `scene_id` deduplication; added `useApiResource` (loading, `4000ms` slow-wake, error/retry, never `NORMAL`), `useOnlineStatus` + `OfflineBanner` (`FE-11`, no service worker caching), `13` verbatim real local API fixtures (`data/tpw.db`, marked test data), and contract/state tests.
 - Files: `web/src/api/{openapi.generated,types,client}.ts`, `web/src/hooks/{useApiResource,useOnlineStatus}.ts`, `web/src/components/ApiStatePanels.tsx`, `web/src/App.tsx`, `web/src/test/fixtures/{README.md,realApiResponses.json,apiFixtures.ts}`, `web/src/__tests__/{openapi.contract,client.contract,apiStates}.test.{ts,tsx}`, `web/{package.json,tsconfig.app.json}`, `.github/workflows/ci.yml`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
