@@ -2,19 +2,31 @@
 
 Monitoring of sewage-pollution plumes at the Diyala–Tigris confluence using free satellite and weather data for water and environment specialists. The v1 website ships without alerts and displays deterministic Arabic advisory text (including the unchanged farmer-directed text under `"الإرشاد الموجه للمربي"`); a dedicated farmer app comes later (`ADR-015`, `ADR-016`).
 
-> **Status: in development.** Nothing here is validated or ready for operational use.
+> **Status: live prototype (end-to-end verified `2027-01-02`; Backend & Modeling Gate G3 and Frontend Gate FG approved).** Deployed for specialist inspection and university presentation only — **not validated for operational decision-making**. Automated daily scheduled monitoring (`T5.4`: `3` consecutive unattended runs) is still in progress (`0/3` scheduled runs observed so far; `3` manual runs passed).
+
+## Live links
+- **Specialist website (Netlify Free, branch `release`):** https://tigris-plume-watch.netlify.app
+- **Read-only API (Render Free + Neon Free PostgreSQL, branch `release`):** https://tigris-plume-watch-api.onrender.com (health check: https://tigris-plume-watch-api.onrender.com/api/v1/health)
+
+*Hosting note:* The Render Free backend spins down after `15` minutes without external requests (`23.6 s` measured cold-start wake after `19m 56s` idle / `4m 56s` spun down; `~0.19–0.24 s` warm; Render notes cold wakes can reach `50 s+`). The API is strictly read-only (`GET`-only) with CORS locked to `https://tigris-plume-watch.netlify.app`.
 
 ## Why
 In April 2026, more than 1,000 tonnes of farmed fish died in Wasit, Iraq. Reports linked the losses to polluted Diyala water entering the Tigris after Hamrin Dam releases.
 
-## Planned approach
-1. Watch rainfall in the upstream basin.
-2. Screen Sentinel-2 images of the confluence.
-3. Detect unusual, wide dark plumes with machine-learning anomaly detection, compared against simple rules.
-4. Display deterministic Arabic advisories for field checks on the specialist website (v1 ships without alerts; farmer push notifications come in a later app only after a responsible person approves, per `ADR-015`/`ADR-016`).
+## Approach
+1. Watch rainfall in the upstream Hamrin basin (Open-Meteo ERA5 archive + recent forecast).
+2. Screen Sentinel-2 L2A images of the Diyala–Tigris confluence (static pre-2026 river polygons, SCL cloud/shadow screening, Hedley SWIR16 sunglint correction, plume-width measurement).
+3. Detect unusual, wide dark plumes with directional `IsolationForest` anomaly detection (`M1`, `ADR-011`) and independent rain `WATCH` (`ADR-013`), compared against frozen baselines (`B0`, `B0-prep`, `B1`).
+4. Display deterministic Arabic advisories for field checks on the specialist website (v1 ships without alerts and shows the unchanged farmer-directed advisory under `"الإرشاد الموجه للمربي"`; farmer push notifications come in a later dedicated app only after a responsible person approves, per `ADR-015`/`ADR-016`).
 
-## What it does not do
-It does not predict fish deaths, measure toxicity or oxygen, or replace water testing. Only one documented event is available for evaluation.
+## What it does not do & known limitations
+- **Does not predict fish deaths, measure toxicity or dissolved oxygen, or replace laboratory water testing.** `NORMAL` explicitly carries `"هذا لا يعني أن الماء آمن."` (`This does not mean the water is safe`).
+- **Single documented event:** Only one documented Wasit fish-kill event (April 2026) is available for evaluation; `2026` is not a blind holdout (`ADR-010`).
+- **Provisional AI visual labels (`ADR-005`):** Model and rule evaluation uses 5-round AI visual consensus labels (`57/220` disputed), not human-verified ground truth.
+- **Uncalibrated travel times:** Downstream arrival-time ranges (`Suwaira`–`Kut`) are approximate, uncalibrated hours-only estimates (date-level expiry on carried `CHECK_NOW`, `ADR-014`).
+- **Missing rainfall & optical limits:** Missing/`NaN` rain days contribute `0.0 mm` to rolling sums (mitigated by `>= 80%` coverage / `<= 2`-day freshness rules and sticky-active `WATCH`, `ADR-014`); clouds, sunglint, and 2–5 day Sentinel-2 revisit intervals can delay or block optical detection (`STALE` after `7` days).
+- **No alerts in v1 website:** No Telegram, web push, WhatsApp, or Firebase notifications exist in v1 (`ADR-015`/`ADR-016`).
+- **Accepted frontend & hosting limits (`ADR-027`–`ADR-029`):** Playwright WebKit is not run on the Linux dev host lacking `libavif16` (`ENV-01`); native 10 m lossless PNG previews (`~0.9 MB`) remain lossless by design (`PERF-01`, `ADR-017`); Render Free spins down after `15` minutes idle and has a `5 GB/month` Hobby outbound bandwidth limit (`$0.15/GB` overage with no hard bandwidth spend cap); unattended scheduled daily runs (`T5.4`) are `0/3` so far.
 
 ## Repository layout (monorepo, `ADR-023`)
 - `backend/` — Python 3.11+ pipeline, models, rules, read-only `/api/v1` FastAPI app, tests, scripts, `pyproject.toml`, `alembic.ini`, `Dockerfile` ([backend/README.md](backend/README.md))
@@ -129,7 +141,7 @@ docker build -f backend/Dockerfile -t tigris-plume-watch-backend backend
 Contains modified Copernicus Sentinel data. Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 ## ملخص
-مشروع قيد التطوير يراقب موجات التلوث عند ملتقى ديالى ودجلة لمختصي المياه والبيئة، ويعرض نصوص الإرشاد الموجهة للمربي دون إرسال تنبيهات في الموقع الحالي (تطبيق المربين يأتي لاحقاً). ما يتنبأ بالنفوق ولا يعوض فحص الماء.
+نموذج أولي منشور وقيد التحقق التشغيلي (`https://tigris-plume-watch.netlify.app`) يراقب موجات التلوث عند ملتقى ديالى ودجلة لمختصي المياه والبيئة، ويعرض نصوص الإرشاد الموجهة للمربي دون إرسال تنبيهات في الموقع الحالي (تطبيق المربين يأتي لاحقاً). غير معتمد للقرار التشغيلي، وما يتنبأ بالنفوق ولا يقيس السمية أو الأكسجين ولا يعوض فحص الماء المختبري.
 
 ## Author
 Islam Raad Fathi, AI Engineering student, University of Mosul.
