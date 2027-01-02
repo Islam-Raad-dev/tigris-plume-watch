@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F3.3 | Status: IN PROGRESS
-- Last done step: Completed `F3.2` Hamrin rain chart on Evidence (`rainSeries.ts`, `HamrinRainChart.tsx`): verified against backend `services.py` that `/api/v1/rain` never fills missing days with `0` (`mm: null` / omitted dates / trailing outdated days up to `summary.as_of_date`), built full UTC calendar axis rendering missing days as visibly hatched columns (`data-rain-status="missing"`, never `0`) distinct from dry `0.0 ملم` markers, segmented 17-day rolling curve breaking on `null`, explicit `ملم` units, period, `100 ملم` threshold line, live vs 30-day scene-window switcher, keyboard day inspector, collapsible data table, and `5` unit tests (`rainChart.test.tsx`); `12` test files (`55` tests) + lint + typecheck + build green.
-- Next exact step (with command): Implement `F3.3` April 2026 Replay (`replayCalendar.ts`, `ReplayPage.tsx`, `replay.test.tsx`) with manual stepping, full RTL keyboard navigation, clamped first/last day boundaries, carried alert + small rejected-image icon (`Apr 12`/`Apr 30`), distinct `STALE` vs missing-day states, unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, and lazy view-only map preview toggle; then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
-- Uncommitted or running: Committing `F3.2` on `develop`, then starting `F3.3`.
+- Task: F3.4 | Status: IN PROGRESS
+- Last done step: Completed `F3.3` April 2026 Replay (`replayCalendar.ts`, `ReplayPage.tsx`, `replay.test.tsx`): historical replay header & causal disclosure, manual clamped Prev/Next stepping (no autoplay, `C-10`), full RTL keyboard grid navigation (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`), unified solid/dashed borders across desktop & mobile (`C-09`), carried `CHECK_NOW` kept visible with rejected-image icon on `Apr 12`/`Apr 30` (`C-08`), distinct `STALE` vs missing calendar days (`Q-06`), arrival windows (`CHECK_NOW` only) + unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, and lazy opt-in preview map toggle; `13` test files (`60` tests) + lint + typecheck + build green.
+- Next exact step (with command): Implement `F3.4` Arrival Time (hours only, `/api/v1/eta`, zero arrival dates, approximate disclaimer, loading/error) and About (verified method, sources, AI-label/single-event/replay/no-alerts disclosures, verified report metrics with dataset/period, optional non-blocking `/api/v1/health` live counts), add tests, verify all F3 screens against real local `uvicorn` (`data/tpw.db`) with `390px` & `1440px` screenshots, commit `F3.4`, and open Phase F3 PR (`develop -> main`) then stop.
+- Uncommitted or running: Committing `F3.3` on `develop`, then starting `F3.4`.
 - Waiting on owner: Nothing; executing Phase F3 (`F3.1`–`F3.4`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -20,9 +20,9 @@
 | F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
 | F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
 | F3.1 | DONE | 2027-01-02 | `7899114` | F3 |
-| F3.2 | DONE | 2027-01-02 | pending commit | F3 |
-| F3.3 | IN PROGRESS | 2027-01-02 | - | F3 |
-| F3.4 | TODO | - | - | F3 |
+| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 |
+| F3.3 | DONE | 2027-01-02 | pending commit | F3 |
+| F3.4 | IN PROGRESS | 2027-01-02 | - | F3 |
 | F4.1 | TODO | - | - | F4 |
 | F4.2 | TODO | - | - | F4 |
 | F4.3 | TODO | - | - | F4 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F3.3 April 2026 Replay (Step, Keyboard, Rejected & Missing Days) (2027-01-02)
+- Done: Built `replayCalendar.ts` and `ReplayPage.tsx` backed by `/api/v1/replay/april-2026`: prominent historical replay banner, manual clamped Prev/Next stepping (`C-10`, no autoplay), full RTL keyboard navigation (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`), unified solid/dashed cell borders across desktop & mobile (`C-09`), carried `CHECK_NOW` preserved alongside rejected-image corner icon & reason (`Apr 12`/`Apr 30`, `C-08`), distinct `STALE` vs missing calendar day rendering (`Q-06`), arrival windows (`CHECK_NOW` only), unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, lazy opt-in `RiverMap` preview toggle (zero prefetching while stepping), and `5` unit tests (`replay.test.tsx`).
+- Files: `web/src/utils/{replayCalendar,arrivalWindows}.ts`, `web/src/components/{HomeArrivalWindows,StateBadge}.tsx`, `web/src/pages/ReplayPage.tsx`, `web/src/styles/global.css`, `web/src/__tests__/replay.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `13 passed (13)`, `60 passed (60)`; `npm run build` -> exit `0`.
+- Problems / open: Extended `StateBadgeProps.headingLevel` to allow `'h3'` for clean `h1 -> h2 -> h3` hierarchy on Replay detail, and matched test label to `statePresentation.ts`'s `'وضع اعتيادي'`. Proceeding to `F3.4`.
+
 ### F3.2 Hamrin Rain Chart (Units, Period, Visibly Missing Days) (2027-01-02)
 - Done: Audited `backend/src/tpw/api/services.py` (`compute_rain_history`) confirming `/api/v1/rain` never fills missing `days[].mm` with `0` (omits absent dates & returns `null` for null rows; `Q-01` handled in `web/`). Built `rainSeries.ts` + `HamrinRainChart.tsx` integrated into `EvidencePage.tsx`: full UTC calendar axis (`from_date..max(to_date, summary.as_of_date)` live or 30d scene window), explicit `ملم` units, period, Hamrin coordinates, `100 ملم` threshold line, full-height hatched missing-day columns (`data-rain-status="missing"`) distinct from dry `0.0 ملم` markers, segmented 17d rolling curve breaking on `null`, rain-unavailable & sticky-active notices (`FE-03`), keyboard day inspector, lazy collapsible data table, and `5` unit tests (`rainChart.test.tsx`).
 - Files: `web/src/utils/rainSeries.ts`, `web/src/components/HamrinRainChart.tsx`, `web/src/pages/EvidencePage.tsx`, `web/src/styles/global.css`, `web/src/test/setup.ts`, `web/src/__tests__/{rainChart,evidence,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

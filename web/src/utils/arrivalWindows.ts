@@ -42,13 +42,15 @@ export function isArrivalStationExpired(
   return endDateBaghdad < asOfDate;
 }
 
+export type ArrivalWindowSource = Pick<StatusResponse, 'state' | 'eta' | 'as_of_date'>;
+
 /**
- * Resolves Home arrival window presentation (`FRONTEND_PRD.md` §5, `ADR-015 #5`, `Q-05`):
+ * Resolves arrival window presentation (`FRONTEND_PRD.md` §5, `ADR-015 #5`, `Q-05`):
  * - NEVER shows arrival windows outside `CHECK_NOW`.
  * - NEVER shows expired station windows; when all windows are expired, returns the backend
  *   non-safety expiry notice without listing stations.
  */
-export function resolveHomeArrivalWindows(status: StatusResponse): HomeArrivalWindowView {
+export function resolveHomeArrivalWindows(status: ArrivalWindowSource): HomeArrivalWindowView {
   if (status.state !== 'CHECK_NOW') {
     return { kind: 'hidden' };
   }

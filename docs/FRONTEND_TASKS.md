@@ -20,7 +20,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 ## Phase F3: Remaining screens (PR 4)
 - [x] F3.1 Evidence: latest scene, date list, quality reasons.
 - [x] F3.2 Rain chart with units, period and missing days visibly missing (not zero). If the API fills missing days with 0, report it.
-- [ ] F3.3 April 2026 replay: step, keyboard, rejected and missing days.
+- [x] F3.3 April 2026 replay: step, keyboard, rejected and missing days.
 - [ ] F3.4 Arrival time (hours only) and About.
 **Done when:** each screen works with the real local API and has tests for its states.
 
