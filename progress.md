@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F4.5 | Status: READY
-- Last done step: Completed `F4.4` — ran Chromium (`12/12` pass), Firefox (`12/12` pass), WebKit (`not run`, blocked by missing host `libavif16`), and Lighthouse `12.8.2` across all `5` routes (mobile + desktop); caught and fixed `BUG-04` (favicon 404), `BUG-05` (CLS `0.765 -> 0.000`), and `BUG-06` (Leaflet/route code-splitting, `0` Rollup warnings), proving all `3` red -> green via `perfHealth.spec.ts`.
-- Next exact step (with command): Run `F4.5` line-by-line truth audit tracing every visible sentence and number across `web/src/pages/*` and `web/src/components/*` to `/api/v1/*`, approved templates, or repo reports, and verifying every `FRONTEND_PRD.md` §6 rule line by line.
-- Uncommitted or running: Committing `F4.4` on `develop`.
-- Waiting on owner: Nothing; executing Phase F4 (`F4.1`–`F4.6`) on `develop` -> one PR to `main` then stop.
+- Task: F4.6 | Status: READY
+- Last done step: Completed `F4.5` — audited all `23` frontend source files line by line against `/api/v1/*`, `advisory.py`, `config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, and `docs/FRONTEND_PRD.md` §6 (`0` unsupported claims, `0` invented numbers, `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"` hits).
+- Next exact step (with command): Write `web/e2e/dataCheck.spec.ts` comparing live local API JSON verbatim against rendered UI values for `2026-04-04`, `2026-04-05`, `2026-04-14`, `2026-04-22`, `2026-04-30`, and the latest scene (`2026-12-23`), finalize `reports/frontend_qa.md`, run full verification suite, commit `F4.6`, push `develop`, and open `PR #19`.
+- Uncommitted or running: Committing `F4.5` on `develop`.
+- Waiting on owner: Nothing; executing final `F4.6` task on `develop` -> open `PR #19` to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -26,8 +26,8 @@
 | F4.1 | DONE | 2027-01-02 | `ee93479` | F4 |
 | F4.2 | DONE | 2027-01-02 | `8ee27f2` | F4 |
 | F4.3 | DONE | 2027-01-02 | `8b89b52` | F4 |
-| F4.4 | DONE | 2027-01-02 | pending | F4 |
-| F4.5 | TODO | - | - | F4 |
+| F4.4 | DONE | 2027-01-02 | `c06bbf2` | F4 |
+| F4.5 | DONE | 2027-01-02 | pending | F4 |
 | F4.6 | TODO | - | - | F4 |
 | F5.1 | TODO | - | - | F5 |
 | F5.2 | TODO | - | - | F5 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F4.5 Line-by-Line Truth Audit & `FRONTEND_PRD.md` §6 Verification (2027-01-02)
+- Done: Audited all `23` frontend source files (`web/src/{pages,components,utils}/`) via automated regex + cross-check script and manual line-by-line reading against `/api/v1/*`, `backend/src/tpw/rules/advisory.py`, `backend/src/tpw/config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, `docs/decisions.md`, and `docs/FRONTEND_PRD.md` §6 (lines 44–50); wrote full traceability matrix into `reports/frontend_qa.md` §6.
+- Files: `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Automated scan across `23` files -> `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"`, `0` Telegram/Firebase references, `100%` water-safety/cage/fish-death/alert mentions are strict disclaimers or negations, `ALL_MATCHED` on every `AboutPage` metric/date/ratio vs repo reports (`1,001`/`861`, `3,282`/`0`, `200`/`220`/`19`/`21`/`57`/`25.9%`/`278/400`/`69.5%`, `23`/`5`/`7`/`0.78`/`15/19`/`0/21`/`0.682`/`0.789`/`0.652`/`N=150`/`N=200`, `2–5`d, `17.5–29.2` to `60.7–101.1` h).
+- Problems / open: Zero content/truth violations found. Proceeding to `F4.6`.
+
 ### F4.4 Lighthouse Performance & Cross-Browser Verification (`BUG-04`–`BUG-06`) (2027-01-02)
 - Done: Ran cross-browser Playwright checks (Chromium `12/12` pass, Firefox `12/12` pass, WebKit blocked/not run on host missing `libavif16`) and Lighthouse `12.8.2` across all `5` routes (`mobile` + `desktop`, breaking out the `907.7 KB` native 10 m PNG separately); caught and fixed `BUG-04` (`web/public/favicon.svg` + `<link rel="icon">` eliminating 404 console error), `BUG-05` (`scrollbar-gutter: stable` + reserved loading `min-height` cutting CLS from `0.765` to `0.000`), and `BUG-06` (`React.lazy` for `EvidencePage`/`ReplayPage`/`RiverMap` + `manualChunks` separating `vendor-leaflet` `149.7 kB` + `leaflet.css`, eliminating Rollup `>500 kB` warning), each proven red -> green in `web/e2e/perfHealth.spec.ts`.
 - Files: `web/public/favicon.svg`, `web/index.html`, `web/src/{App,main}.tsx`, `web/src/components/{RiverMap,HamrinRainChart}.tsx`, `web/src/pages/{HomePage,EvidencePage,ReplayPage}.tsx`, `web/src/styles/global.css`, `web/vite.config.ts`, `web/e2e/{perfHealth,e2e}.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

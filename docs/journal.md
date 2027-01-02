@@ -1300,3 +1300,14 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - **Mobile slow-4G map routes (`PERF-01`):** `/` mobile (`65`–`78`) and `/evidence` mobile (`57`) remain below `85` strictly because the backend's native 10 m lossless PNG (`907.7 KB`, `67.3–69.5%` of total transfer weight per `ADR-017`) is the mobile LCP element over simulated `1.6 Mbps` 4G. Reported separately per `FRONTEND_PRD.md` §10 (`0` backend changes).
   - **Leaflet `image-aspect-ratio` (`96` BP on map pages):** `609×718` (`0.85`) PNG renders at `535×640` (`0.84`, `1.4%` delta) due to Web Mercator `EPSG:3857` bounds projection; kept exact georeferenced bounds to preserve river corridor alignment (`F4.3`).
 - **Decisions & reasons:** None new (non-design performance/best-practices hardening only; zero backend/OpenAPI changes).
+
+
+---
+
+### F4.5 Line-by-Line Truth Audit & `FRONTEND_PRD.md` §6 Verification (2027-01-02)
+- **What was done:**
+  - Audited every visible Arabic/English sentence, label, disclosure, and numeric value across all `23` frontend source files (`web/src/pages/*.tsx`, `web/src/components/*.tsx`, `web/src/utils/*.ts`) using both an automated scan script and direct manual verification against `/api/v1/*`, `backend/src/tpw/rules/advisory.py`, `backend/src/tpw/config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, and `docs/decisions.md`.
+  - Verified all `7` bullets of `docs/FRONTEND_PRD.md` §6 (lines `44–50`) line by line and documented the complete screen-by-screen traceability matrix in `reports/frontend_qa.md` §6.
+- **Problems & errors (and how solved):** None — `0` unsupported claims, `0` invented numbers, `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"` occurrences, and `100%` exact numeric parity with repo reports (`ALL_MATCHED`).
+- **Anomalies / unusual findings:** Verified even subtle figures like Sentinel-2's `2–5` day revisit cadence trace verbatim to `reports/final_evaluation_ar.md:109`, `30–60` s free-hosting cold-wake traces to `reports/frontend_audit.md:81` / `ADR-018`, and `20%` missing-rain limit traces to `ADR-014` (`>= 80%` coverage).
+- **Decisions & reasons:** None new (docs-only audit pass; zero code changes required).
