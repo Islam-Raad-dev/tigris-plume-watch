@@ -1757,7 +1757,7 @@ button:disabled {
   border-bottom: 1px solid var(--color-outline-subtle);
 }
 
-.data-table th {
+.data-table thead th {
   background-color: var(--color-surface-tint);
   color: var(--color-on-surface-muted);
   font-size: var(--text-label-md-size);
@@ -2069,6 +2069,172 @@ button:disabled {
   .replay-cell__source {
     font-size: 11px;
     line-height: 15px;
+  }
+}
+
+/* Arrival Time & About Reading Blocks (F3.4 — matching design/screens/latency & about) */
+.callout-box {
+  background-color: var(--color-surface-tint);
+  border-inline-start: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.callout-box__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-primary);
+}
+
+.callout-box__title {
+  margin: 0;
+  font-size: var(--text-title-sm-size);
+  font-weight: 700;
+  line-height: var(--text-title-sm-line);
+  color: var(--color-on-surface-tint);
+}
+
+.callout-box__body {
+  margin: 0;
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line);
+  color: var(--color-on-surface-tint);
+}
+
+.callout-list {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line);
+  color: var(--color-on-surface-tint);
+}
+
+.table-scroll--bordered {
+  border: 1px solid var(--color-outline-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.eta-table__station {
+  font-size: var(--text-body-lg-size);
+  font-weight: 700;
+  color: var(--color-on-surface);
+  background-color: transparent;
+}
+
+.eta-table__hours {
+  font-size: var(--text-body-lg-size);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.about-live-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  background-color: var(--color-surface-tint);
+  border: 1px solid var(--color-outline-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-label-sm-size);
+  line-height: var(--text-label-sm-line);
+  color: var(--color-on-surface-muted);
+}
+
+.about-live-strip__label {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.disclosure-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.disclosure-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line);
+  color: var(--color-on-surface);
+}
+
+.disclosure-list__icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.subsection-heading {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-title-md-size);
+  font-weight: 600;
+  line-height: var(--text-title-md-line);
+  color: var(--color-on-surface);
+}
+
+.limits-list {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line);
+  color: var(--color-on-surface);
+}
+
+/* Stack 3-column About metrics table cleanly on narrow mobile widths (360-639px) */
+@media (max-width: 639px) {
+  .about-metrics-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .about-metrics-table,
+  .about-metrics-table tbody,
+  .about-metrics-table tr,
+  .about-metrics-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .about-metrics-table tr {
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--color-outline-subtle);
+  }
+
+  .about-metrics-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .about-metrics-table td {
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .about-metrics-table td::before {
+    content: attr(data-label) ': ';
+    display: inline;
+    font-size: var(--text-label-sm-size);
+    font-weight: 700;
+    color: var(--color-primary);
   }
 }
 

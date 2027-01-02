@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F3.4 | Status: IN PROGRESS
-- Last done step: Completed `F3.3` April 2026 Replay (`replayCalendar.ts`, `ReplayPage.tsx`, `replay.test.tsx`): historical replay header & causal disclosure, manual clamped Prev/Next stepping (no autoplay, `C-10`), full RTL keyboard grid navigation (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`), unified solid/dashed borders across desktop & mobile (`C-09`), carried `CHECK_NOW` kept visible with rejected-image icon on `Apr 12`/`Apr 30` (`C-08`), distinct `STALE` vs missing calendar days (`Q-06`), arrival windows (`CHECK_NOW` only) + unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, and lazy opt-in preview map toggle; `13` test files (`60` tests) + lint + typecheck + build green.
-- Next exact step (with command): Implement `F3.4` Arrival Time (hours only, `/api/v1/eta`, zero arrival dates, approximate disclaimer, loading/error) and About (verified method, sources, AI-label/single-event/replay/no-alerts disclosures, verified report metrics with dataset/period, optional non-blocking `/api/v1/health` live counts), add tests, verify all F3 screens against real local `uvicorn` (`data/tpw.db`) with `390px` & `1440px` screenshots, commit `F3.4`, and open Phase F3 PR (`develop -> main`) then stop.
-- Uncommitted or running: Committing `F3.3` on `develop`, then starting `F3.4`.
-- Waiting on owner: Nothing; executing Phase F3 (`F3.1`–`F3.4`) on `develop` -> one PR to `main` then stop.
+- Task: Phase F3 (`F3.1`–`F3.4`) | Status: WAITING FOR MERGE: PR #18
+- Last done step: Completed `F3.4` (Arrival Time hours-only screen backed by `/api/v1/eta` + About screen with method, sources, optional non-blocking `/api/v1/health` live summary, mandatory AI-label/single-event/replay/no-alerts disclosures, verified `T5.3` metrics with exact dataset & period, and scientific limits), verified all `4` Phase F3 screens against real local `uvicorn` (`data/tpw.db`) with `20` screenshots (`390px` & `1440px`, `0` overflow, `0` console errors, view-only preview loading confirmed), ran full checks (`check:api-types`, `lint`, `typecheck`, `14` test files / `65` tests, `vite build`, backend `ruff`, zero `backend/` diff), and opened `PR #18` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #18` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F4 (`F4.1`–`F4.6`).
+- Uncommitted or running: Clean working tree once `F3.4` commits; `PR #18` open (`develop -> main`); **do not push to `develop` while PR #18 is open** (except owner-requested fixes).
+- Waiting on owner: Review Phase F3 (`PR #18`, `F3.1`–`F3.4`) + screenshots (`phase_f3_screenshots.md`) and merge `PR #18` (`develop -> main`) to unblock Phase F4.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -19,10 +19,10 @@
 | F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`, merged `a700dff`) |
 | F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
 | F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
-| F3.1 | DONE | 2027-01-02 | `7899114` | F3 |
-| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 |
-| F3.3 | DONE | 2027-01-02 | pending commit | F3 |
-| F3.4 | IN PROGRESS | 2027-01-02 | - | F3 |
+| F3.1 | DONE | 2027-01-02 | `7899114` | F3 (`PR #18`) |
+| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`) |
+| F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`) |
+| F3.4 | DONE | 2027-01-02 | `PR #18` | F3 (`PR #18`) |
 | F4.1 | TODO | - | - | F4 |
 | F4.2 | TODO | - | - | F4 |
 | F4.3 | TODO | - | - | F4 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F3.4 Arrival Time (Hours Only), About, Live Verification, & Phase F3 PR (`PR #18`) (2027-01-02)
+- Done: Implemented `EtaPage.tsx` (hours-only `GET /api/v1/eta` table `الصويرة`–`الكوت`, verbatim `disclaimer_ar`, zero arrival dates, loading/error retry) and `AboutPage.tsx` (method, sources, optional non-blocking `/api/v1/health` live counts, mandatory AI-label/single-event/replay/no-alerts disclosures, verified `T5.3`/`labels_summary` metrics with exact dataset & period, zero `"false alarm"`/`"إنذار كاذب"` wording, scientific limits), added `5` unit tests (`etaAndAbout.test.tsx`), verified all F3 screens live against local `uvicorn` (`data/tpw.db`), captured/inspected `20` screenshots (`390px` & `1440px`, `phase_f3_screenshots.md`), and polished mobile About table stacking, ETA row header shading, rain threshold label pill, and Replay date label.
+- Files: `web/src/pages/{EtaPage,AboutPage,ReplayPage}.tsx`, `web/src/components/{HamrinRainChart,SceneDateAge}.tsx`, `web/src/styles/global.css`, `web/src/__tests__/{etaAndAbout,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` -> exit `0`; real Chrome CDP live verification across `20` captures (`14` live local API + `6` test fixture) -> `ALL_F3_LIVE_AND_FIXTURE_VERIFICATIONS=PASSED` (`0` overflow, `0` console errors, view-only previews confirmed); backend `ruff check` -> `All checks passed!`; `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` -> empty.
+- Problems / open: First `390px`/`1440px` screenshot review caught `About` 3-column table clipping on mobile, `.data-table th` tinting `EtaPage` row headers, `عتبة 100 ملم` touching hatched missing rain bars, and duplicate `SceneDateAge` label on Replay -> fixed all four cleanly and re-verified full suite + all `20` screenshots. `WAITING FOR MERGE: PR #18`.
+
 ### F3.3 April 2026 Replay (Step, Keyboard, Rejected & Missing Days) (2027-01-02)
 - Done: Built `replayCalendar.ts` and `ReplayPage.tsx` backed by `/api/v1/replay/april-2026`: prominent historical replay banner, manual clamped Prev/Next stepping (`C-10`, no autoplay), full RTL keyboard navigation (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`), unified solid/dashed cell borders across desktop & mobile (`C-09`), carried `CHECK_NOW` preserved alongside rejected-image corner icon & reason (`Apr 12`/`Apr 30`, `C-08`), distinct `STALE` vs missing calendar day rendering (`Q-06`), arrival windows (`CHECK_NOW` only), unchanged farmer advisory under `"الإرشاد الموجه للمربي"`, lazy opt-in `RiverMap` preview toggle (zero prefetching while stepping), and `5` unit tests (`replay.test.tsx`).
 - Files: `web/src/utils/{replayCalendar,arrivalWindows}.ts`, `web/src/components/{HomeArrivalWindows,StateBadge}.tsx`, `web/src/pages/ReplayPage.tsx`, `web/src/styles/global.css`, `web/src/__tests__/replay.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

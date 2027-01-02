@@ -24,7 +24,7 @@ export function SceneDateAge({
   if (!formattedTimestamp) {
     return (
       <div className="scene-date-age">
-        <span className="muted-text">{label}</span>
+        {label ? <span className="muted-text">{label}</span> : null}
         <span className="scene-date-age__row">لا توجد صورة فضائية صالحة مسجّلة حتى الآن.</span>
       </div>
     );
@@ -32,7 +32,7 @@ export function SceneDateAge({
 
   return (
     <div className="scene-date-age">
-      <span className="muted-text">{label}</span>
+      {label ? <span className="muted-text">{label}</span> : null}
       <div className="scene-date-age__row">
         <span>
           <bdi className="ltr-inline" dir="ltr">

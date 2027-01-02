@@ -19,8 +19,8 @@ interface HamrinRainChartProps {
 }
 
 const CHART_WIDTH = 720;
-const CHART_HEIGHT = 276;
-const MARGIN_TOP = 20;
+const CHART_HEIGHT = 286;
+const MARGIN_TOP = 28;
 const MARGIN_RIGHT = 18;
 const MARGIN_BOTTOM = 44;
 const MARGIN_LEFT = 58;
@@ -399,13 +399,17 @@ export function HamrinRainChart({
                 })}
 
                 {/* Explicit Y-axis unit label */}
-                <text x={MARGIN_LEFT - 8} y={MARGIN_TOP - 6} textAnchor="end" className="rain-axis-unit">
+                <text x={MARGIN_LEFT - 8} y={MARGIN_TOP - 12} textAnchor="end" className="rain-axis-unit">
                   ملم
                 </text>
 
                 {/* 100 mm watch threshold line */}
                 {(() => {
                   const thresholdY = scaleY(thresholdMm, series.yAxisMaxMm);
+                  const pillW = 74;
+                  const pillH = 18;
+                  const pillX = MARGIN_LEFT + 6;
+                  const pillY = Math.max(MARGIN_TOP + 2, thresholdY - pillH - 3);
                   return (
                     <g data-testid="rain-threshold-line">
                       <line
@@ -417,10 +421,20 @@ export function HamrinRainChart({
                         strokeWidth="1.75"
                         strokeDasharray="6 4"
                       />
+                      <rect
+                        x={pillX}
+                        y={pillY}
+                        width={pillW}
+                        height={pillH}
+                        rx="3"
+                        fill="#FFFFFF"
+                        stroke="#8F5B08"
+                        strokeWidth="0.75"
+                      />
                       <text
-                        x={CHART_WIDTH - MARGIN_RIGHT - 4}
-                        y={thresholdY - 6}
-                        textAnchor="end"
+                        x={pillX + pillW / 2}
+                        y={pillY + 12.5}
+                        textAnchor="middle"
                         className="rain-threshold-label"
                       >
                         {`عتبة ${thresholdMm} ملم`}

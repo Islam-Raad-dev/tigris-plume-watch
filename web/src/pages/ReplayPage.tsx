@@ -504,6 +504,7 @@ export function ReplayPage() {
                             <span className="meta-list__label">آخر صورة فضائية صالحة معتمدة</span>
                             <div className="meta-list__value-stack">
                               <SceneDateAge
+                                label=""
                                 acquiredAt={day.latest_valid_acquired_at}
                                 ageDays={day.image_age_days}
                                 isStale={day.is_stale}
