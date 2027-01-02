@@ -18,7 +18,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 - [x] F2.3 Interactive map (PRD section 8) with failure state. **Done when:** zoom, pan, reset and keyboard work on desktop and mobile.
 
 ## Phase F3: Remaining screens (PR 4)
-- [ ] F3.1 Evidence: latest scene, date list, quality reasons.
+- [x] F3.1 Evidence: latest scene, date list, quality reasons.
 - [ ] F3.2 Rain chart with units, period and missing days visibly missing (not zero). If the API fills missing days with 0, report it.
 - [ ] F3.3 April 2026 replay: step, keyboard, rejected and missing days.
 - [ ] F3.4 Arrival time (hours only) and About.

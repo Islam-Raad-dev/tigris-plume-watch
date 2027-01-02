@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F3.1 | Status: IN PROGRESS
-- Last done step: Synced `develop` to `origin/main` (`a700dff`, `PR #17` merged), updated `AGENTS.md` reply language to English, appended `0dd5551` false-report correction to `docs/journal.md`, and verified `daily-pipeline.yml` (`0/3` scheduled runs yet).
-- Next exact step (with command): Implement `F3.1` Evidence screen (latest scene, interactive date list with inclusive-`to` + `scene_id` dedupe pagination per `ADR-023`, `/observations/{scene_id}` detail, quality/rejection reasons, view-only lazy preview map, empty/loading/error/404 states) and run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
-- Uncommitted or running: Pre-F3 docs sync (`AGENTS.md`, `docs/journal.md`, `progress.md`) about to be committed before `F3.1`.
+- Task: F3.2 | Status: IN PROGRESS
+- Last done step: Completed `F3.1` Evidence screen (latest scene, `/evidence/:sceneId` direct routing, view-only lazy preview map via embedded `RiverMap`, honest optical width bar per `Q-02`, date/validity filters & inclusive-`to` + `scene_id` deduplicated pagination per `ADR-023` `Q-03`, rejected images section, calm empty archive, `404` unknown scene, and loading/error retry states); all `50` tests + lint + typecheck + build passed.
+- Next exact step (with command): Implement `F3.2` Hamrin rain chart (`rainSeries.ts`, `HamrinRainChart.tsx`, integrate into `EvidencePage.tsx`, unit tests verifying units, period, missing days visibly missing and never `0`, broken rolling line on `null`, rain-unavailable & sticky-active states) and run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
+- Uncommitted or running: Committing `F3.1` on `develop`, then starting `F3.2`.
 - Waiting on owner: Nothing; executing Phase F3 (`F3.1`–`F3.4`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -19,8 +19,8 @@
 | F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`, merged `a700dff`) |
 | F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
 | F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
-| F3.1 | IN PROGRESS | 2027-01-02 | - | F3 |
-| F3.2 | TODO | - | - | F3 |
+| F3.1 | DONE | 2027-01-02 | pending commit | F3 |
+| F3.2 | IN PROGRESS | 2027-01-02 | - | F3 |
 | F3.3 | TODO | - | - | F3 |
 | F3.4 | TODO | - | - | F3 |
 | F4.1 | TODO | - | - | F4 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F3.1 Evidence Screen: Latest Scene, Date List, & Quality Reasons (2027-01-02)
+- Done: Implemented `EvidencePage` (`/evidence` & `/evidence/:sceneId`) and `EvidenceSceneDetail` backed by `/api/v1/observations` and `/api/v1/observations/{scene_id}` with embedded `RiverMap` fetching a preview ONLY for the currently viewed scene, honest optical plume-width gauge (never styled as `CHECK_NOW` red per `Q-02`), optical metrics (`dn_over_up`, `darkening_pct`, `ndti_shift`, `b1_rain_alert`), validity/date filters + inclusive-`to` deduplicated pagination (`ADR-023` `Q-03`), recent rejected scenes table, empty archive state, Arabic `404` unknown-scene view (`FE-12`), and loading/error retry states; added `8` unit tests (`evidence.test.tsx`).
+- Files: `web/src/pages/EvidencePage.tsx`, `web/src/components/{EvidenceSceneDetail,RiverMap,Icon}.tsx`, `web/src/utils/evidence.ts`, `web/src/styles/global.css`, `web/src/__tests__/{evidence,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `11 passed (11)`, `50 passed (50)`; `npm run build` -> exit `0`.
+- Problems / open: First `evidence.test.tsx` run flagged `0%` from another valid scene row in the archive list when asserting null-width handling on a rejected scene -> scoped assertion to the optical detail section (`within(widthSection)`), confirming `0%` absent and `غير متوفرة` rendered. Proceeding to `F3.2`.
+
 ### PR #17 Review Fix — RiverMap Preview PNG Retry Request (`F2.3`) (2027-01-02)
 - Done: Fixed owner-reported bug where clicking Retry after an `HTTP 503` preview PNG failure remounted `L.imageOverlay` with the identical URL and sent no fresh request: added optional `retryAttempt` query param (`?retry=1`, `?retry=2`, ...) to `apiClient.getPreviewImageUrl`, scoped retry state per `sceneId` in `RiverMap.tsx`, removed failed overlay on `error`, decoupled image overlay effect from `riverGeometry`, and added TDD regression tests (`riverMap.test.tsx`, `client.contract.test.ts`).
 - Files: `web/src/api/client.ts`, `web/src/components/RiverMap.tsx`, `web/src/__tests__/{riverMap.test.tsx,client.contract.test.ts}`, `docs/journal.md`, `progress.md`

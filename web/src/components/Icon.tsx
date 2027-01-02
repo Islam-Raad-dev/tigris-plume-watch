@@ -21,7 +21,11 @@ export type IconName =
   | 'plus'
   | 'minus'
   | 'reset'
-  | 'layers';
+  | 'layers'
+  | 'chevron_right'
+  | 'chevron_left'
+  | 'image_off'
+  | 'help_circle';
 
 interface IconProps {
   name: IconName;
@@ -223,6 +227,29 @@ function renderPaths(name: IconName) {
           <polygon points="12 2 2 7 12 12 22 7 12 2" />
           <polyline points="2 12 12 17 22 12" />
           <polyline points="2 17 12 22 22 17" />
+        </>
+      );
+    case 'chevron_right':
+      return <polyline points="9 18 15 12 9 6" />;
+    case 'chevron_left':
+      return <polyline points="15 18 9 12 15 6" />;
+    case 'image_off':
+      return (
+        <>
+          <line x1="2" y1="2" x2="22" y2="22" />
+          <path d="M10.41 10.41a2 2 0 1 1-2.83-2.83" />
+          <path d="M21 15V5a2 2 0 0 0-2-2H9" />
+          <path d="M3 8.7V19a2 2 0 0 0 2 2h10.3" />
+          <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L14 13" />
+          <path d="m3 16 4-4a2 2 0 0 1 2.83 0L15 17" />
+        </>
+      );
+    case 'help_circle':
+      return (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+          <circle cx="12" cy="17" r="0.75" fill="currentColor" />
         </>
       );
   }

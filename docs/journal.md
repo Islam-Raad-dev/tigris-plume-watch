@@ -1168,3 +1168,16 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded in this sync; previous entry treated the unverified bug report as reproduced without re-testing `c31d6f8` in a real browser before writing the fix.
 - **Anomalies and limitations:** None recorded.
 - **Plain Arabic sentence (for a non-specialist):** ثبّتنا تصحيحاً في سجل المشروع يوضح أن مشكلة إعادة تحميل صورة الخريطة كانت نتيجة نقر خاطئ في اختبار المتصفح وليس خللاً حقيقياً، وأبقينا التعديل كتحسين وقائي غير ضار مع تحديث لغة التخاطب إلى الإنجليزية.
+
+---
+
+### F3.1 Evidence Screen — Latest Scene, Date List, Quality Reasons, & View-Only Preview (2027-01-02)
+- **What was done:**
+  - Added optional `variant="embedded"` and `initialPreviewMeta` props to `web/src/components/RiverMap.tsx` (preserving 100% of Home split-screen behavior while letting reading pages embed the interactive 10 m preview map cleanly and avoid a duplicate `/preview?format=json` round-trip when `ObservationDetailResponse.preview` is already loaded).
+  - Built `web/src/utils/evidence.ts`, `web/src/components/EvidenceSceneDetail.tsx`, and `web/src/pages/EvidencePage.tsx` covering `/evidence` (auto-selecting the newest scene) and `/evidence/:sceneId` (direct deep links + Arabic `404` panel on unknown scene IDs per `FE-12`), interactive view-only 10 m preview map (never prefetching previews for list rows), honest optical plume-width bar against the `50%` threshold in brand petrol teal/slate (never fabricating a `CHECK_NOW` state badge on Evidence per `Q-02`/`C-07`), real API optical readings (`dn_over_up`, `darkening_pct`, `ndti_shift`, `b1_rain_alert`, `cloud`, `platform`, `orbit`, `feature_version`, `model_run_id`), validity/date filters with local `from > to` validation, inclusive-`to` + `scene_id` deduplicated `"تحميل مشاهد أقدم"` pagination (`ADR-023` `Q-03`), dedicated `"الصور المرفوضة"` section (`GET /api/v1/observations?valid=false&limit=10`), calm empty archive state (`EvidenceEmpty`), and loading/slow-wake/error retry states.
+  - Added `8` unit tests in `web/src/__tests__/evidence.test.tsx` and updated `web/src/__tests__/navigation.test.tsx` mocks.
+- **Problems & errors (and how solved):**
+  - ESLint caught an unused `imageOverlayLayer` destructure in `evidence.test.tsx` -> removed unused identifier (`eslint --max-warnings=0` clean).
+  - First test run failed `expect(screen.queryByText('0%')).not.toBeInTheDocument()` on the rejected-scene test because a separate valid scene row in the archive list genuinely had `plume_width_fraction = 0` -> scoped the null-width assertion to the optical detail section (`within(widthSection)`), proving null metrics on rejected scenes render strictly as `غير متوفرة` and never `0%`.
+- **Anomalies / unusual findings:** None recorded.
+- **Decisions & reasons:** None new (`ADR-015`, `ADR-017`, `ADR-023` followed strictly; zero backend/OpenAPI changes).
