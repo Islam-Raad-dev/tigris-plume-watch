@@ -1266,3 +1266,18 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - **`BUG-03` (Serious WCAG 1.4.4 Resize Text):** Setting root `font-size: 200%` left `body` stuck at `15px` because `web/src/styles/tokens.css` defined typography sizes and line-heights in fixed `px` -> converted `--text-*-size` and `--text-*-line` to exact `rem` equivalents (`value / 16`, pixel-identical at `16px` default root, zero design change). Re-running Test #3 confirmed `bodyFontPx >= 28px` and `0` horizontal overflow across all `5` routes.
 - **Anomalies / unusual findings:** `14` of `17` screen/state views passed axe with `0` critical/serious/moderate/minor violations even before any `F4.2` fix; the only pre-fix axe rule violation across the entire application was `BUG-02` on the rain chart SVG.
 - **Decisions & reasons:** None new (strict WCAG 2.2 AA compliance fixes with zero visual change at `100%` default browser zoom).
+
+
+---
+
+### F4.3 Responsive Screenshots (`360`/`390`/`1440 px`), Design Diff, & River Corridor Alignment (2027-01-02)
+- **What was done:**
+  - Authored `web/e2e/responsive.spec.ts` verifying zero horizontal overflow (`scrollWidth <= clientWidth + 1`) across all `5` `FRONTEND_PRD.md` §10 widths (`360`, `390`, `768`, `1024`, `1440 px`), capturing `52` screenshots at `360`, `390`, and `1440 px` (saved outside the git repo to artifact review `phase_f4_screenshots.md`, clearly distinguishing live local API views from test-data states), and checking river corridor geometry & visual alignment (`ON`/`OFF` pairs) across `4` real Sentinel-2 10 m previews (`2026-12-23`, `2026-04-05`, `2026-04-14`, `2026-04-22`).
+  - Visually inspected captured screenshots side by side against `design/screens/` (`RiverMap.png`, `Evidence.png`, `AprilReplay.png`, `Latency.png`, `About.png`) and recorded the complete difference list in `reports/frontend_qa.md` §4 (`0` unintended regressions; all differences trace directly to `C-01`–`C-13`, `FE-01`–`FE-13`, and fixing `Latency.png`'s reversed RTL BiDi hour range).
+  - Archived older log entries (`T4.1`–`F1.3`) from `progress.md` to `docs/progress-archive.md` per `AGENTS.md` §8.
+- **Problems & errors (and how solved):**
+  - Initial `responsive.spec.ts` draft expected `2` SVG paths in `.leaflet-overlay-pane` rather than `3` (`upstream` polygon + `downstream` polygon + `confluence` point marker from `/api/v1/geometry/river`) -> updated assertion to `3` and re-ran cleanly (`3 passed (34.5s)`).
+- **Anomalies / unusual findings:**
+  - Comparing `design/screens/latency/Latency.png` with our rendered `/eta` revealed that Stitch's original static mockup suffered from an RTL BiDi reversal (`29.2 - 17.5 ساعة`), whereas our `<bdi dir="ltr">` rendering displays the true chronological low-to-high range (`17.5–29.2 ساعة`).
+  - Visual inspection of `corridor_align_20260405_on.png` confirms the static upstream (`#385B6E`) and downstream (`#0B4F5C`) corridor polygons align tightly to the actual Tigris channel banks on Sentinel-2 10 m imagery, cleanly framing the dark April 5, 2026 plume downstream of the Diyala mouth.
+- **Decisions & reasons:** None new (`0` design changes proposed; all PRD/ADR layouts matched cleanly).

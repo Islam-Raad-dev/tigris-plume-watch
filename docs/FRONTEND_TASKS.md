@@ -27,7 +27,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 ## Phase F4: Verification (PR 5)
 - [x] F4.1 End-to-end tests (Playwright): navigation, all states, API down, replay from first to last, direct URL refresh, 404.
 - [x] F4.2 Accessibility: axe on every screen, keyboard only pass, focus order, 200% zoom, reduced motion.
-- [ ] F4.3 Screenshots at 390 and 1440 px for every screen and state; compare with `design/` and list every difference.
+- [x] F4.3 Screenshots at 390 and 1440 px for every screen and state; compare with `design/` and list every difference.
 - [ ] F4.4 Performance (Lighthouse) and browser checks (Chromium, Firefox, WebKit).
 - [ ] F4.5 Truth audit: every visible sentence and number traced to the API, an approved template or a repo report. Check PRD section 6 line by line.
 - [ ] F4.6 Data check: compare shown values with API responses for at least: 2026-04-04, 04-05, 04-14, 04-22, 04-30, and the latest scene.

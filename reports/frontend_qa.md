@@ -78,7 +78,34 @@
 
 ## 4. F4.3 — Responsive Screenshots (`360`, `390`, `1440 px`), Design Diff, & River Corridor Alignment
 
-- **Status:** `not run` (pending task `F4.3`).
+- **Suite file:** `web/e2e/responsive.spec.ts` (asserts `scrollWidth <= clientWidth + 1` across all `5` `FRONTEND_PRD.md` §10 widths `360`, `390`, `768`, `1024`, `1440 px`, captures `52` PNGs at `360`, `390`, and `1440 px` to local review artifact dir when `F4_SCREENSHOT_DIR` is set, and runs automated + visual river corridor alignment checks on `4` real Sentinel-2 previews).
+
+### Checks & Real Outputs (`F4.3`)
+
+| Check | Command | Real Result | Pass / Fail |
+|---|---|---|---|
+| Responsive zero-overflow (`360`/`390`/`768`/`1024`/`1440 px`), screenshot capture (`52` PNGs), & corridor bounds check | `unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy && export NO_PROXY="127.0.0.1,localhost" && cd web && F4_SCREENSHOT_DIR="<artifact>/screenshots_f4" PW_PREVIEW_PORT=4175 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8015 npx playwright test e2e/responsive.spec.ts --project=chromium --reporter=list` | **`3 passed (34.5s)`**, `52` PNGs captured, **`0` horizontal overflow** on every screen/state across all `5` widths, **`0` console/page errors** | **PASS** |
+| River corridor alignment on real Sentinel-2 10 m previews (`2026-12-23`, `2026-04-05`, `2026-04-14`, `2026-04-22`) | Automated DOM geometry bounds check + visual side-by-side inspection of `corridor_align_*_{on,off}.png` | All `3` `/api/v1/geometry/river` features (upstream polygon `#385B6E`, downstream polygon `#0B4F5C`, confluence point) lie strictly inside the `609×718` preview image bounds and align tightly with the real Tigris channel banks on all `4` scenes (including the dark `2026-04-05` plume filling the downstream polygon) | **PASS** |
+
+### Complete List of Differences vs `design/screens/` & `design/DESIGN.md`
+
+All `design/DESIGN.md` visual tokens (palette, `IBM Plex Sans Arabic`, `8 px` grid, flat `1 px` borders, zero shadows/gradients/decorative cards, right-side navigation rail, split Home, calm reading layout) are preserved. Every difference from the older Stitch exports in `design/screens/` is listed below:
+
+| Screen / Area | Difference vs `design/screens/` | Reason / Authority | Design Approval Needed? |
+|---|---|---|---|
+| **Home** (`RiverMap*.png`) | Removed `صورة فضائية \| بيانات الأمطار` layer toggle on map. | `C-01`, `ADR-015 #4`, `FRONTEND_PRD.md` §3 (rain map layer explicitly out of scope). | No (mandated by PRD/ADR) |
+| **Home** (`RiverMap*.png`) | Replaced `بيانات تاريخية: نيسان 2026` badge with live `تاريخ التقييم التشغيلي`, `آخر تحديث للبيانات`, and scene age pill. | `C-02`, `ADR-015 #8`, `FRONTEND_PRD.md` §4 (Home is current operational state only). | No |
+| **Home** (`RiverMap*.png`) | Replaced shortened status prose with full unchanged backend `advisory` under `"الإرشاد الموجه للمربي"`, full `disclaimer_ar`, and mandatory `"هذا لا يعني أن الماء آمن."` on `NORMAL`. | `C-03`, `C-04`, `ADR-015 #2/#9`, `FRONTEND_PRD.md` §6. | No |
+| **Home** (`RiverMap*.png`) | Added downstream arrival-window list on `CHECK_NOW` (active non-expired only), hidden in all other states/expired. | `C-05`, `ADR-015 #5`, `FRONTEND_PRD.md` §5. | No |
+| **Home** (`RiverMap*.png`) | Replaced static dashed placeholder & disabled `+`/`-` with interactive Leaflet map over native 10 m PNG + `/geometry/river` + `إعادة الضبط` reset + `ممر النهر` toggle + scene date pill + legend. | `C-06`, `ADR-017`, `FRONTEND_PRD.md` §8. | No |
+| **Home** (`RiverMap*.png`) | Omitted decorative row icons beside Home key-value rows (kept clean flat key/value table) and added missing states absent from Stitch (`WATCH+STALE`, rain unavailable, loading/slow-wake, API error, map error, offline banner). | `FE-01`–`FE-04`, `FE-11`, `reports/frontend_audit.md` §6. | No (minor simplification; zero design conflict) |
+| **Evidence** (`Evidence*.png`) | Replaced static image/chart boxes with live `RiverMap` (view-only fetch), interactive SVG `HamrinRainChart` (hatched missing days, segmented 17d curve, day inspector, collapsible table), neutral non-red width gauge (`Q-02`), full optical telemetry table, filterable archive date list (`1,001` scenes, `Q-03`), and live rejected-scenes table (`140` scenes). | `C-06`, `C-07`, `Q-01`–`Q-03`, `ADR-015 #7`, `FRONTEND_PRD.md` §4. | No |
+| **April Replay** (`AprilReplay*.png`) | Removed `تشغيل` autoplay button and wrap-around stepping; clamped `السابق`/`التالي` at `2026-04-01` & `2026-04-30`; kept carried `CHECK_NOW` primary on `Apr 12`/`Apr 30` with small rejected corner icon; separated `STALE` from missing calendar day (`Q-06`) with unified solid/dashed borders across desktop & mobile; added full unchanged advisory, `CHECK_NOW` arrival windows, Evidence links, and lazy opt-in map toggle. | `C-08`, `C-09`, `C-10`, `ADR-015 #6`, `FRONTEND_PRD.md` §4–§5. | No |
+| **Arrival Time** (`Latency*.png`) | Added verbatim backend `disclaimer_ar`, bordered table container with `#EAF2F4` header tint, and `<bdi dir="ltr">` hour ranges (`17.5–29.2 ساعة`, fixing the reversed RTL BiDi display `29.2 - 17.5` present in `Latency.png`). | `FE-13`, `FRONTEND_PRD.md` §4 & §6 (correct LTR numeric direction). | No (BiDi bug fix) |
+| **About** (`About*.png`) | Added mandatory disclosures (single April 2026 event, 5-round AI consensus details `57/220` uncertain & `69.5%` consistency, April 2026 replay disclosure, v1 website without alerts), non-blocking live `/api/v1/health` summary strip, full verified `T5.3` (`2018–2026`) metrics table citing dataset & period, and operational limits. | `C-11`, `ADR-016`, `FRONTEND_PRD.md` §4 & §6. | No |
+| **Global Shell** | Self-hosted `IBM Plex Sans Arabic` (`@fontsource`, `ADR-023`) + inline SVG icons (`C-12`) instead of Tailwind/Google Fonts CDNs; verified across `5` widths (`360–1440 px`, `C-13`); added `404` (`FE-12`) and accessible mobile drawer (`FE-10`). | `C-12`, `C-13`, `ADR-022`, `ADR-023`. | No |
+
+- **Unintended visual bugs or unapproved design changes found:** **None (`0`)**.
 
 ---
 
