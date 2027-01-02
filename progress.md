@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: Phase F2 (`F2.1`–`F2.3`) | Status: WAITING FOR MERGE: PR #17
-- Last done step: Fixed PR #17 review bug on `develop`: `RiverMap` preview PNG retry now uses a per-attempt `retry` query parameter (`apiClient.getPreviewImageUrl(sceneId, retryAttempt)` -> `?retry=1`, `?retry=2`, resetting cleanly when `sceneId` changes), removes the failed overlay element on image error, and avoids redundant remounts on `riverGeometry` updates; added TDD regression test (`riverMap.test.tsx`, failed before fix, passed after) and verified real Chrome recovery (`HTTP 503` -> click Retry -> `HTTP 200 image/png` `?retry=1` `609×718` `929,133 B`) with `0` backend changes; pushed fix commit to `PR #17` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #17` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F3 (`F3.1`–`F3.4`).
-- Uncommitted or running: Clean working tree once fix commit lands; `PR #17` open (`develop -> main`); **do not push further to `develop` while PR #17 is open** and **do not start Phase F3 yet**.
-- Waiting on owner: Review map preview retry fix & merge `PR #17` (`develop -> main`) to unblock Phase F3.
+- Task: F3.1 | Status: IN PROGRESS
+- Last done step: Synced `develop` to `origin/main` (`a700dff`, `PR #17` merged), updated `AGENTS.md` reply language to English, appended `0dd5551` false-report correction to `docs/journal.md`, and verified `daily-pipeline.yml` (`0/3` scheduled runs yet).
+- Next exact step (with command): Implement `F3.1` Evidence screen (latest scene, interactive date list with inclusive-`to` + `scene_id` dedupe pagination per `ADR-023`, `/observations/{scene_id}` detail, quality/rejection reasons, view-only lazy preview map, empty/loading/error/404 states) and run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
+- Uncommitted or running: Pre-F3 docs sync (`AGENTS.md`, `docs/journal.md`, `progress.md`) about to be committed before `F3.1`.
+- Waiting on owner: Nothing; executing Phase F3 (`F3.1`–`F3.4`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -16,10 +16,10 @@
 | F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`, merged `e60a789`) |
 | F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`, merged `e60a789`) |
 | F1.4 | DONE | 2027-01-02 | `8d123c4` | F1 (`PR #16`, merged `e60a789`) |
-| F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`) |
-| F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`) |
-| F2.3 | DONE | 2027-01-02 | `PR #17` | F2 (`PR #17`) |
-| F3.1 | TODO | - | - | F3 |
+| F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`, merged `a700dff`) |
+| F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
+| F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
+| F3.1 | IN PROGRESS | 2027-01-02 | - | F3 |
 | F3.2 | TODO | - | - | F3 |
 | F3.3 | TODO | - | - | F3 |
 | F3.4 | TODO | - | - | F3 |

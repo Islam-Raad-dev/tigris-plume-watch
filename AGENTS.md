@@ -2,7 +2,7 @@
 
 Software-only monitoring of pollution plumes at the Diyala-Tigris confluence for water and environment specialists (v1 website ships without alerts and displays the unchanged farmer-directed Arabic advisory text under `"الإرشاد الموجه للمربي"`; a dedicated farmer app comes later per `ADR-015`/`ADR-016`). Current phase: **frontend** (Gate G3 approved per `ADR-021`; monorepo layout per `ADR-023`: `backend/`, future `web/`, `docs/`, `design/`).
 
-Owner: Islam, solo student developer. Talk to him in simple Iraqi/standard Arabic. Code, commits and docs in English (exception: one plain Arabic presentation sentence per decision in `docs/journal.md`).
+Owner: Islam, solo student developer. Reply to him in simple English. Code, commits and docs in English (exception: one plain Arabic presentation sentence per decision in `docs/journal.md`).
 
 ## 1. Start of every session
 1. Read `progress.md`, section "Resume here".

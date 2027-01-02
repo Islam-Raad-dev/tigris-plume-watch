@@ -1145,3 +1145,26 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Typing `imageOverlayFactory` in `riverMap.test.tsx` hit `TS2493` / unused-param lint before switching to a typed `vi.fn<(url: string, ...) => ...>()` generic, resolving both `tsc` and `eslint --max-warnings=0`.
 - **Anomalies / unusual findings:** Unmodified FastAPI backend cleanly accepts the extra `?retry=1` query parameter on `GET /api/v1/observations/{scene_id}/preview` and returns the full native 10 m PNG (`200 image/png`, `929,133` bytes).
 - **Decisions & reasons:** None new (bug fix on `PR #17` strictly within `web/`, zero backend/OpenAPI changes).
+
+---
+
+### Post-PR #17 Correction (`0dd5551`) & English Reply Language Update (2027-01-02)
+- **What was done:** Synced `develop` via `git merge --ff-only origin/main` after `PR #17` merged (`a700dff`), appended this correction entry to `docs/journal.md` (without editing any prior entry), updated `AGENTS.md` line 5 to reply to the owner in simple English from now on, and reconciled `progress.md` before starting Phase F3 (`F3.1`–`F3.4`).
+- **Correction to previous entry (`PR #17 Review Fix`, `0dd5551`):**
+  - The reported "map retry bug" was a **false report** caused by a browser test that clicked the error message text instead of the retry button.
+  - Re-testing commit `c31d6f8` with the real retry button sent a new request and recovered cleanly.
+  - Commit `0dd5551` (`fix(web): append retry query param on map preview image retries (F2.3)`) is kept as a **harmless hardening change** (cache-busting query param + overlay cleanup on error), **not** as a proven bug fix.
+- **Problems & errors (and how solved):** None recorded.
+- **Anomalies / unusual findings:** `gh run list --workflow daily-pipeline.yml` on `2027-01-02` still shows `2` passing manual (`workflow_dispatch`) runs on `main` (`53187585411`, `53222960045`) and `0/3` unattended scheduled runs (first scheduled run due `2027-01-02 15:17 UTC`).
+- **Decisions & reasons:**
+
+#### Decision: Reply Language Switched to English & `0dd5551` Reclassified as Harmless Hardening
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Owner (`Islam`) decided that agent replies are now in English (updated in `AGENTS.md`) and instructed appending a journal correction recording that the "map retry bug" was a false report from a test clicking the error text instead of the retry button, that `c31d6f8` recovered when clicking the real retry button, and that `0dd5551` is kept only as a harmless hardening change.
+- **Why:** Keeps `AGENTS.md` aligned with the owner's communication preference and keeps the project's technical journal strictly accurate and honest for presentation prep (`AGENTS.md` §4 & §7).
+- **Alternatives:** Editing the earlier `docs/journal.md` entry in place (rejected: `docs/journal.md` is strictly append-only); reverting `0dd5551` (not requested; owner explicitly decided to keep it as harmless hardening).
+- **Key numbers:** `PR #17` merged at `a700dff`; `2` manual daily runs green, `0/3` scheduled runs yet.
+- **Problems:** None recorded.
+- **Mistakes:** None recorded in this sync; previous entry treated the unverified bug report as reproduced without re-testing `c31d6f8` in a real browser before writing the fix.
+- **Anomalies and limitations:** None recorded.
+- **Plain Arabic sentence (for a non-specialist):** ثبّتنا تصحيحاً في سجل المشروع يوضح أن مشكلة إعادة تحميل صورة الخريطة كانت نتيجة نقر خاطئ في اختبار المتصفح وليس خللاً حقيقياً، وأبقينا التعديل كتحسين وقائي غير ضار مع تحديث لغة التخاطب إلى الإنجليزية.
