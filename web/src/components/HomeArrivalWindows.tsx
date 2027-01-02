@@ -1,13 +1,13 @@
-import type { StatusResponse } from '../api/types';
 import {
   formatBaghdadArrivalTimestamp,
   resolveHomeArrivalWindows,
+  type ArrivalWindowSource,
 } from '../utils/arrivalWindows';
 import { formatHoursRange } from '../utils/format';
 import { Icon } from './Icon';
 
 interface HomeArrivalWindowsProps {
-  status: StatusResponse;
+  status: ArrivalWindowSource;
 }
 
 /**

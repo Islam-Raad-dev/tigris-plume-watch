@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 interface StateBadgeProps {
   state: RiskState;
   variant?: 'inline' | 'prominent';
-  headingLevel?: 'h1' | 'h2' | 'span';
+  headingLevel?: 'h1' | 'h2' | 'h3' | 'span';
 }
 
 /**
@@ -42,6 +42,8 @@ export function StateBadge({
         <h1 className="state-badge__title">{presentation.labelAr}</h1>
       ) : headingLevel === 'h2' ? (
         <h2 className="state-badge__title">{presentation.labelAr}</h2>
+      ) : headingLevel === 'h3' ? (
+        <h3 className="state-badge__title">{presentation.labelAr}</h3>
       ) : (
         <span className="state-badge__title">{presentation.labelAr}</span>
       )}

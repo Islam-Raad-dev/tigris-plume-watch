@@ -75,6 +75,8 @@ export interface RiverMapProps {
   statusLoading?: boolean;
   statusError?: boolean;
   isStaleScene?: boolean;
+  variant?: 'home' | 'embedded';
+  initialPreviewMeta?: PreviewMetadataResponse | null;
 }
 
 /**
@@ -94,6 +96,8 @@ export function RiverMap({
   statusLoading = false,
   statusError = false,
   isStaleScene = false,
+  variant = 'home',
+  initialPreviewMeta = null,
 }: RiverMapProps) {
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -115,6 +119,11 @@ export function RiverMap({
     [],
   );
 
+  const matchingInitialMeta =
+    sceneId && initialPreviewMeta && initialPreviewMeta.scene_id === sceneId
+      ? initialPreviewMeta
+      : null;
+
   const previewResource = useApiResource(
     (signal) => {
       if (!sceneId) {
@@ -123,10 +132,12 @@ export function RiverMap({
       return apiClient.getPreviewMetadata(sceneId, signal);
     },
     [sceneId],
-    { enabled: Boolean(sceneId) },
+    { enabled: Boolean(sceneId) && matchingInitialMeta === null },
   );
 
-  const previewMeta = sceneId && previewResource.status === 'success' ? previewResource.data : null;
+  const previewMeta =
+    matchingInitialMeta ??
+    (sceneId && previewResource.status === 'success' ? previewResource.data : null);
   const riverGeometry = riverResource.status === 'success' ? riverResource.data : null;
 
   const activeBounds = useMemo(
@@ -385,13 +396,14 @@ export function RiverMap({
     previewMeta?.acquired_at ?? sceneAcquiredAt,
   );
 
-  const hasPreviewMetaError = Boolean(sceneId) && previewResource.status === 'error';
+  const hasPreviewMetaError =
+    Boolean(sceneId) && matchingInitialMeta === null && previewResource.status === 'error';
   const hasImageLoadError = imageState === 'error';
   const isPreviewUnavailable =
     Boolean(sceneId) && previewMeta !== null && !previewMeta.preview_available;
   const isPreviewLoading =
     statusLoading ||
-    (Boolean(sceneId) && previewResource.status === 'loading') ||
+    (Boolean(sceneId) && matchingInitialMeta === null && previewResource.status === 'loading') ||
     imageState === 'loading';
 
   const failureMessageAr = hasPreviewMetaError
@@ -402,7 +414,10 @@ export function RiverMap({
       : null;
 
   return (
-    <section aria-label="الخريطة الفضائية" className="home-map-col">
+    <section
+      aria-label="الخريطة الفضائية"
+      className={variant === 'embedded' ? 'river-map-embedded' : 'home-map-col'}
+    >
       <div className="river-map-topbar">
         <div className="river-map-scene-pill" aria-label="تاريخ الصورة المعروضة على الخريطة">
           <Icon name="satellite" size={18} />

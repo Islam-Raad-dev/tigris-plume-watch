@@ -19,6 +19,12 @@ describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', (
     vi.spyOn(apiClient, 'getStatus').mockResolvedValue(realApiFixtures.statusLiveStale);
     vi.spyOn(apiClient, 'getRiverGeometry').mockResolvedValue(realApiFixtures.riverGeometry);
     vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue(realApiFixtures.previewMetaApr05);
+    vi.spyOn(apiClient, 'getObservations').mockResolvedValue(realApiFixtures.observationsRecent);
+    vi.spyOn(apiClient, 'getObservationDetail').mockResolvedValue(
+      realApiFixtures.observationDetailApr05,
+    );
+    vi.spyOn(apiClient, 'getRainHistory').mockResolvedValue(realApiFixtures.rainLiveDefault);
+    vi.spyOn(apiClient, 'getHealth').mockResolvedValue(realApiFixtures.health);
   });
 
   afterEach(() => {
@@ -45,7 +51,7 @@ describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', (
     ).toBeInTheDocument();
   });
 
-  it('highlights Evidence for both /evidence and /evidence/:sceneId', () => {
+  it('highlights Evidence for both /evidence and /evidence/:sceneId', async () => {
     renderAt('/evidence/S2C_38SMB_20260405_0_L2A');
 
     const primaryNav = screen.getByRole('navigation', { name: 'التنقل الرئيسي' });
@@ -53,7 +59,7 @@ describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', (
       'aria-current',
       'page',
     );
-    expect(screen.getByText('S2C_38SMB_20260405_0_L2A')).toBeInTheDocument();
+    expect(await screen.findByText('S2C_38SMB_20260405_0_L2A')).toBeInTheDocument();
   });
 
   it('opens and closes the mobile menu, supports Escape, and closes on navigation', async () => {

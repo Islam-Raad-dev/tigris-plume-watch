@@ -1145,3 +1145,82 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Typing `imageOverlayFactory` in `riverMap.test.tsx` hit `TS2493` / unused-param lint before switching to a typed `vi.fn<(url: string, ...) => ...>()` generic, resolving both `tsc` and `eslint --max-warnings=0`.
 - **Anomalies / unusual findings:** Unmodified FastAPI backend cleanly accepts the extra `?retry=1` query parameter on `GET /api/v1/observations/{scene_id}/preview` and returns the full native 10 m PNG (`200 image/png`, `929,133` bytes).
 - **Decisions & reasons:** None new (bug fix on `PR #17` strictly within `web/`, zero backend/OpenAPI changes).
+
+---
+
+### Post-PR #17 Correction (`0dd5551`) & English Reply Language Update (2027-01-02)
+- **What was done:** Synced `develop` via `git merge --ff-only origin/main` after `PR #17` merged (`a700dff`), appended this correction entry to `docs/journal.md` (without editing any prior entry), updated `AGENTS.md` line 5 to reply to the owner in simple English from now on, and reconciled `progress.md` before starting Phase F3 (`F3.1`–`F3.4`).
+- **Correction to previous entry (`PR #17 Review Fix`, `0dd5551`):**
+  - The reported "map retry bug" was a **false report** caused by a browser test that clicked the error message text instead of the retry button.
+  - Re-testing commit `c31d6f8` with the real retry button sent a new request and recovered cleanly.
+  - Commit `0dd5551` (`fix(web): append retry query param on map preview image retries (F2.3)`) is kept as a **harmless hardening change** (cache-busting query param + overlay cleanup on error), **not** as a proven bug fix.
+- **Problems & errors (and how solved):** None recorded.
+- **Anomalies / unusual findings:** `gh run list --workflow daily-pipeline.yml` on `2027-01-02` still shows `2` passing manual (`workflow_dispatch`) runs on `main` (`53187585411`, `53222960045`) and `0/3` unattended scheduled runs (first scheduled run due `2027-01-02 15:17 UTC`).
+- **Decisions & reasons:**
+
+#### Decision: Reply Language Switched to English & `0dd5551` Reclassified as Harmless Hardening
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Owner (`Islam`) decided that agent replies are now in English (updated in `AGENTS.md`) and instructed appending a journal correction recording that the "map retry bug" was a false report from a test clicking the error text instead of the retry button, that `c31d6f8` recovered when clicking the real retry button, and that `0dd5551` is kept only as a harmless hardening change.
+- **Why:** Keeps `AGENTS.md` aligned with the owner's communication preference and keeps the project's technical journal strictly accurate and honest for presentation prep (`AGENTS.md` §4 & §7).
+- **Alternatives:** Editing the earlier `docs/journal.md` entry in place (rejected: `docs/journal.md` is strictly append-only); reverting `0dd5551` (not requested; owner explicitly decided to keep it as harmless hardening).
+- **Key numbers:** `PR #17` merged at `a700dff`; `2` manual daily runs green, `0/3` scheduled runs yet.
+- **Problems:** None recorded.
+- **Mistakes:** None recorded in this sync; previous entry treated the unverified bug report as reproduced without re-testing `c31d6f8` in a real browser before writing the fix.
+- **Anomalies and limitations:** None recorded.
+- **Plain Arabic sentence (for a non-specialist):** ثبّتنا تصحيحاً في سجل المشروع يوضح أن مشكلة إعادة تحميل صورة الخريطة كانت نتيجة نقر خاطئ في اختبار المتصفح وليس خللاً حقيقياً، وأبقينا التعديل كتحسين وقائي غير ضار مع تحديث لغة التخاطب إلى الإنجليزية.
+
+---
+
+### F3.1 Evidence Screen — Latest Scene, Date List, Quality Reasons, & View-Only Preview (2027-01-02)
+- **What was done:**
+  - Added optional `variant="embedded"` and `initialPreviewMeta` props to `web/src/components/RiverMap.tsx` (preserving 100% of Home split-screen behavior while letting reading pages embed the interactive 10 m preview map cleanly and avoid a duplicate `/preview?format=json` round-trip when `ObservationDetailResponse.preview` is already loaded).
+  - Built `web/src/utils/evidence.ts`, `web/src/components/EvidenceSceneDetail.tsx`, and `web/src/pages/EvidencePage.tsx` covering `/evidence` (auto-selecting the newest scene) and `/evidence/:sceneId` (direct deep links + Arabic `404` panel on unknown scene IDs per `FE-12`), interactive view-only 10 m preview map (never prefetching previews for list rows), honest optical plume-width bar against the `50%` threshold in brand petrol teal/slate (never fabricating a `CHECK_NOW` state badge on Evidence per `Q-02`/`C-07`), real API optical readings (`dn_over_up`, `darkening_pct`, `ndti_shift`, `b1_rain_alert`, `cloud`, `platform`, `orbit`, `feature_version`, `model_run_id`), validity/date filters with local `from > to` validation, inclusive-`to` + `scene_id` deduplicated `"تحميل مشاهد أقدم"` pagination (`ADR-023` `Q-03`), dedicated `"الصور المرفوضة"` section (`GET /api/v1/observations?valid=false&limit=10`), calm empty archive state (`EvidenceEmpty`), and loading/slow-wake/error retry states.
+  - Added `8` unit tests in `web/src/__tests__/evidence.test.tsx` and updated `web/src/__tests__/navigation.test.tsx` mocks.
+- **Problems & errors (and how solved):**
+  - ESLint caught an unused `imageOverlayLayer` destructure in `evidence.test.tsx` -> removed unused identifier (`eslint --max-warnings=0` clean).
+  - First test run failed `expect(screen.queryByText('0%')).not.toBeInTheDocument()` on the rejected-scene test because a separate valid scene row in the archive list genuinely had `plume_width_fraction = 0` -> scoped the null-width assertion to the optical detail section (`within(widthSection)`), proving null metrics on rejected scenes render strictly as `غير متوفرة` and never `0%`.
+- **Anomalies / unusual findings:** None recorded.
+- **Decisions & reasons:** None new (`ADR-015`, `ADR-017`, `ADR-023` followed strictly; zero backend/OpenAPI changes).
+
+---
+
+### F3.2 Hamrin Rain Chart — Units, Period, & Visibly Missing Days (`Q-01`, `FE-03`) (2027-01-02)
+- **What was done:**
+  - Inspected `backend/src/tpw/api/services.py` (`compute_rain_history`, lines 999–1088) directly to verify `F3.2`'s missing-day requirement: confirmed the API **never fills missing daily rainfall with `0`** (DB `null`/non-finite rows return `mm: null`, dates absent from `rain_day` are omitted from `days[]`, and live default calls set `to_date = latest_db_date` while `summary.as_of_date = today_utc`). Also confirmed `ADR-014` rolling-window behavior (`1..3` missing days inside an available `>=14/17`, `<=2d`-fresh window sum as `0.0 mm` in `rolling_17d_mm` while `>=4` missing or `>2d` stale yield `rolling_17d_mm: null` unless sticky `>=100 mm`) and disclosed it transparently in the chart UI.
+  - Built `web/src/utils/rainSeries.ts` (`shiftIsoDate`, `buildCalendarRainSeries`) expanding every calendar day in UTC across the displayed period, marking omitted dates, `mm === null`, and trailing outdated days as `status: 'missing'` (`dailyMm: null`, NEVER `0`), and splitting `rolling_17d_mm` into disconnected polyline segments wherever `rolling_17d_mm === null`.
+  - Built `web/src/components/HamrinRainChart.tsx` and integrated it into `web/src/pages/EvidencePage.tsx`: explicit `ملم` units on Y-axis and summaries, explicit date period and single-point Hamrin Basin coordinates (`34.12°N, 44.97°E`), dashed `100 ملم` watch threshold line, solid petrol-teal daily rain bars, subtle baseline markers for recorded `0.0 ملم` dry days, full-height diagonal hatched SVG columns (`data-rain-status="missing"`) for missing days, segmented `#8F5B08` 17-day rolling curve, live vs 30-day scene-window switcher, rain-unavailable & sticky-active notices (`FE-03`), interactive mouse/keyboard day inspector, and lazy collapsible daily readings table.
+  - Added `5` unit tests in `web/src/__tests__/rainChart.test.tsx` covering omitted/null/trailing missing days, live outdated rain, April 2026 scene-aligned peak (`204.3 ملم`), sticky-active unavailable warning, and API error recovery.
+- **Problems & errors (and how solved):**
+  - Replaced an initial `repeating-linear-gradient` legend swatch CSS with an inline `<svg>` hatch swatch so CSS contains zero gradients (`DESIGN.md`).
+  - Initial `selectedDayIndex` state used `useEffect`, causing a 1-render delay before the selected-day inspector appeared -> switched to synchronous derived selection scoped by `seriesKey`, and deferred closed `<details>` table-row rendering until expanded.
+  - Parallel 12-file Vitest cold-start briefly exceeded `@testing-library/dom`'s `1000ms` default `asyncUtilTimeout` on `evidence.test.tsx`'s first render -> set `configure({ asyncUtilTimeout: 3000 })` in `web/src/test/setup.ts`, making the full `12`-file / `55`-test suite green deterministically.
+- **Anomalies / unusual findings:** On the local SQLite DB (`data/tpw.db`, seeded `2026-12-26`), live `/api/v1/rain` (`as_of_date = 2027-01-02`) naturally exhibits `7` trailing outdated days (`2026-12-27`–`2027-01-02`), which render directly on the live chart as `7` visibly hatched missing columns.
+- **Decisions & reasons:** None new (`ADR-014`, `ADR-023` `Q-01` applied strictly in `web/` with zero backend changes).
+
+---
+
+### F3.3 April 2026 Replay — Stepping, Keyboard Navigation, Rejected & Missing Days (`FE-06`, `C-08`–`C-10`, `Q-06`) (2027-01-02)
+- **What was done:**
+  - Built `web/src/utils/replayCalendar.ts` (`buildReplaySlots`, `getShortReplayStateLabel`, `formatReplayObservationKindAr`) expanding `AprilReplayResponse` across all calendar dates from `start_date` to `end_date` so any absent calendar day renders explicitly as a missing day (`help_circle`, `لا بيانات`) distinct from `STALE` (`cloud_off`, `بيانات قديمة`).
+  - Built `web/src/pages/ReplayPage.tsx` (and widened `ArrivalWindowSource` in `arrivalWindows.ts` / `HomeArrivalWindows.tsx` and added `'h3'` to `StateBadge.tsx` for clean WCAG heading order): prominent historical replay badge (`سجل تاريخي: نيسان 2026`) and non-live disclaimer, manual clamped Prev/Next stepping (`C-10`, zero autoplay), full RTL keyboard navigation (`ArrowLeft` next, `ArrowRight` previous, `ArrowUp`/`ArrowDown` row step, `Home`/`End` first/last day), unified solid (new valid scene) vs dashed (carried state) cell borders across mobile and desktop (`C-09`), carried `CHECK_NOW` kept primary alongside small rejected-image icon and Arabic rejection reason on `2026-04-12` (`SKIP_CLOUD_SCL`) & `2026-04-30` (`SKIP_GLINT_ASYMMETRIC`) (`C-08`), active/expired arrival windows strictly in `CHECK_NOW`, unchanged backend farmer advisory under `"الإرشاد الموجه للمربي"` (keeping `"هذا لا يعني أن الماء آمن."` on `NORMAL` `Apr 21`), links to `/evidence/:sceneId`, and a strictly lazy opt-in satellite preview toggle (0 preview fetches while stepping).
+  - Added `5` unit tests in `web/src/__tests__/replay.test.tsx` covering boundary clamping, RTL keyboard controls, `Apr 12`/`Apr 30` carried+rejected cells, `Apr 5` lazy preview, `Apr 21` `NORMAL` non-safety note, synthetic `STALE` vs missing calendar day (`Q-06`), and API error recovery.
+- **Problems & errors (and how solved):**
+  - `tsc -b --noEmit` flagged `headingLevel="h3"` on `StateBadge` -> added `'h3'` cleanly to `StateBadge.tsx` to preserve `h1 -> h2 -> h3` semantic order.
+  - First test run used `'الوضع اعتيادي'` instead of `statePresentation.ts`'s `'وضع اعتيادي'` -> aligned test assertion to `'وضع اعتيادي'`, and all `13` test files (`60` tests) passed cleanly.
+- **Anomalies / unusual findings:** Real April 2026 data has `0` `STALE` days and `0` missing calendar days (`19` `CHECK_NOW`, `10` `WATCH`, `1` `NORMAL`), so `STALE` vs missing-day rendering is verified via deterministic fixture tests (`Q-06`).
+- **Decisions & reasons:** None new (`ADR-015 #6`, `FRONTEND_PRD.md` §4–§6 followed strictly; zero backend changes).
+
+---
+
+### F3.4 Arrival Time (Hours Only), About Screen, Live Local API Verification, & Phase F3 PR (`PR #18`) (2027-01-02)
+- **What was done:**
+  - Built `web/src/pages/EtaPage.tsx` (`FE-13`, `ADR-015 #5`, `FRONTEND_PRD.md` §4): calls `GET /api/v1/eta` with empty query params (hours-only), displays the backend `disclaimer_ar` in a calm tinted callout and a border-separated table from `الصويرة` (`17.5–29.2` h) to `الكوت` (`60.7–101.1` h) strictly in hours (never rendering arrival dates even if present on payloads), with full loading/slow-wake and error-retry states.
+  - Built `web/src/pages/AboutPage.tsx` (`C-11`, `FRONTEND_PRD.md` §4 & §6): documents method, free data sources (`Copernicus Sentinel-2 L2A 10 m`, `Open-Meteo CC BY 4.0` single-point Hamrin `34.12°N, 44.97°E`), optional non-blocking live archive counts via `GET /api/v1/health` (keeping About 100% readable even if `/health` fails), every mandatory disclosure (5-round AI consensus labels are not ground truth with `57/220` uncertain & `69.5%` cross-round consistency from `reports/labels_summary.md`; single documented event April 2026; April 2026 view is a historical replay; v1 specialist website ships without alerts), verified metrics table traced directly to `reports/final_evaluation_ar.md` (`T5.3`, `2018–2026` archive: `1,001` scenes / `861` valid, `3,282` rain days, `200` unique AI-labeled scenes, Option A `23` alerts / `5` valid Apr 2026 / `7` periods outside Apr 2026 / `15/19 wide` / `0/21 invalid` / Mode A `0.682/0.789` / Mode B `0.652/0.789` with zero `"false alarm"`/`"إنذار كاذب"` phrasing), and scientific/operational limits.
+  - Added `5` unit tests in `web/src/__tests__/etaAndAbout.test.tsx` (and updated `navigation.test.tsx` with `getHealth` mock), bringing the suite to `14` test files / `65` passing tests.
+  - Verified all Phase F3 screens against the unmodified live local FastAPI server (`uvicorn tpw.api.app:app` on `data/tpw.db`, isolated temp preview dir) in headless Google Chrome (CDP), capturing and visually inspecting `20` screenshots (`10` views × `1440px` & `390px`: `14` live local API + `6` test fixture) with `0` horizontal overflow, `0` console/page errors, and verified view-only preview loading (`1` PNG request on Evidence; `0` PNG requests on Replay while stepping).
+- **Problems & errors (and how solved):**
+  - First visual review of the `390px` & `1440px` screenshots caught `4` layout polishes: (1) About's 3-column metrics table clipped its third column inside `.table-scroll` at `390px` and the long Open-Meteo source string squeezed the Arabic label -> added responsive stacked table rows (`@media (max-width: 639px)`) and `.meta-list__item--stack` on Sources; (2) `.data-table th` tinted `<th scope="row">` station cells on `EtaPage` -> scoped header tint strictly to `.data-table thead th`; (3) `عتبة 100 ملم` overlapped hatched trailing missing rain columns on the live rain chart and `ملم` sat tight against `120` -> bumped `MARGIN_TOP` to `28` and placed `عتبة 100 ملم` inside an opaque white bordered pill on the left; (4) `ReplayPage` repeated `"آخر صورة فضائية صالحة"` inside `SceneDateAge` -> allowed empty `label=""` in `SceneDateAge.tsx`. Re-ran the full test suite, production build, and all `20` Chrome screenshots cleanly afterward.
+- **Anomalies / unusual findings:**
+  - Verified `daily-pipeline.yml` (`T5.4`) status: `2` manual (`workflow_dispatch`) runs on `main` passed (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled run due `2027-01-02 15:17 UTC`).
+  - Zero changes in `backend/` or `docs/openapi.json`; `vite build` noted main JS bundle (`527.11 kB` raw / `155.23 kB` gzip) crossed Rollup's `500 kB` informational warning (candidate for route/Leaflet lazy splitting in Phase F4 `F4.4` performance pass).
+- **Decisions & reasons:** None new (`ADR-015`–`ADR-018`, `ADR-022`–`ADR-024` followed strictly; zero backend changes; zero deployment).
