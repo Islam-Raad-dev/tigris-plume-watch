@@ -190,6 +190,38 @@ All `design/DESIGN.md` visual tokens (palette, `IBM Plex Sans Arabic`, `8 px` gr
 
 ---
 
-## 7. F4.6 — Real Local API vs Rendered UI Data Check
+## 7. F4.6 — Real Local API vs Rendered UI Data Check (Zero Mocks)
 
-- **Status:** `not run` (pending task `F4.6`).
+- **Suite file:** `web/e2e/dataCheck.spec.ts` (fetches raw JSON directly from live local `uvicorn` on unmodified `data/tpw.db` and asserts exact DOM equality on `/replay`, `/evidence/:sceneId`, `/`, `/evidence`, and `/eta`).
+
+### 7.1 Required Dates & Latest Scene Comparison Matrix
+
+| Date / Target | Real `scene_id` | Live API Values (`data/tpw.db`) | Rendered UI Verification (`/replay`, `/evidence`, `/`, `/eta`) | Match |
+|---|---|---|---|---|
+| **`2026-04-04`** | `S2A_38SMB_20260404_0_L2A` | Replay `CHECK_NOW`; `valid=true`; `pw=1.0` (`100%`); `rain_peak=204.3 mm`; `eta.all_expired=false` (`5` active stations) | `/replay`: `فحص ميداني فوري`, `100%`, `204.3 ملم`, `5` active ETA stations (`الصويرة`–`الكوت`), verbatim `advisory.*`; `/evidence/S2A_38SMB_20260404_0_L2A`: exact `scene_id`, `100%`, `cloud`, `dn_over_up`, `darkening_pct` | **EXACT MATCH** |
+| **`2026-04-05`** | `S2C_38SMB_20260405_0_L2A` | Replay `CHECK_NOW`; `valid=true`; `pw=0.9333` (`93%`); `rain_peak=204.3 mm`; `eta.all_expired=false` (`5` active stations) | `/replay`: `فحص ميداني فوري`, `93%`, `204.3 ملم`, `5` active ETA stations, verbatim `advisory.*`; `/evidence/S2C_38SMB_20260405_0_L2A`: exact `scene_id`, `93%`, `cloud`, `dn_over_up`, `darkening_pct` | **EXACT MATCH** |
+| **`2026-04-14`** | `S2A_38SMB_20260414_0_L2A` | Replay `WATCH`; `valid=true`; `pw=0.4626` (`46%`); `rain_peak=190.3 mm`; `eta=null` | `/replay`: `حالة ترقّب`, `46%`, `190.3 ملم`, `0` arrival-window regions, verbatim `advisory.*`; `/evidence/S2A_38SMB_20260414_0_L2A`: exact `scene_id`, `46%`, `cloud`, `dn_over_up`, `darkening_pct` | **EXACT MATCH** |
+| **`2026-04-22`** | `S2C_38SMB_20260422_0_L2A` | Replay `CHECK_NOW`; `valid=true`; `pw=0.5729` (`57%`); `rain_peak=88.4 mm`; `eta.all_expired=false` (`5` active stations) | `/replay`: `فحص ميداني فوري`, `57%`, `88.4 ملم`, `5` active ETA stations, verbatim `advisory.*`; `/evidence/S2C_38SMB_20260422_0_L2A`: exact `scene_id`, `57%`, `cloud`, `dn_over_up`, `darkening_pct` | **EXACT MATCH** |
+| **`2026-04-30`** | `S2B_38SMB_20260430_0_L2A` (rejected pass; carries `2026-04-24` age `6d`) | Replay `CHECK_NOW` (`carried_with_rejected_scene`); `same_day_scene.valid=false` (`SKIP_GLINT_ASYMMETRIC`); carried `pw=0.5778` (`58%`); `rain_peak=49.0 mm`; `eta.all_expired=true` | `/replay`: `فحص ميداني فوري`, `58%`, `49.0 ملم`, `SKIP_GLINT_ASYMMETRIC` + verbatim Arabic rejection reason, expired ETA region (station list hidden), verbatim `advisory.*`; `/evidence/S2B_38SMB_20260430_0_L2A`: `SKIP_GLINT_ASYMMETRIC`, optical width `غير متوفرة` (never `0%`) | **EXACT MATCH** |
+| **Latest scene (`2026-12-23`)** | `S2A_38SMB_20261223_1_L2A` | Live `/status` (`as_of_date=2027-01-02`): `STALE`, `pw=null`, `rain_data_available=false`; `/observations/S2A_38SMB_20261223_1_L2A`: `valid=true`, `pw=5%`, `dn_over_up=0.939`; `/eta`: `5` stations (`الصويرة`–`الكوت`) | `/`: `لا توجد صورة حديثة`, `2027-01-02`, `غير متوفرة` (never `0.0 ملم`), rain-unavailable callout, verbatim `advisory.*`; `/evidence`: `S2A_38SMB_20261223_1_L2A`, `5%`, `0.939`; `/eta`: verbatim `disclaimer_ar` + all `5` stations & hour ranges | **EXACT MATCH** |
+
+---
+
+## 8. Final Consolidated Verification Run (`F4.1`–`F4.6` on Final Code)
+
+| Check | Exact Command | Real Result | Pass / Fail |
+|---|---|---|---|
+| OpenAPI TypeScript parity | `cd web && npm run check:api-types` | `OpenAPI TypeScript types are in sync with ../docs/openapi.json` | **PASS** |
+| Web ESLint | `cd web && npm run lint` (`eslint . --max-warnings=0`) | Exit `0`, `0` errors, `0` warnings | **PASS** |
+| Web TypeScript check | `cd web && npm run typecheck` (`tsc -b --noEmit`) | Exit `0` | **PASS** |
+| Web Vitest unit & contract suite | `cd web && npm run test` (`vitest run`) | `14 passed (14)`, `65 passed (65)` | **PASS** |
+| Web production build | `cd web && npm run build` (`tsc -b && vite build`) | Exit `0`, `0` Rollup chunk warnings | **PASS** |
+| Full Playwright Chromium suite (`a11y`, `dataCheck`, `e2e`, `perfHealth`, `responsive`) | `unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy ALL_PROXY all_proxy && export NO_PROXY="127.0.0.1,localhost" && cd web && PW_PREVIEW_PORT=4175 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8015 npx playwright test --project=chromium --reporter=list` | **`21 passed (1.7m)`**, `0` failures, `0` console/page errors | **PASS** |
+| Playwright Firefox cross-browser suite (`e2e`, `perfHealth`) | `cd web && PW_PREVIEW_PORT=4175 VITE_DEV_PROXY_TARGET=http://127.0.0.1:8015 npx playwright test e2e/e2e.spec.ts e2e/perfHealth.spec.ts --project=firefox --reporter=list` | **`12 passed`**, `0` failures, `0` console/page errors | **PASS** |
+| Playwright WebKit cross-browser suite | `cd web && npx playwright test e2e/e2e.spec.ts --project=webkit` | Launch failed on host OS (`missing libavif16`) | **NOT RUN (blocked on host)** |
+| Lighthouse `12.8.2` production audit (`5` routes × mobile + desktop) | `lighthouse "http://127.0.0.1:4176<route>" --no-enable-error-reporting --only-categories=performance,accessibility,best-practices [--preset=desktop]` | A11y **`100`** (all `10`); BP **`96–100`** (all `10`); Desktop Perf **`93–100`** (all `5`); Mobile Perf **`87–88`** non-map / `65` Home & `57` Evidence (`907.7 KB` native PNG cost reported separately per PRD §10) | **PASS desktop + non-map mobile; `PERF-01` noted on 4G map routes** |
+| Backend Ruff lint | `.venv/bin/ruff check --config backend/pyproject.toml backend` | `All checks passed!` | **PASS** |
+| Backend API tests (local quick check) | `.venv/bin/pytest -c backend/pyproject.toml backend/tests/test_api.py -q` | `17 passed` (`[100%]`) | **PASS** |
+| Full backend `174`-test suite | Executed on GitHub Actions CI (`PR #19`, Python `3.11` & `3.12`); not re-run locally in `F4.6` (`0` backend files touched) | `not run locally` (verified on `PR #19` CI) | **NOT RUN LOCALLY** (`0` backend diffs; verified in CI) |
+| Zero backend / OpenAPI diff | `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` | Empty (`0` files changed) | **PASS** |
+| Scheduled daily pipeline (`T5.4`) | `gh run list --workflow daily-pipeline.yml --limit 5` | `2` passing manual (`workflow_dispatch`) runs (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled trigger `2027-01-02 15:17 UTC`) | **INFO** (`IN PROGRESS`) |

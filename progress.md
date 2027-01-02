@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F4.6 | Status: READY
-- Last done step: Completed `F4.5` — audited all `23` frontend source files line by line against `/api/v1/*`, `advisory.py`, `config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, and `docs/FRONTEND_PRD.md` §6 (`0` unsupported claims, `0` invented numbers, `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"` hits).
-- Next exact step (with command): Write `web/e2e/dataCheck.spec.ts` comparing live local API JSON verbatim against rendered UI values for `2026-04-04`, `2026-04-05`, `2026-04-14`, `2026-04-22`, `2026-04-30`, and the latest scene (`2026-12-23`), finalize `reports/frontend_qa.md`, run full verification suite, commit `F4.6`, push `develop`, and open `PR #19`.
-- Uncommitted or running: Committing `F4.5` on `develop`.
-- Waiting on owner: Nothing; executing final `F4.6` task on `develop` -> open `PR #19` to `main` then stop.
+- Task: F4.6 (Phase F4 complete) | Status: WAITING FOR MERGE: PR #19
+- Last done step: Completed all `6` Phase F4 verification tasks (`F4.1`–`F4.6`), fixed `6` small frontend bugs (`BUG-01`–`BUG-06`, each proven red -> green), finalized `reports/frontend_qa.md` and `phase_f4_screenshots.md`, verified `21/21` Playwright Chromium + `12/12` Firefox + `65/65` Vitest + Lighthouse + `F4.6` live API vs UI data check (`0` backend/OpenAPI changes), and opened `PR #19` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #19`, then `git switch develop && git fetch origin && git merge --ff-only origin/main` and start Phase F5 (`F5.1`–`F5.4`, Gate FG).
+- Uncommitted or running: None (`WAITING FOR MERGE: PR #19`).
+- Waiting on owner: Review & merge `PR #19` (`Phase F4: Verification`), review open `ENV-01` (WebKit host `libavif16`) & `PERF-01` (`907.7 KB` native PNG mobile slow-4G note), and confirm start of Phase F5.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -27,8 +27,8 @@
 | F4.2 | DONE | 2027-01-02 | `8ee27f2` | F4 |
 | F4.3 | DONE | 2027-01-02 | `8b89b52` | F4 |
 | F4.4 | DONE | 2027-01-02 | `c06bbf2` | F4 |
-| F4.5 | DONE | 2027-01-02 | pending | F4 |
-| F4.6 | TODO | - | - | F4 |
+| F4.5 | DONE | 2027-01-02 | `3f27d3c` | F4 |
+| F4.6 | DONE | 2027-01-02 | pending | F4 (`PR #19`) |
 | F5.1 | TODO | - | - | F5 |
 | F5.2 | TODO | - | - | F5 |
 | F5.3 | TODO | - | - | F5 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F4.6 Live API vs UI Data Check, Final `reports/frontend_qa.md`, & Phase F4 PR (`PR #19`) (2027-01-02)
+- Done: Added `web/e2e/dataCheck.spec.ts` (zero mocks; compares live local `uvicorn` JSON on `data/tpw.db` verbatim against rendered UI on `/replay`, `/evidence`, `/`, and `/eta` for `2026-04-04`, `2026-04-05`, `2026-04-14`, `2026-04-22`, `2026-04-30`, and latest scene `2026-12-23`), completed `reports/frontend_qa.md` with exact commands, real results, pass/fail, and honest `not run` entries, ran final consolidated verification suite, and opened `PR #19` (`develop -> main`).
+- Files: `web/e2e/dataCheck.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` OK; `npm run lint` clean; `npm run typecheck` clean; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` exit `0` (`0` warnings); Playwright Chromium full suite -> **`21 passed (1.7m)`** (`0` console/page errors, `100%` exact API-vs-UI match across all `6` dates/scenes); Firefox -> `12 passed`; backend `ruff check` -> `All checks passed!`; `test_api.py` -> `17 passed`; `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` -> empty.
+- Problems / open: WebKit blocked on host (`missing libavif16`, recorded as `not run`); mobile slow-4G Lighthouse on map routes `<85` due to `907.7 KB` native PNG (`PERF-01`, reported separately per PRD §10); `daily-pipeline.yml` (`T5.4`) still `0/3` unattended scheduled runs (first due `2027-01-02 15:17 UTC`). `WAITING FOR MERGE: PR #19`.
+
 ### F4.5 Line-by-Line Truth Audit & `FRONTEND_PRD.md` §6 Verification (2027-01-02)
 - Done: Audited all `23` frontend source files (`web/src/{pages,components,utils}/`) via automated regex + cross-check script and manual line-by-line reading against `/api/v1/*`, `backend/src/tpw/rules/advisory.py`, `backend/src/tpw/config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, `docs/decisions.md`, and `docs/FRONTEND_PRD.md` §6 (lines 44–50); wrote full traceability matrix into `reports/frontend_qa.md` §6.
 - Files: `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

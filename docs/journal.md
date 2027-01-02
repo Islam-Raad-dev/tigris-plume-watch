@@ -1311,3 +1311,18 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Problems & errors (and how solved):** None — `0` unsupported claims, `0` invented numbers, `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"` occurrences, and `100%` exact numeric parity with repo reports (`ALL_MATCHED`).
 - **Anomalies / unusual findings:** Verified even subtle figures like Sentinel-2's `2–5` day revisit cadence trace verbatim to `reports/final_evaluation_ar.md:109`, `30–60` s free-hosting cold-wake traces to `reports/frontend_audit.md:81` / `ADR-018`, and `20%` missing-rain limit traces to `ADR-014` (`>= 80%` coverage).
 - **Decisions & reasons:** None new (docs-only audit pass; zero code changes required).
+
+
+---
+
+### F4.6 Live API vs UI Data Check, Final `reports/frontend_qa.md`, & Phase F4 PR (`PR #19`) (2027-01-02)
+- **What was done:**
+  - Authored `web/e2e/dataCheck.spec.ts` (zero mocks) fetching raw JSON directly from live local `uvicorn` (`data/tpw.db`) on `/api/v1/replay/april-2026`, `/api/v1/observations/{id}`, `/api/v1/status`, `/api/v1/observations?limit=1`, and `/api/v1/eta`, and verifying verbatim field-by-field parity on the rendered UI for **`2026-04-04`**, **`2026-04-05`**, **`2026-04-14`**, **`2026-04-22`**, **`2026-04-30`**, and the **latest scene (`2026-12-23`, `S2A_38SMB_20261223_1_L2A`)**.
+  - Finalized `reports/frontend_qa.md` with Section 0 listing all `6` fixed bugs (`BUG-01`–`BUG-06`, each proven red -> green) and `2` honest open findings (`ENV-01` WebKit missing `libavif16` on host, `PERF-01` `907.7 KB` native PNG mobile slow-4G LCP trade-off) first, followed by exact commands, real outputs, pass/fail, and `not run` markers for every `F4.1`–`F4.6` check.
+  - Executed the final consolidated verification run (`check:api-types`, `lint`, `typecheck`, `65/65` Vitest, `vite build`, `21/21` Playwright Chromium across all `5` spec files, backend `ruff`, `test_api.py` `17/17`, zero backend/OpenAPI diff, and refreshed `daily-pipeline.yml` status), updated `progress.md` with `WAITING FOR MERGE: PR #19`, pushed `develop`, and opened `PR #19` (`develop -> main`).
+- **Problems & errors (and how solved):**
+  - Initial `dataCheck.spec.ts` referenced `reject_reason_code` / `cloud_pct` instead of OpenAPI's `reject_reason` / `cloud` and used `.replay-detail` instead of `section[aria-labelledby="replay-day-heading"]` -> corrected immediately against `openapi.generated.ts` and `ReplayPage.tsx`, and all `21/21` Playwright Chromium tests passed in `1.7m`.
+- **Anomalies / unusual findings:**
+  - `gh run list --workflow daily-pipeline.yml --limit 5` shows `2` passing manual (`workflow_dispatch`) runs (`53187585411`, `53222960045`) and **`0/3` unattended scheduled runs** yet (first scheduled trigger `2027-01-02 15:17 UTC`).
+  - Zero changes to `backend/` or `docs/openapi.json`; zero deployments; zero design changes made.
+- **Decisions & reasons:** None new (`ADR-025` already recorded in `F4.1`; awaiting owner review & merge of `PR #19` before Phase F5).

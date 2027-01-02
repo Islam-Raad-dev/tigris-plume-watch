@@ -30,7 +30,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 - [x] F4.3 Screenshots at 390 and 1440 px for every screen and state; compare with `design/` and list every difference.
 - [x] F4.4 Performance (Lighthouse) and browser checks (Chromium, Firefox, WebKit).
 - [x] F4.5 Truth audit: every visible sentence and number traced to the API, an approved template or a repo report. Check PRD section 6 line by line.
-- [ ] F4.6 Data check: compare shown values with API responses for at least: 2026-04-04, 04-05, 04-14, 04-22, 04-30, and the latest scene.
+- [x] F4.6 Data check: compare shown values with API responses for at least: 2026-04-04, 04-05, 04-14, 04-22, 04-30, and the latest scene.
 **Done when:** `reports/frontend_qa.md` lists each check, how it was run, and pass/fail. Anything not run is written as "not run".
 
 ## Phase F5: Handover (PR 6)
