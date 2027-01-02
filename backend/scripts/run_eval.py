@@ -11,6 +11,8 @@ from tpw.db import create_db_engine, make_session_factory
 from tpw.model.eval import evaluate_baselines_from_session, format_eval_markdown
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -18,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("reports/eval.md"),
+        default=REPO_ROOT / "reports" / "eval.md",
         help="Output Markdown report path (default: reports/eval.md)",
     )
     return parser

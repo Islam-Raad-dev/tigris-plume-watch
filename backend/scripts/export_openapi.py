@@ -11,9 +11,12 @@ from tpw.api.app import create_app
 from tpw.config import configure_logging
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
+DEFAULT_OPENAPI_PATH = REPO_ROOT / "docs" / "openapi.json"
 
 
-def export_openapi_schema(output_path: Path = Path("docs/openapi.json")) -> Path:
+def export_openapi_schema(output_path: Path = DEFAULT_OPENAPI_PATH) -> Path:
     """Serialize `create_app().openapi()` deterministically to JSON."""
     app = create_app()
     spec = app.openapi()
@@ -33,7 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("docs/openapi.json"),
+        default=DEFAULT_OPENAPI_PATH,
         help="Destination path for OpenAPI JSON (default: docs/openapi.json).",
     )
     return parser

@@ -1,16 +1,17 @@
 # Progress
 ## Resume here
-- Task: F0.2 (Phase F0: Audit — PR 1 Complete) | Status: WAITING FOR MERGE: PR #14
-- Last done step: Completed `F0.2` — authored `reports/frontend_audit.md` verifying backend/Gate G3 state, mapping all `6` screens and `15` required states to verified `/api/v1` endpoints/fields (`0` blocking API gaps, `6` non-blocking quirks `Q-01`–`Q-06` with zero-backend-change solutions), documenting `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`), listing all missing states, mapping `FE-01`..`FE-13` (`FE-09` removed per `ADR-015`) to `F0`–`F5`, and recording the live local API reference snapshot for `F1.3`/`F4.6`; updated `FRONTEND_TASKS.md`, `progress.md`, and `docs/journal.md`, verified checks clean, and opened Phase F0 `PR #14` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review/merge `PR #14` (`develop -> main`) and confirm the 3 audit checklist items in `reports/frontend_audit.md` §9. After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then start Phase F1 (`F1.1`: scaffold `frontend/` with React + Vite + TypeScript, React Router, Leaflet, plain CSS variables, lint, type check, unit tests, build, and CI job).
-- Uncommitted or running: Clean working tree once `F0.2` commits; `PR #14` open (`develop -> main`); **do not push to `develop` while PR #14 is open**.
-- Waiting on owner: (1) Review & merge `PR #14` (`develop -> main`); (2) Confirm the 3 `reports/frontend_audit.md` §9 items (zero backend API changes for `Q-01`–`Q-03`, `FE-11` offline banner scope, and whether to leave `AGENTS.md` line 3 untouched).
+- Task: Monorepo Restructure (`ADR-023`, pre-F1) | Status: WAITING FOR MERGE: PR #15
+- Last done step: Synced `develop` via `git merge --ff-only origin/main` (`4f7e1fe`, `PR #14` merged), restructured repository into monorepo via `git mv` (`backend/`, `docs/`, `design/`, root files, local `data/` untouched at root; neither `web/` nor `mobile/` created) with zero changes to `backend/src/`, models, thresholds, templates, or OpenAPI; updated CI, `daily-pipeline.yml`, `backend/alembic.ini`, `render.yaml`, `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (phase -> `frontend`), `README.md`, `backend/README.md`, and docs links; recorded `ADR-023` (monorepo + owner F0.2 decisions: zero API changes for `Q-01`–`Q-03` with inclusive `to` + `scene_id` dedupe for `Q-03`, offline banner without service worker caching, self-hosted Arabic font); verified fresh venv install, `ruff`, `174` `pytest`, OpenAPI SHA-256 unchanged, local `/api/v1/health`, Alembic on temp DB, and Docker build; opened `PR #15` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #15` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F1 (`F1.1`: scaffold `web/` with React + Vite + TypeScript, React Router, Leaflet, plain CSS variables, self-hosted `IBM Plex Sans Arabic`, lint, type check, unit tests, build, and CI job).
+- Uncommitted or running: Clean working tree once monorepo commit lands; `PR #15` open (`develop -> main`); **do not push to `develop` while PR #15 is open** and **do not start F1 yet**.
+- Waiting on owner: Review & merge `PR #15` (`develop -> main`) to unblock Phase F1 (`web/`).
 
-## Frontend Board (`FRONTEND_TASKS.md`, started 2027-01-02)
+## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
-| F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`) |
-| F0.2 | DONE | 2027-01-02 | `PR #14` | F0 (`PR #14`) |
+| F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
+| F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
+| Mono | DONE | 2027-01-02 | `PR #15` | Monorepo restructure (`ADR-023`, pre-F1) |
 | F1.1 | TODO | - | - | F1 |
 | F1.2 | TODO | - | - | F1 |
 | F1.3 | TODO | - | - | F1 |
@@ -49,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### Pre-F1 Monorepo Restructure & `ADR-023` Owner Audit Decisions (`PR #15`) (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`4f7e1fe`, `PR #14` merged); moved backend (`src`, `tests`, `scripts`, `pyproject.toml`, `alembic.ini`, `Dockerfile`, `.dockerignore`) to `backend/` + added `backend/README.md`, moved `PRD.md`/`tasks.md`/`FRONTEND_PRD.md`/`FRONTEND_TASKS.md` to `docs/`, moved `DESIGN.md` to `design/` via `git mv` (root `data/` untouched; `web/` and `mobile/` not created); updated CI, `daily-pipeline.yml`, `render.yaml`, `backend/alembic.ini`, `backend/pyproject.toml` (`known-first-party`), `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (`frontend` phase), `README.md`, and docs links (`web/` replaces `frontend/`); recorded `ADR-023` (`Q-01`–`Q-03` in `web/` with inclusive `to` + `scene_id` dedupe, offline banner without SW caching, self-hosted Arabic font) and opened `PR #15`.
+- Files: `backend/*`, `docs/{PRD,tasks,FRONTEND_PRD,FRONTEND_TASKS,decisions,journal}.md`, `design/DESIGN.md`, `.github/workflows/{ci,daily-pipeline}.yml`, `render.yaml`, `AGENTS.md`, `README.md`, `reports/frontend_audit.md`, `progress.md`
+- Verified by: Fresh venv `pip install -e "./backend[dev]"` -> OK; `ruff check --config backend/pyproject.toml backend` & `(cd backend && ruff check .)` -> `All checks passed!`; fresh venv `(cd backend && pytest --no-header --tb=short)` -> `174 passed, 47 warnings in 290.95s` + root path tests `8 passed`; `docs/openapi.json` SHA-256 `73e2b2f0...89bc0` unchanged & live-identical; local `uvicorn` `/api/v1/health` -> `200` (`1001` scenes/`861` valid); Alembic on temp DB (root + `backend/`) -> `0005_add_job_run_table (head)` (`10` tables); `docker build -f backend/Dockerfile backend` -> `13/13` exit `0` + container FastAPI import OK; `git diff --stat -- backend/src` -> empty; `0` broken markdown links.
+- Problems / open: Caught Ruff `I001` when invoked from repo root with `--config backend/pyproject.toml` (fixed via `known-first-party = ["tpw"]`) and `E501` in `copy_sqlite_to_postgres.py` docstring (wrapped cleanly). `WAITING FOR MERGE: PR #15`; F1 not started.
+
 ### F0.2 Frontend Audit Report (`reports/frontend_audit.md`) & Phase F0 PR (`PR #14`) (2027-01-02)
 - Done: Wrote `reports/frontend_audit.md` covering backend/G3 repo verification (honestly reporting `T3.3` postponed & `T5.4` `0/3`), all `9` verified `/api/v1` endpoints, complete data-source mapping for all `6` screens and `15` required states, `0` blocking API gaps + `6` non-blocking quirks (`Q-01`–`Q-06`), `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`), missing states inventory, full `FE-01`..`FE-13` (`FE-09` removed) to `F0`–`F5` mapping, and `F4.6` reference API snapshot; marked `F0.2` done and opened `PR #14` (`develop -> main`).
 - Files: `reports/frontend_audit.md`, `FRONTEND_TASKS.md`, `progress.md`, `docs/journal.md`

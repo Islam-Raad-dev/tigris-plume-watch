@@ -2,9 +2,9 @@
 
 ## 0. Sources of truth (in this order)
 1. Owner decisions in `docs/decisions.md` and this file. Newer decision wins; report conflicts.
-2. The real backend: API code and its OpenAPI schema. Never invent endpoints, fields or values.
-3. `DESIGN.md` and the screens in `design/` (Stitch export) for visual design.
-4. `docs/frontend_api_needs.md` and the FE-01..FE-13 tasks in `tasks.md`.
+2. The real backend: API code (`backend/src/tpw/api/`) and its OpenAPI schema (`docs/openapi.json`). Never invent endpoints, fields or values.
+3. `design/DESIGN.md` and the screens in `design/` (Stitch export) for visual design.
+4. `docs/frontend_api_needs.md` and the FE-01..FE-13 tasks in `docs/tasks.md`.
 
 Stitch screens are a visual reference, not a data source. Any text, number or chart in them that the API does not support is removed.
 
@@ -50,7 +50,7 @@ Also required: loading, API error with retry, API slow to wake (free hosting sle
 - Every metric shown must come from the repo reports, with its dataset and period.
 
 ## 7. Visual design
-Follow `DESIGN.md`. Core tokens: Brand #0B4F5C, Background #FFFFFF, Tint #EAF2F4, Text #141B20, plus the state colors above. Define all as CSS variables. Home uses the split map layout; other screens use a calm reading-page layout. Do not add headlines, cards, gradients or animation the design does not have.
+Follow `design/DESIGN.md`. Core tokens: Brand #0B4F5C, Background #FFFFFF, Tint #EAF2F4, Text #141B20, plus the state colors above. Define all as CSS variables. Home uses the split map layout; other screens use a calm reading-page layout. Do not add headlines, cards, gradients or animation the design does not have.
 
 ## 8. Map
 Interactive map on the backend's native 10 m true-color previews of real scenes, with zoom, pan, reset, and keyboard access. Show the scene date on the map. Fetch a preview only when it is viewed. No third-party tile provider without owner approval. If the API lacks image bounds or anything else needed, report it.
@@ -59,7 +59,7 @@ Interactive map on the backend's native 10 m true-color previews of real scenes,
 - Use the stack already recorded in the repo. If none: React + Vite + TypeScript, React Router, Leaflet, plain CSS with variables. Record it as an ADR.
 - One typed API client; types generated from or checked against OpenAPI.
 - API base URL from `VITE_API_BASE_URL`. No secrets in frontend code.
-- Code in `frontend/`.
+- Code in `web/` (monorepo layout per `ADR-023`, replacing `frontend/`).
 
 ## 10. Quality bar
 - WCAG 2.2 AA; zero serious or critical axe violations.

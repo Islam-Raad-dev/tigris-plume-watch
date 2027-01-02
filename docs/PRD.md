@@ -1,6 +1,6 @@
 # Tigris Plume Watch: Product Requirements (v1, backend + data + AI)
 
-> **Frontend phase (started 2027-01-02, `ADR-022`):** See [FRONTEND_PRD.md](FRONTEND_PRD.md) for frontend product requirements and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) for frontend tasks (`F0`–`F5`).
+> **Frontend phase (started 2027-01-02, `ADR-022`; monorepo layout `ADR-023`):** See [FRONTEND_PRD.md](FRONTEND_PRD.md) for frontend product requirements and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) for frontend tasks (`F0`–`F5`).
 
 Read by section ID. Do not load the whole file for a single task.
 
@@ -68,7 +68,7 @@ JSON (except image preview binary/georeferenced bounds response), ISO-8601 UTC t
 ## P9. Architecture and stack
 Python 3.11+, rasterio, NumPy, pandas, scikit-learn, FastAPI, Pydantic, SQLAlchemy, Alembic, SQLite, pytest, ruff, GitHub Actions, Docker.
 Flow: ingest -> screen -> features -> model -> rules -> database -> API.
-Layout: `src/tpw/{ingest,process,model,rules,api,db}`, `tests/`, `scripts/`, `data/` (ignored), `reports/`, `docs/decisions.md`.
+Layout (`ADR-023` monorepo): `backend/src/tpw/{ingest,process,model,rules,api,db,pipeline}`, `backend/tests/`, `backend/scripts/`, `web/` (Phase F1+), `docs/`, `design/`, `data/` (ignored, root), `reports/`.
 Hosting is decided at task T3.3, after checking current free-tier limits; a CI runner does not keep its disk between runs.
 
 ## P10. Evaluation (fix before experiments)

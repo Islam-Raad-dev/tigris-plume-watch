@@ -943,8 +943,11 @@ def test_api_read_only_methods_and_openapi_export_in_sync(tmp_path: Path) -> Non
     assert "telegram" not in raw_spec_str
     assert "firebase" not in raw_spec_str
 
-    exported_path = Path("docs/openapi.json")
-    assert exported_path.exists(), "Run scripts/export_openapi.py to export docs/openapi.json"
+    repo_root = Path(__file__).resolve().parents[2]
+    exported_path = repo_root / "docs" / "openapi.json"
+    assert exported_path.exists(), (
+        "Run backend/scripts/export_openapi.py to export docs/openapi.json"
+    )
     exported_spec = json.loads(exported_path.read_text(encoding="utf-8"))
     assert exported_spec == spec
 

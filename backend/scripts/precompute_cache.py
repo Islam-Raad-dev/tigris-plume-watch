@@ -2,9 +2,9 @@
 """Precompute status, April 2026 replay, and curated native 10 m previews into the DB (T3.3).
 
 Usage:
-    python scripts/precompute_cache.py
-    python scripts/precompute_cache.py --as-of-date 2026-12-28 --upgrade
-    python scripts/precompute_cache.py --skip-previews
+    python backend/scripts/precompute_cache.py
+    python backend/scripts/precompute_cache.py --as-of-date 2026-12-28 --upgrade
+    python backend/scripts/precompute_cache.py --skip-previews
 """
 
 from __future__ import annotations
