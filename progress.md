@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: Phase F3 (`F3.1`–`F3.4`) | Status: WAITING FOR MERGE: PR #18
-- Last done step: Completed `F3.4` (Arrival Time hours-only screen backed by `/api/v1/eta` + About screen with method, sources, optional non-blocking `/api/v1/health` live summary, mandatory AI-label/single-event/replay/no-alerts disclosures, verified `T5.3` metrics with exact dataset & period, and scientific limits), verified all `4` Phase F3 screens against real local `uvicorn` (`data/tpw.db`) with `20` screenshots (`390px` & `1440px`, `0` overflow, `0` console errors, view-only preview loading confirmed), ran full checks (`check:api-types`, `lint`, `typecheck`, `14` test files / `65` tests, `vite build`, backend `ruff`, zero `backend/` diff), and opened `PR #18` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #18` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F4 (`F4.1`–`F4.6`).
-- Uncommitted or running: Clean working tree once `F3.4` commits; `PR #18` open (`develop -> main`); **do not push to `develop` while PR #18 is open** (except owner-requested fixes).
-- Waiting on owner: Review Phase F3 (`PR #18`, `F3.1`–`F3.4`) + screenshots (`phase_f3_screenshots.md`) and merge `PR #18` (`develop -> main`) to unblock Phase F4.
+- Task: F4.2 | Status: READY
+- Last done step: Completed `F4.1` — added Playwright E2E suite (`web/e2e/e2e.spec.ts`, `9` tests using role/name selectors), caught and fixed `BUG-01` (`RiverMap.tsx` Leaflet `_leaflet_pos` unmount crash after resize/navigation; proven failing before fix and passing `9/9` after), initialized `reports/frontend_qa.md`, and recorded `ADR-025`.
+- Next exact step (with command): Write `web/e2e/a11y.spec.ts` (`@axe-core/playwright` on every screen & state, keyboard-only pass, focus order, `200%` zoom, `prefers-reduced-motion`) and run against local `uvicorn` + `vite preview`.
+- Uncommitted or running: Committing `F4.1` on `develop`.
+- Waiting on owner: Nothing; executing Phase F4 (`F4.1`–`F4.6`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -19,11 +19,11 @@
 | F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`, merged `a700dff`) |
 | F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
 | F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
-| F3.1 | DONE | 2027-01-02 | `7899114` | F3 (`PR #18`) |
-| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`) |
-| F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`) |
-| F3.4 | DONE | 2027-01-02 | `PR #18` | F3 (`PR #18`) |
-| F4.1 | TODO | - | - | F4 |
+| F3.1 | DONE | 2027-01-02 | `7899114` | F3 (`PR #18`, merged `480091b`) |
+| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`, merged `480091b`) |
+| F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`, merged `480091b`) |
+| F3.4 | DONE | 2027-01-02 | `6c36a0d` | F3 (`PR #18`, merged `480091b`) |
+| F4.1 | DONE | 2027-01-02 | pending | F4 |
 | F4.2 | TODO | - | - | F4 |
 | F4.3 | TODO | - | - | F4 |
 | F4.4 | TODO | - | - | F4 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F4.1 Playwright End-to-End Suite & Leaflet Unmount Fix (`BUG-01`) (2027-01-02)
+- Done: Installed `@playwright/test@1.66.1` (`Apache-2.0`) + `@axe-core/playwright@4.13.0` (`MPL-2.0`) (`ADR-025`, `0` audit vulnerabilities), configured `web/playwright.config.ts` (`chromium`/`firefox`/`webkit` against `vite preview`), wrote `9` role/name E2E tests (`web/e2e/e2e.spec.ts`) covering navigation (`1440px`/`390px`), map controls, all operational states, API down, preview `503` retry, slow-wake & offline, full Apr 1–30 replay, Evidence view-only previews & missing rain days, direct URL refreshes, and `404`; caught and fixed `BUG-01` (`RiverMap.tsx` Leaflet `_leaflet_pos` unmount crash), and initialized `reports/frontend_qa.md`.
+- Files: `web/playwright.config.ts`, `web/e2e/{e2e.spec.ts,fixtures.ts}`, `web/src/components/RiverMap.tsx`, `web/{package.json,package-lock.json,vite.config.ts,tsconfig.node.json,eslint.config.js}`, `.gitignore`, `reports/frontend_qa.md`, `docs/{decisions,FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` -> exit `0`; Chromium E2E against live local `uvicorn` (`data/tpw.db`) -> pre-fix failed on `BUG-01` (`_leaflet_pos`), post-fix **`9 passed (25.5s)`** (`0` console/page errors).
+- Problems / open: Sandbox `HTTP_PROXY` intercepted `127.0.0.1` -> unset proxy vars + `NO_PROXY="127.0.0.1,localhost"` and set `reuseExistingServer: false`; isolated preview `503` test into its own test to avoid Chromium HTTP cache reuse; `npx playwright install` warned host lacks `libavif16` (to be tested honestly on Firefox/WebKit in `F4.4`). Proceeding to `F4.2`.
+
 ### F3.4 Arrival Time (Hours Only), About, Live Verification, & Phase F3 PR (`PR #18`) (2027-01-02)
 - Done: Implemented `EtaPage.tsx` (hours-only `GET /api/v1/eta` table `الصويرة`–`الكوت`, verbatim `disclaimer_ar`, zero arrival dates, loading/error retry) and `AboutPage.tsx` (method, sources, optional non-blocking `/api/v1/health` live counts, mandatory AI-label/single-event/replay/no-alerts disclosures, verified `T5.3`/`labels_summary` metrics with exact dataset & period, zero `"false alarm"`/`"إنذار كاذب"` wording, scientific limits), added `5` unit tests (`etaAndAbout.test.tsx`), verified all F3 screens live against local `uvicorn` (`data/tpw.db`), captured/inspected `20` screenshots (`390px` & `1440px`, `phase_f3_screenshots.md`), and polished mobile About table stacking, ETA row header shading, rain threshold label pill, and Replay date label.
 - Files: `web/src/pages/{EtaPage,AboutPage,ReplayPage}.tsx`, `web/src/components/{HamrinRainChart,SceneDateAge}.tsx`, `web/src/styles/global.css`, `web/src/__tests__/{etaAndAbout,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

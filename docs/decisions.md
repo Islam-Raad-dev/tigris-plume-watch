@@ -311,3 +311,11 @@ Non-obvious choices are recorded here with date, decision, reason, and rejected 
     - `vitest` (`4.1.12`) — `MIT`
 - **Reason:** Every runtime and build/test package carries an explicit permissive open-source licence (`MIT`, `BSD-2-Clause`, `Apache-2.0`, `OFL-1.1`), satisfies `npm audit` with `0` reported vulnerabilities, runs natively on Node 20, and avoids any non-commercial or unlicensed dependency (`AGENTS.md` §4).
 - **Rejected option:** Installing Tailwind CSS or external icon-font CDNs against `FRONTEND_PRD.md` §7/§9; keeping `vitest@3`/`jsdom@26` with known dev-dependency audit advisories when Node 20-compatible `vitest@4.1.12`/`jsdom@29.1.1` clear `npm audit` cleanly; or mixing web commands into the Python CI matrix job.
+
+## ADR-025: Phase F4 Verification Dev-Dependencies (`@playwright/test` & `@axe-core/playwright`) (`F4.1`, `F4.2`)
+- **Date:** 2027-01-02
+- **Decision:** Add two dev-only verification packages inside `web/package.json` (`devDependencies`, zero runtime bundle impact) to execute Phase F4 (`F4.1` Playwright E2E, `F4.2` axe WCAG 2.2 AA accessibility audits, `F4.3` multi-viewport screenshot verification, `F4.4` Chromium/Firefox/WebKit cross-browser verification, and `F4.6` live API data cross-checking):
+  - `@playwright/test` (`1.66.1`, transitive `playwright` `1.66.1`) — `Apache-2.0`
+  - `@axe-core/playwright` (`4.13.0`, transitive `axe-core` `4.13.0`) — `MPL-2.0`
+- **Reason:** Both packages are directly required by `docs/FRONTEND_TASKS.md` (`F4.1`, `F4.2`, `F4.4`), use verified OSI-approved open-source licences (`Apache-2.0`, `MPL-2.0`, `0` runtime shipping, `npm audit` `0` vulnerabilities), and allow deterministic repeatable verification against the built `web/dist/` production bundle and real local FastAPI backend (`uvicorn`).
+- **Rejected option:** Writing ad-hoc raw CDP-only scripts instead of standard Playwright E2E + axe-core tests (would not satisfy `F4.1`–`F4.2` or allow easy Firefox/WebKit execution); installing Lighthouse permanently into `web/package.json` (run transiently via `npx` instead to keep `web/package-lock.json` lean and free of extra transitive audit noise).

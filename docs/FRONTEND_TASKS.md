@@ -25,7 +25,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 **Done when:** each screen works with the real local API and has tests for its states.
 
 ## Phase F4: Verification (PR 5)
-- [ ] F4.1 End-to-end tests (Playwright): navigation, all states, API down, replay from first to last, direct URL refresh, 404.
+- [x] F4.1 End-to-end tests (Playwright): navigation, all states, API down, replay from first to last, direct URL refresh, 404.
 - [ ] F4.2 Accessibility: axe on every screen, keyboard only pass, focus order, 200% zoom, reduced motion.
 - [ ] F4.3 Screenshots at 390 and 1440 px for every screen and state; compare with `design/` and list every difference.
 - [ ] F4.4 Performance (Lighthouse) and browser checks (Chromium, Firefox, WebKit).
