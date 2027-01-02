@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F2.2 | Status: IN PROGRESS
-- Last done step: Completed `F2.1` (full `HomeStatusColumn` covering all four operational states `CHECK_NOW`/`WATCH`/`NORMAL`/`STALE`, combined old-image `WATCH + STALE`, `NO_VALID_IMAGE_EVER`, rain data unavailable non-active & sticky-active, rejected latest pass, operational freshness timestamps, offline cached-timestamp note, and `8` unit tests in `homeStatus.test.tsx`).
-- Next exact step (with command): Implement `F2.2` (Home arrival windows showing ONLY in `CHECK_NOW` and ONLY while not expired, hiding station list with backend `expired_notice_ar` when expired, and unit tests proving zero arrival windows in `WATCH`/`NORMAL`/`STALE`/expired `CHECK_NOW`), then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
-- Uncommitted or running: Committing `F2.1` after confirming tests & build pass.
+- Task: F2.3 | Status: IN PROGRESS
+- Last done step: Completed `F2.2` (pure `resolveHomeArrivalWindows` / `isArrivalStationExpired` + `HomeArrivalWindows` wired into `HomePage` via `HomeStatusColumn`, displaying non-expired downstream arrival windows strictly in `CHECK_NOW`, hiding the list with backend `expired_notice_ar` once expired, and proving zero arrival windows in `WATCH`/`NORMAL`/`STALE` via `homeArrivalWindows.test.tsx`).
+- Next exact step (with command): Implement `F2.3` (interactive Leaflet `RiverMap` component over backend native 10 m true-color preview PNGs + static `/api/v1/geometry/river` polygons with zoom, pan, reset, keyboard access, scene date pill, lazy view-only preview fetch, zero third-party tiles, zero plume outline, failure state with retry, and unit tests), then capture & inspect `390px`/`1440px` screenshots of every state, update `progress.md` (`WAITING FOR MERGE: PR #17`), commit `F2.3`, and open `PR #17` (`develop -> main`).
+- Uncommitted or running: Committing `F2.2` after confirming `task-640` passes.
 - Waiting on owner: None.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -16,9 +16,9 @@
 | F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`, merged `e60a789`) |
 | F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`, merged `e60a789`) |
 | F1.4 | DONE | 2027-01-02 | `8d123c4` | F1 (`PR #16`, merged `e60a789`) |
-| F2.1 | DONE | 2027-01-02 | `pending` | F2 |
-| F2.2 | IN PROGRESS | 2027-01-02 | - | F2 |
-| F2.3 | TODO | - | - | F2 |
+| F2.1 | DONE | 2027-01-02 | `40a9027` | F2 |
+| F2.2 | DONE | 2027-01-02 | `pending` | F2 |
+| F2.3 | IN PROGRESS | 2027-01-02 | - | F2 |
 | F3.1 | TODO | - | - | F3 |
 | F3.2 | TODO | - | - | F3 |
 | F3.3 | TODO | - | - | F3 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F2.2 Home Arrival Window Logic (`CHECK_NOW` Non-Expired Only) (2027-01-02)
+- Done: Added pure `resolveHomeArrivalWindows` & `isArrivalStationExpired` (`web/src/utils/arrivalWindows.ts`), `HomeArrivalWindows` component (`web/src/components/HomeArrivalWindows.tsx`), flat border-separated arrival list CSS, wired into `HomePage`, and added `4` unit tests (`homeArrivalWindows.test.tsx`) proving arrival windows appear ONLY in `CHECK_NOW` and ONLY while not expired (hiding stations with `expired_notice_ar` once expired and returning empty in `WATCH`/`NORMAL`/`STALE` even with an attached `eta`).
+- Files: `web/src/utils/arrivalWindows.ts`, `web/src/components/HomeArrivalWindows.tsx`, `web/src/pages/HomePage.tsx`, `web/src/styles/global.css`, `web/src/__tests__/homeArrivalWindows.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `9 passed (9)`, `36 passed (36)`; `npm run build` -> exit `0`.
+- Problems / open: None. Proceeding to `F2.3`.
+
 ### F2.1 Home Status Column (All 4 States, Old Image, Rain Unavailable, Offline) (2027-01-02)
 - Done: Synced `develop` to `origin/main` (`e60a789`, `PR #16` merged); implemented `HomeStatusColumn` + `formatRainUnavailableReasonAr` handling `CHECK_NOW`, `WATCH`, `NORMAL` (mandatory `"هذا لا يعني أن الماء آمن."`), `STALE` (last valid date + `NO_VALID_IMAGE_EVER`), combined `WATCH + STALE` old-image warning (`FE-04`), rain unavailable non-active (`غير متوفرة`, never `0.0 ملم`) & sticky-active with caveat (`FE-03`), rejected latest pass, operational freshness (`as_of_date`, `last_updated_at`), and offline cached-timestamp note (`FE-11`); added `statusFixtures.ts` and `homeStatus.test.tsx`.
 - Files: `web/src/components/HomeStatusColumn.tsx`, `web/src/pages/HomePage.tsx`, `web/src/utils/format.ts`, `web/src/styles/global.css`, `web/src/test/fixtures/statusFixtures.ts`, `web/src/__tests__/homeStatus.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

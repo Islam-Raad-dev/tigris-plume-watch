@@ -801,6 +801,115 @@ button:disabled {
   color: var(--color-status-watch-fg);
 }
 
+/* Home Arrival Windows Block (CHECK_NOW non-expired only, flat border-separated) */
+.arrival-box {
+  border: 1px solid var(--color-outline-subtle);
+  border-inline-start: 3px solid var(--color-status-check-now);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm);
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.arrival-box--expired {
+  border-inline-start-color: var(--color-status-no-recent);
+  background-color: var(--color-status-no-recent-bg);
+  color: var(--color-status-no-recent-fg);
+}
+
+.arrival-box__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-primary);
+}
+
+.arrival-box--expired .arrival-box__header {
+  color: var(--color-status-no-recent-fg);
+}
+
+.arrival-box__heading {
+  margin: 0;
+  font-size: var(--text-title-sm-size);
+  font-weight: 600;
+  line-height: var(--text-title-sm-line);
+}
+
+.arrival-box__disclaimer {
+  margin: 0;
+  font-size: var(--text-label-sm-size);
+  font-weight: 500;
+  line-height: var(--text-label-sm-line);
+  color: var(--color-on-surface-muted);
+}
+
+.arrival-box__notice {
+  margin: 0;
+  font-size: var(--text-body-md-size);
+  line-height: var(--text-body-md-line);
+}
+
+.arrival-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-outline-subtle);
+}
+
+.arrival-list__item {
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--color-outline-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arrival-list__item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.arrival-list__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.arrival-list__station {
+  font-size: var(--text-label-md-size);
+  font-weight: 600;
+  line-height: var(--text-label-md-line);
+  color: var(--color-on-surface);
+}
+
+.arrival-list__hours {
+  font-size: var(--text-label-md-size);
+  font-weight: 600;
+  line-height: var(--text-label-md-line);
+  color: var(--color-primary);
+}
+
+.arrival-list__window {
+  margin: 0;
+  font-size: var(--text-label-sm-size);
+  font-weight: 500;
+  line-height: var(--text-label-sm-line);
+  color: var(--color-on-surface-muted);
+}
+
+.arrival-box__meta {
+  margin: 0;
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--color-outline-subtle);
+  font-size: var(--text-label-sm-size);
+  font-weight: 500;
+  line-height: var(--text-label-sm-line);
+  color: var(--color-on-surface-muted);
+}
+
 /* Action Buttons & Links */
 .btn-action {
   min-height: var(--touch-target-min);

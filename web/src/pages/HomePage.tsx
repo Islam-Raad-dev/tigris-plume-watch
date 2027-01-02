@@ -1,5 +1,6 @@
 import { apiClient } from '../api/client';
 import { ErrorPanel, LoadingPanel } from '../components/ApiStatePanels';
+import { HomeArrivalWindows } from '../components/HomeArrivalWindows';
 import { HomeStatusColumn } from '../components/HomeStatusColumn';
 import { Icon } from '../components/Icon';
 import { useApiResource } from '../hooks/useApiResource';
@@ -38,7 +39,12 @@ export function HomePage() {
         ) : null}
 
         {status === 'success' && data ? (
-          <HomeStatusColumn status={data} isOnline={isOnline} fetchedAt={fetchedAt} />
+          <HomeStatusColumn
+            status={data}
+            isOnline={isOnline}
+            fetchedAt={fetchedAt}
+            arrivalWindowsSlot={<HomeArrivalWindows status={data} />}
+          />
         ) : null}
       </section>
 

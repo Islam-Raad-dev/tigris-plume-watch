@@ -1103,3 +1103,14 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Initial `homeStatus.test.tsx` run failed `2/8` assertions with `getMultipleElementsFoundError` on `2026-04-05 11:00` and `2026-12-23 11:00` because both `SceneDateAge` and `AdvisoryBlock` properly isolate embedded ISO timestamps inside `<bdi dir="ltr">` -> updated those two queries to `getAllByText(...).length >= 1` and re-verified all `32/32` tests passing.
 - **Anomalies / unusual findings:** None.
 - **Decisions & reasons:** None new beyond `ADR-013`/`ADR-014`/`ADR-015`/`ADR-023` (implemented backend state machine, rain availability, and unchanged farmer advisory rules directly in `web/`).
+
+---
+
+### F2.2 — Home Arrival Window Logic (`CHECK_NOW` Non-Expired Only) (2027-01-02)
+- **What was done:**
+  - Implemented pure resolver `resolveHomeArrivalWindows` and defensive date-level expiry guard `isArrivalStationExpired` (`web/src/utils/arrivalWindows.ts`) matching `ADR-014` (`end_bgd.date() < as_of_date`) and `FRONTEND_PRD.md` §5 (`ADR-015 #5`, `Q-05`).
+  - Built `web/src/components/HomeArrivalWindows.tsx` and wired it into `HomePage.tsx` inside `HomeStatusColumn`: displays downstream stations (`الصويرة` through `الكوت`) with approximate hour ranges, LTR-isolated Baghdad arrival windows, and verbatim backend `disclaimer_ar` strictly when `state === "CHECK_NOW"` and windows are not expired; hides all station rows and displays `expired_notice_ar` once expired; returns `null` for `WATCH`, `NORMAL`, and `STALE`.
+  - Added `4` unit tests (`web/src/__tests__/homeArrivalWindows.test.tsx`) proving active `CHECK_NOW`, all-expired `CHECK_NOW`, partial expiry + defensive filtering, and zero arrival windows across `WATCH`/`NORMAL`/`STALE` (even if an unexpected `eta` payload is attached).
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** None.
+- **Decisions & reasons:** None new beyond `ADR-014` and `ADR-015 #5`.
