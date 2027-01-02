@@ -922,3 +922,75 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** Remaining work after this closure PR consists strictly of **Frontend** (separate Frontend PRD first -> specialist Web UI/PWA without alerts per `DESIGN.md` & `ADR-015`–`ADR-017`, starting only on owner's signal after `PR #13` merge) followed by **Final Deployment** (closing postponed `T3.3` public Render deploy after pricing/bandwidth checks), while `T5.4` runs daily in parallel on `main`.
 - **Plain Arabic sentence (for a non-specialist):** وافق صاحب المشروع رسمياً على اجتياز البوابة الثالثة وإغلاق مرحلة النظام الخلفي والنمذجة بالكامل بعد مراجعة التقرير النهائي، ولم يتبقَّ الآن سوى مرحلة الواجهة الأمامية ثم النشر النهائي.
+
+---
+
+## Frontend Phase (`FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `F0`–`F5`)
+
+### F0 Start — Verify Backend/G3 State, Sync `develop`, Commit Frontend PRD & Tasks, & Record `ADR-022` (2027-01-02)
+- **What was done:**
+  - Read all required project and design sources (`AGENTS.md`, `PRD.md`, `tasks.md`, `progress.md`, `docs/decisions.md`, `docs/journal.md`, `docs/frontend_api_needs.md`, `DESIGN.md`, `design/tailwind.config.js`, `design/screens/` HTML exports, `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `src/tpw/api/*`, `src/tpw/rules/*`, `src/tpw/config.py`, `reports/final_evaluation_ar.md`).
+  - Verified GitHub PR and workflow state (`gh pr view 13` confirmed `PR #13` merged `2027-01-01T20:23:58Z` at `f0b2b5f`, `0` open PRs; `gh run list --workflow daily-pipeline.yml` confirmed `1` manual run `53187585411` and `0/3` scheduled runs yet), and fast-forwarded `develop` to `origin/main` (`a250f4e..f0b2b5f`).
+  - Committed `FRONTEND_PRD.md` and `FRONTEND_TASKS.md`, linked both files from `PRD.md` and `tasks.md`, recorded `ADR-022` in `docs/decisions.md` (append-only) formally starting the Frontend phase and locking the `FRONTEND_PRD.md` §9 stack (React + Vite + TypeScript, React Router, Leaflet, plain CSS with variables), archived `T2.5`–`T3.2` entries from `progress.md` to `docs/progress-archive.md` (keeping `progress.md` under 200 lines), and appended this entry to `docs/journal.md`.
+- **Problems & errors (and how solved):**
+  - Local `origin/main` ref lagged at `3567882` and `progress.md` still said `WAITING FOR MERGE: PR #13` even though `PR #13` had already merged on GitHub -> solved via `git fetch origin && git merge --ff-only origin/main` (`f0b2b5f`) and updating `progress.md` per `AGENTS.md` §1 & §9.
+- **Anomalies / unusual findings (backend/G3 verification mismatches reported to owner):**
+  - Gate G3 (`T5.5`, `ADR-021`) and core Backend & Modeling (`T0.1`–`T5.3`, `T5.5`) ARE complete and merged on `main` (`f0b2b5f`), **but** two backend tasks intentionally remain `IN PROGRESS` (not `DONE`) per `ADR-019` and `ADR-021`: (1) `T3.3` public Render deployment and live `/api/v1/health` `HTTP 200` check (postponed to Final Deployment after frontend); (2) `T5.4` three consecutive unattended scheduled daily runs on `main` at `15:17 UTC` (`0/3` so far; first scheduled trigger due `2027-01-02 15:17 UTC`).
+  - `AGENTS.md` line 3 still reads `Current phase: backend, data, AI. Do not build any frontend until gate G3 is approved.` (minor wording lag; left untouched pending owner direction).
+  - No prior frontend framework stack was recorded in `PRD.md` or `docs/decisions.md` (Stitch HTML files used Tailwind CDN strictly as visual mockups), so `FRONTEND_PRD.md` §9 default stack was recorded in `ADR-022`.
+- **Decisions & reasons:**
+
+#### Decision: ADR-022 — Start of Frontend Phase & Default Frontend Technical Stack (`F0`)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Owner (`Islam`) started the Frontend phase (`FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, phases `F0`–`F5`) after Gate G3 (`ADR-021`) and `PR #13` merge (`f0b2b5f`), directing that `FRONTEND_PRD.md` and `FRONTEND_TASKS.md` be committed, linked from `PRD.md` and `tasks.md`, and recorded in `docs/decisions.md`; per `FRONTEND_PRD.md` §9 (no prior stack recorded in repo), the default stack (**React + Vite + TypeScript, React Router, Leaflet, plain CSS with variables** in `frontend/`) is recorded in `ADR-022`.
+- **Why:** Establishes explicit frontend product requirements, phased execution gates (`F0`–`F5`, `Gate FG`), and a lightweight static-build stack with zero third-party map tiles and plain CSS variables matching `DESIGN.md` and `ADR-018`'s read-only CORS architecture.
+- **Alternatives:** Writing frontend code without linking/committing `FRONTEND_PRD.md` & `FRONTEND_TASKS.md`; using Tailwind CSS or a third-party map tile provider against `FRONTEND_PRD.md` §8–§9; or claiming `T3.3`/`T5.4` are done while still `IN PROGRESS`.
+- **Key numbers:** `PR #13` merged `f0b2b5f` (`2027-01-01T20:23:58Z`), `0` open PRs; `T3.3` `IN PROGRESS` (postponed), `T5.4` `0/3` scheduled runs (`1` manual run `53187585411` passed); `node v20.20.2`, `npm 10.8.2`; `0` backend code/model/rule/template changes.
+- **Problems:** Local `origin/main` ref lagged until `git fetch origin`; `progress.md` needed archival of `T2.5`–`T3.2` entries to stay under 200 lines.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** `T3.3` public Render deployment and `T5.4` 3 scheduled daily runs remain open in parallel/postponed per `ADR-019`/`ADR-021`; direct frontend npm dependency licences will be recorded in `docs/decisions.md` once pinned in `F1.1`.
+- **Plain Arabic sentence (for a non-specialist):** تحققنا من إغلاق مرحلة النظام الخلفي ودمج البوابة الثالثة، وبدأنا رسمياً مرحلة الواجهة الأمامية بتثبيت وثيقة المتطلبات وخطة المهام واختيار أدوات البناء الخفيفة دون المساس بالنماذج أو القواعد المعتمدة.
+
+---
+
+### F0.1 — Read All PRD §0 Sources, Run Backend Tests, & Verify Local API (2027-01-02)
+- **What was done:**
+  - Read and audited every source named in `FRONTEND_PRD.md` §0 (`docs/decisions.md`, `FRONTEND_PRD.md`, `src/tpw/api/{app,schemas,services,preview}.py`, `src/tpw/rules/{advisory,eta,rain_flag,state_machine}.py`, `src/tpw/config.py`, `docs/openapi.json`, `DESIGN.md`, `design/tailwind.config.js`, all `22` HTML files in `design/screens/`, `docs/frontend_api_needs.md`, `tasks.md` `FE-01`–`FE-13`, and `reports/final_evaluation_ar.md`).
+  - Ran `.venv/bin/ruff check .` (`All checks passed!`) and `.venv/bin/pytest -q` (`174` passed across `18` test files, `47` upstream `starlette.testclient`/`rasterio` warnings, exit `0`).
+  - Verified `docs/openapi.json` (`60,509` bytes, `2,313` lines, SHA-256 `73e2b2f0fa3b66f1d88bac3189be7f8781168bd083c23ff8c13336f921789bc0`, OpenAPI `3.1.0`, `9` paths, `22` schemas) matches `create_app().openapi()` identically (`openapi_identical_to_live_app=True`).
+  - Started local `uvicorn tpw.api.app:app` against local `data/tpw.db` (with `TPW_CORS_ORIGINS=http://localhost:5173` and an isolated temp `TPW_PREVIEW_CACHE_DIR` deleted immediately after) and verified `HTTP 200` on all `9` endpoints (`/health`, `/status`, `/observations`, `/observations/{id}`, `/observations/{id}/preview?format=json`, `/observations/{id}/preview` PNG `892,106` B with `X-TPW-Cache-Status: PRECOMPUTED` and CORS `Access-Control-Expose-Headers`, `/geometry/river`, `/rain`, `/replay/april-2026`, `/eta`), plus structured JSON errors (`404 OBSERVATION_NOT_FOUND`, `422 INVALID_DATE_RANGE`, `404 PREVIEW_UNAVAILABLE` on 2018 `.jp2` scene `S2B_38SMB_20180320_1_L2A`).
+  - Audited `data/tpw.db` read-only: `1,001` scenes (`2018-01-02`..`2026-12-23`, `0` same-date duplicates, `861` valid `f3_v1`, `140` rejected across `5` deterministic codes all mapped to Arabic) and `3,282` `rain_day` rows (`2018-01-01`..`2026-12-26`, `0` null values).
+- **Problems & errors (and how solved):**
+  - First local `uvicorn` verification script timed out waiting `10 s` for startup while `pytest` was running in parallel -> increased startup wait window to `30 s` on an isolated port (`8766`/`8767`) and `uvicorn` came up cleanly.
+  - Second smoke script queried a guessed scene ID (`S2A_38SMB_20260405_0_L2A`) for `2026-04-05` and received `404 OBSERVATION_NOT_FOUND` -> read the real April 2026 scene IDs directly from `GET /api/v1/observations?from=2026-04-01&to=2026-04-30` (where `2026-04-05` is `S2C_38SMB_20260405_0_L2A`) and verified all remaining endpoints cleanly.
+- **Anomalies / unusual findings:**
+  - On `2027-01-01 UTC` (`2027-01-02` Baghdad), local `data/tpw.db` naturally returns `GET /api/v1/status` -> `state="STALE"` (`image_age_days=9`, `latest_valid_scene_id="S2A_38SMB_20261223_1_L2A"`) and `rain_data_available=false` (`RAIN_DATA_OUTDATED_AND_MISSING`, `rain_age_days=6`) because local `data/tpw.db` was last seeded on `2026-12-26` (whereas Neon was updated on `2027-01-01` by GitHub Actions run `53187585411`).
+  - `GET /api/v1/replay/april-2026` on real `data/tpw.db` contains `19` `CHECK_NOW`, `10` `WATCH`, `1` `NORMAL`, and **`0` `STALE` days** (all valid gaps `<= 6` days; `2` carried-with-rejected days `2026-04-12` and `2026-04-30`, both with `all_expired=True` ETA). Thus `STALE` in Replay must be covered by fixture-based tests during `F3.3`/`F4.1`, while `STALE` on Home is directly testable against local `data/tpw.db`.
+  - Default `GET /api/v1/rain` (without `from`/`to`) sets `to_date` to `latest_db_date` (`2026-12-26`) while `summary.as_of_date` is `today_utc` (`2027-01-01`), meaning trailing outdated days (`2026-12-27..2027-01-01`) sit between `to_date` and `summary.as_of_date` (handled in `F0.2` audit).
+- **Decisions & reasons:** None new (`F0.1` is verification-only; all audit mappings and potential gaps are documented in `F0.2` `reports/frontend_audit.md`).
+
+---
+
+### F0.2 — Frontend Pre-Implementation Audit (`reports/frontend_audit.md`) & Phase F0 PR (`PR #14`) (2027-01-02)
+- **What was done:**
+  - Authored `reports/frontend_audit.md` mapping all `6` screens (`Home`, `Evidence`, `April 2026 Replay`, `Arrival Time`, `About`, `404`) and all `15` required operational/edge/failure states (`CHECK_NOW`, `WATCH`, `NORMAL`, `STALE`, `WATCH + STALE`, rain unavailable, loading, API error with retry, slow-wake, empty observations/rain, replay boundaries/rejected/stale/missing days, map preview load failure, offline/cached banner, mobile open nav menu, `404`) directly to the real `/api/v1` endpoints in `docs/openapi.json`.
+  - Audited potential API gaps (`0` blocking gaps; `6` non-blocking quirks `Q-01`–`Q-06`), all `13` conflicts between Stitch exports (`design/screens/`) and `FRONTEND_PRD.md` / `ADR-015`–`ADR-017` (`C-01`–`C-13`), all missing UI states absent from Stitch, exact mapping of `tasks.md` `FE-01`–`FE-13` (`FE-09` removed per `ADR-015`) to `FRONTEND_TASKS.md` `F0`–`F5`, and the verified live local API baseline table for `F1.3` fixtures and `F4.6` data verification.
+  - Updated `FRONTEND_TASKS.md` (`F0.1` and `F0.2` checked), `progress.md` (`WAITING FOR MERGE: PR #14`), and this journal, verified `ruff check .` clean and docs-only diff against `origin/main` (`f0b2b5f`), pushed `develop`, and opened Phase F0 `PR #14` (`develop -> main`), stopping strictly before Phase F1 (`frontend/` scaffold).
+- **Problems & errors (and how solved):** None (docs/audit-only task; zero backend code or frontend code modified).
+- **Anomalies / unusual findings:**
+  - `GET /api/v1/rain` never fills missing daily `mm` values with `0` (returns `null` or omits missing dates), while `rolling_17d_mm` retains `ADR-014`'s known limitation for `1..3` missing days (`>= 14/17` valid) and default `/rain` sets `to_date = latest_db_date` while `summary.as_of_date = today_utc` (`Q-01`) -> cleanly solved in frontend by expanding the calendar axis through `max(to_date, summary.as_of_date)` so every missing/outdated day is visibly missing.
+  - `GET /api/v1/observations/{id}` intentionally omits per-scene `M1` `is_anomalous` to preserve `ADR-018`'s zero-ML `0.1 CPU` budget (`Q-02`) -> Evidence must render `plume_width_fraction >= 0.50` honestly as optical evidence without claiming `CHECK_NOW` for arbitrary past scenes outside `/status` and `/replay/april-2026`.
+  - Real `April 2026` replay has `0` `STALE` days (`Q-06`), so Replay `STALE` states require fixture coverage in `F3.3`/`F4.1`.
+  - All `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`) stem from Stitch screens predating `ADR-015`–`ADR-017` and `FRONTEND_PRD.md` (rain toggle, hardcoded April 2026 on Home, shortened advisory without `"الإرشاد الموجه للمربي"`, missing Home ETA, disabled map placeholder, Replay hiding carried `CHECK_NOW` on Apr 12/30, Tailwind/CDN icons vs plain CSS variables).
+- **Decisions & reasons:**
+
+#### Decision: F0.2 Audit Verdict — Zero Blocking Backend API Changes Required Before Phase F1
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Agent documented in `reports/frontend_audit.md` (submitted for owner confirmation on `PR #14`) that all screens and states in `FRONTEND_PRD.md` are supported by the existing read-only `/api/v1` contract (`0` blocking API gaps), proposing frontend-side handling for non-blocking quirks `Q-01`–`Q-06` and leaving locked backend models, thresholds, rules, templates, and `docs/openapi.json` untouched.
+- **Why:** Avoids unnecessary changes to the Gate G3-approved backend and `docs/openapi.json` while keeping missing rainfall days visibly missing (`Q-01`), avoiding false `CHECK_NOW` claims on arbitrary Evidence scenes (`Q-02`), preserving Render's `0.1 CPU` zero-ML budget (`ADR-018`), and respecting read-only CORS guardrails (`Q-04`).
+- **Alternatives:** Modifying `GET /api/v1/rain` to emit synthetic `source="missing"` rows, adding `offset` to `GET /api/v1/observations`, or precomputing `M1` flags for all `1,001` scenes on `/observations/{id}` (all documented as optional minimal alternatives in `reports/frontend_audit.md` §4 if the owner prefers any of them, rather than modifying backend unilaterally).
+- **Key numbers:** `6` screens and `15` required states mapped; `0` blocking API gaps; `6` non-blocking quirks (`Q-01`–`Q-06`); `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`) resolved by PRD §0 precedence; `12` active `FE` items (`FE-01`–`FE-08`, `FE-10`–`FE-13`; `FE-09` removed per `ADR-015`) mapped to `F0`–`F5`; `9/9` `/api/v1` endpoints verified `HTTP 200` locally; `174/174` backend tests passing (`F0.1`); `0` Python/backend/OpenAPI/frontend code files modified in Phase F0 (`PR #14`).
+- **Problems:** None recorded.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** Pending owner review & merge of `PR #14` (`develop -> main`) and confirmation on `reports/frontend_audit.md` §9 (`Q-01`–`Q-03` frontend handling, `FE-11` offline banner scope, `AGENTS.md` line 3 wording) before starting Phase F1 (`F1.1`).
+- **Plain Arabic sentence (for a non-specialist):** راجعنا كل شاشة وحالة في الواجهة الأمامية مقابل واجهة البرمجة الحقيقية، وتأكدنا من وجود مصدر بيانات لكل منها دون الحاجة لتعديل النظام الخلفي، ووثّقنا جميع الفروقات مع النماذج الأولية بانتظار دمج طلب المرحلة الأولى قبل بدء البرمجة.
