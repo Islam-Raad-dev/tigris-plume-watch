@@ -1,12 +1,12 @@
 # Progress
 ## Resume here
-- Task: F5.4 (Gate FG) | Status: WAITING FOR MERGE: PR #20 (WAITING FOR GATE FG APPROVAL)
-- Last done step: Completed `F5.1` (`37457c3`), `F5.2` (`769a883`), `F5.3` (`13dc747`), and added the `F5.4` Gate FG 5-minute manual test list (`reports/frontend_qa.md` §9 & `gate_fg_handover.md`); all automated suites green (`65/65` Vitest, `42/42` Playwright Chromium+Firefox, `174/174` local backend pytest, `0` npm audit vulnerabilities, `0` backend/OpenAPI diffs); opened `PR #20` (`develop -> main`).
-- Next exact step (with command): Wait for owner to run the 5-minute Gate FG manual check, review & merge `PR #20`, and give explicit **Gate FG** approval (after merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, record Gate FG approval, then proceed to Final Deployment per `ADR-019`).
-- Uncommitted or running: None (`WAITING FOR MERGE: PR #20`).
-- Waiting on owner: Review & merge `PR #20`, execute the 5-minute Gate FG manual test list (`reports/frontend_qa.md` §9) + screenshots (`phase_f4_screenshots.md`), confirm `ENV-01`/`PERF-01`, and approve **Gate FG**.
+- Task: F5.4 (Gate FG APPROVED — Frontend Phase CLOSED) | Status: WAITING FOR MERGE: PR #21
+- Last done step: Synced `develop` to merged `PR #20` (`07f1df2`); recorded owner's explicit **Gate FG APPROVAL** (`ADR-027`, accepting `ENV-01` WebKit host limitation and `PERF-01` lossless native 10 m PNG retention per `ADR-017` as known limitations) in `docs/decisions.md`, `docs/journal.md`, `docs/FRONTEND_TASKS.md`, `docs/tasks.md`, and `progress.md`; formally closed the Frontend phase (`F0`–`F5`) with zero deployment.
+- Next exact step (with command): Wait for owner to merge `PR #21` (`develop -> main`), then sync (`git switch develop && git fetch origin && git merge --ff-only origin/main`) and wait for explicit owner go-ahead before **Final Deployment** (`ADR-019` Render pricing/billing check, postponed `T3.3` public deploy, static `web/dist/` deploy, and `main -> release` PR).
+- Uncommitted or running: None (`WAITING FOR MERGE: PR #21`).
+- Waiting on owner: Review & merge `PR #21` (Gate FG approval & Frontend phase closure). Do not deploy until instructed.
 
-## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
+## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02; CLOSED 2027-01-02 per `ADR-027`)
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
 | F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
@@ -29,10 +29,10 @@
 | F4.4 | DONE | 2027-01-02 | `c06bbf2` | F4 (`PR #19`, merged `e1f990d`) |
 | F4.5 | DONE | 2027-01-02 | `3f27d3c` | F4 (`PR #19`, merged `e1f990d`) |
 | F4.6 | DONE | 2027-01-02 | `377e219` | F4 (`PR #19`, merged `e1f990d`) |
-| F5.1 | DONE | 2027-01-02 | `37457c3` | F5 |
-| F5.2 | DONE | 2027-01-02 | `769a883` | F5 |
-| F5.3 | DONE | 2027-01-02 | `13dc747` | F5 |
-| F5.4 | IN PROGRESS (WAITING ON OWNER) | 2027-01-02 | pending | F5 (`PR #20`, Gate FG) |
+| F5.1 | DONE | 2027-01-02 | `37457c3` | F5 (`PR #20`, merged `07f1df2`) |
+| F5.2 | DONE | 2027-01-02 | `769a883` | F5 (`PR #20`, merged `07f1df2`) |
+| F5.3 | DONE | 2027-01-02 | `13dc747` | F5 (`PR #20`, merged `07f1df2`) |
+| F5.4 | DONE (Gate FG APPROVED) | 2027-01-02 | `56e4117` (+`ADR-027` in `PR #21`) | F5 (`PR #20` merged `07f1df2`; Gate FG closure `PR #21`) |
 
 ## Backend Board (Backend & Modeling Closed per `ADR-021`, `PR #13` merged `f0b2b5f`)
 | Task | Status | Date | Commit | PR |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F5.4 Gate FG Owner Approval (`ADR-027`) & Frontend Phase Closure (`PR #21`) (2027-01-02)
+- Done: Synced `develop` to merged `PR #20` (`07f1df2`); recorded owner's explicit **Gate FG APPROVAL** (`ADR-027`, accepting `ENV-01` WebKit host `libavif16` limitation and `PERF-01` native 10 m lossless PNG retention per `ADR-017` as known limitations), checked off `F5.4`, closed the Frontend phase (`F0`–`F5`), and opened `PR #21` (`develop -> main`) without deploying.
+- Files: `docs/{decisions,journal,FRONTEND_TASKS,tasks}.md`, `progress.md`
+- Verified by: Docs-only closure PR (`git diff --stat origin/main..HEAD -- backend/ web/ docs/openapi.json` empty; `docs/decisions.md` & `docs/journal.md` strictly append-only; markdown link check `0` broken links; CI verified on `PR #21`).
+- Problems / open: `WAITING FOR MERGE: PR #21`. Known accepted limitations: `ENV-01` (WebKit host `libavif16`), `PERF-01` (lossless 10 m PNG on 4G mobile). Remaining project work: Final Deployment (postponed `T3.3` + static `web/dist/` after owner go-ahead) & parallel `T5.4` (`0/3` scheduled daily runs yet).
+
 ### F5.4 Gate FG Handover Package, 5-Minute Manual Test List, & Phase F5 PR (`PR #20`) (2027-01-02)
 - Done: Added the 5-minute owner manual test checklist & Gate FG sign-off prompt to `reports/frontend_qa.md` §9 and artifact `gate_fg_handover.md` (linking all `52` `360`/`390`/`1440 px` + corridor alignment screenshots in `phase_f4_screenshots.md`), kept `F5.4` open (`[ ]`) and `Gate FG` `PENDING` awaiting explicit owner approval, verified `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` empty, pushed `develop`, and opened `PR #20` (`develop -> main`).
 - Files: `reports/frontend_qa.md`, `progress.md`, `docs/journal.md`
@@ -172,4 +178,4 @@
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
 | G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |
 | G3 | APPROVED by owner (`T5.5`, `ADR-021`, `PR #13` merged `f0b2b5f`): `reports/final_evaluation_ar.md` reviewed, Backend & Modeling phase formally closed; Frontend phase started `2027-01-02` (`ADR-022`, `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`); Final Deployment (`T3.3`) remains postponed to last step (`ADR-019`) and `T5.4` accumulates in parallel on `main` | 2027-01-01 |
-| FG | PENDING (owner approval after `F5.4` and `reports/frontend_qa.md`) | - |
+| FG | APPROVED by owner (`F5.4`, `ADR-027`, `PR #20` merged `07f1df2`; recorded in `PR #21`): owner ran 5-minute manual test, accepted `ENV-01` (WebKit not run on host) and `PERF-01` (keep lossless native 10 m PNG per `ADR-017`) as known limitations; Frontend phase (`F0`–`F5`) formally closed; Final Deployment (`T3.3` + `web/dist/`) awaits separate owner go-ahead | 2027-01-02 |
