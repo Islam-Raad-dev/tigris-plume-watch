@@ -1060,3 +1060,17 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Anomalies / unusual findings:**
   - Importing only `arabic-{400..700}.css` and `latin-{400..700}.css` from `@fontsource/ibm-plex-sans-arabic` kept the self-hosted font payload to `8` `.woff2` files (`18.6–41.5 kB` each) without bundling unused Cyrillic or extended-Latin subsets.
 - **Decisions & reasons:** None new beyond `ADR-022`/`ADR-023` (implemented locked plain CSS custom properties, self-hosted `IBM Plex Sans Arabic`, inline SVGs, and `FE-10`/`FE-12` layout rules directly).
+
+---
+
+### F1.3 — Typed OpenAPI Client, Loading/Error/Slow-Wake/Offline Handling, & Real Local API Fixtures (2027-01-02)
+- **What was done:**
+  - Generated strict TypeScript API definitions (`web/src/api/openapi.generated.ts`, `1,125` lines) directly from `docs/openapi.json` via `openapi-typescript` and added `npm run check:api-types` both locally and in `.github/workflows/ci.yml` so CI automatically catches any schema drift.
+  - Built the single typed API client (`web/src/api/client.ts`, `web/src/api/types.ts`) wrapping all `9` read-only `/api/v1` endpoints using `VITE_API_BASE_URL` (empty default for Vite `/api` proxy), strictly simple `GET` requests with **zero custom request headers** (`ADR-018`, `Q-04`), structured `ApiClientError` parsing (`ApiErrorResponse` + safe Arabic fallback), and `Q-03` (`ADR-023`) inclusive `to` pagination + `scene_id` deduplication helpers (`getNextInclusiveToDate`, `mergeObservationsDeduped`).
+  - Built `useApiResource` (`4000ms` slow-wake detection for Render Free cold starts, abort cleanup, retry, never defaulting to `NORMAL`), `useOnlineStatus` (browser `online`/`offline` events with zero service worker caching per `ADR-023`), and `LoadingPanel`, `ErrorPanel`, and `OfflineBanner` (`web/src/components/ApiStatePanels.tsx`), wiring `OfflineBanner` into `App.tsx`.
+  - Ran local `uvicorn tpw.api.app:app` read-only against `data/tpw.db` (isolated temp preview cache dir, zero writes to `data/`) and captured `13` verbatim JSON responses (`/health`, `/status`, `/observations`, `/observations?valid=false`, `/observations/S2C_38SMB_20260405_0_L2A`, `/preview?format=json`, `/geometry/river`, `/rain` default & April slice, `/replay/april-2026`, `/eta`, plus `404` and `422` errors) into `web/src/test/fixtures/realApiResponses.json` with explicit `TEST DATA ONLY` provenance headers (`README.md` + `apiFixtures.ts`).
+  - Added `3` contract/state test suites (`openapi.contract.test.ts`, `client.contract.test.ts`, `apiStates.test.tsx`).
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:**
+  - Verified live local `data/tpw.db` `/api/v1/status` returns `STALE` (`2026-12-23` scene) while `/api/v1/replay/april-2026` supplies verbatim backend payloads for `CHECK_NOW` (`2026-04-05`), carried+rejected+expired-ETA `CHECK_NOW` (`2026-04-12`), `WATCH` (`2026-04-14`), and `NORMAL` (`2026-04-21`, with `non_safety_note_ar: "هذا لا يعني أن الماء آمن."`), giving real backend test coverage across all four states without inventing any payloads.
+- **Decisions & reasons:** None new beyond `ADR-018`/`ADR-022`/`ADR-023` (enforced zero custom headers, inclusive `to` + `scene_id` dedupe, offline banner without service worker caching, and CI OpenAPI type-drift check).

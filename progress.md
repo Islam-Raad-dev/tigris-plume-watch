@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F1.3 | Status: IN PROGRESS
-- Last done step: Completed `F1.2` (CSS tokens from `design/DESIGN.md`, self-hosted `@fontsource/ibm-plex-sans-arabic` Arabic+Latin subsets `400–700`, flat RTL shell with desktop right rail and mobile collapsible menu covering `FE-10`, inline accessible SVGs, React Router routes, and Arabic `404` page covering `FE-12`); visually inspected `390px` and `1440px` headless Chrome screenshots and fixed nav wrap, `404` pill width, and `.ltr-inline` wrapping.
-- Next exact step (with command): Implement `F1.3` (generate TypeScript types from `docs/openapi.json` + schema drift test, zero-custom-header typed API client with `Q-03` inclusive `to` + `scene_id` deduplication, `useApiResource` loading/slow-wake/error/retry hook, `OfflineBanner` without service worker caching, real fixtures copied from local `uvicorn` on `data/tpw.db`, and contract tests), then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
-- Uncommitted or running: Staging and committing `F1.2` before starting `F1.3`.
+- Task: F1.4 | Status: IN PROGRESS
+- Last done step: Completed `F1.3` (generated strict TypeScript types `web/src/api/openapi.generated.ts` from `docs/openapi.json` + `npm run check:api-types` CI drift check, typed API client with strictly zero custom headers per `Q-04` and `Q-03` inclusive `to` + `scene_id` deduplication, `useApiResource` loading/slow-wake/error/retry hook, `useOnlineStatus` + `OfflineBanner` without service worker caching, `13` real local API fixtures captured from local `uvicorn` on `data/tpw.db` clearly marked test data, and full contract/state tests).
+- Next exact step (with command): Implement `F1.4` (shared `StateBadge` icon+text for all 4 states, `AdvisoryBlock` unchanged backend text under `"الإرشاد الموجه للمربي"` + mandatory `"هذا لا يعني أن الماء آمن."` on `NORMAL`, `SceneDateAge` Baghdad timestamp + Arabic age, date/number formatters with Western digits `0-9`, wire Home live preview, unit tests for all 4 states, capture & inspect `390px`/`1440px` screenshots against local live API), update `progress.md` (`WAITING FOR MERGE: PR #16`), commit `F1.4`, and open `PR #16` (`develop -> main`).
+- Uncommitted or running: Staging and committing `F1.3` before starting `F1.4`.
 - Waiting on owner: None.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -13,9 +13,9 @@
 | F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
 | Mono | DONE | 2027-01-02 | `9f6bad8` | Monorepo restructure (`PR #15`, merged `d2170a6`) |
 | F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 |
-| F1.2 | DONE | 2027-01-02 | `pending` | F1 |
-| F1.3 | IN PROGRESS | 2027-01-02 | - | F1 |
-| F1.4 | TODO | - | - | F1 |
+| F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 |
+| F1.3 | DONE | 2027-01-02 | `pending` | F1 |
+| F1.4 | IN PROGRESS | 2027-01-02 | - | F1 |
 | F2.1 | TODO | - | - | F2 |
 | F2.2 | TODO | - | - | F2 |
 | F2.3 | TODO | - | - | F2 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F1.3 Typed OpenAPI Client, Loading/Error/Slow-Wake/Offline Handling, & Real Fixtures (2027-01-02)
+- Done: Generated `web/src/api/openapi.generated.ts` from `docs/openapi.json` and added `npm run check:api-types` CI step; implemented typed `apiClient` (`client.ts`/`types.ts`) covering all `9` `/api/v1` endpoints with strictly zero custom request headers (`Q-04`), `ApiClientError` parsing, and `Q-03` inclusive `to` + `scene_id` deduplication; added `useApiResource` (loading, `4000ms` slow-wake, error/retry, never `NORMAL`), `useOnlineStatus` + `OfflineBanner` (`FE-11`, no service worker caching), `13` verbatim real local API fixtures (`data/tpw.db`, marked test data), and contract/state tests.
+- Files: `web/src/api/{openapi.generated,types,client}.ts`, `web/src/hooks/{useApiResource,useOnlineStatus}.ts`, `web/src/components/ApiStatePanels.tsx`, `web/src/App.tsx`, `web/src/test/fixtures/{README.md,realApiResponses.json,apiFixtures.ts}`, `web/src/__tests__/{openapi.contract,client.contract,apiStates}.test.{ts,tsx}`, `web/{package.json,tsconfig.app.json}`, `.github/workflows/ci.yml`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `5 passed (5)`, `16 passed (16)`; `npm run build` -> exit `0`; `docs/openapi.json` SHA-256 unchanged (`73e2b2f0...89bc0`); `git diff --stat -- backend/` -> empty.
+- Problems / open: None. Proceeding to `F1.4`.
+
 ### F1.2 Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
 - Done: Implemented `design/DESIGN.md` `:root` CSS custom properties (`tokens.css`), flat border-separated RTL layout (`global.css`, zero shadows/gradients/cards, `prefers-reduced-motion`, `focus-visible`), self-hosted `@fontsource/ibm-plex-sans-arabic` (`arabic`+`latin` `400–700`, zero external CDN), inline accessible SVGs (`Icon.tsx`), desktop right-rail + mobile collapsible menu (`AppShell.tsx`, `FE-10` with `Escape` & route-change dismissal), React Router routes, Arabic `404` page (`FE-12`), and navigation/404 unit tests.
 - Files: `web/src/styles/{tokens,global}.css`, `web/src/components/{Icon,AppShell}.tsx`, `web/src/pages/{Home,Evidence,Replay,Eta,About,NotFound}Page.tsx`, `web/src/{App,main}.tsx`, `web/src/__tests__/{app.smoke,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

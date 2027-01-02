@@ -1,5 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { OfflineBanner } from './components/ApiStatePanels';
 import { AppShell } from './components/AppShell';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { AboutPage } from './pages/AboutPage';
 import { EtaPage } from './pages/EtaPage';
 import { EvidencePage } from './pages/EvidencePage';
@@ -8,8 +10,10 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { ReplayPage } from './pages/ReplayPage';
 
 export function AppRoutes() {
+  const isOnline = useOnlineStatus();
+
   return (
-    <AppShell>
+    <AppShell topBanner={<OfflineBanner isOnline={isOnline} />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/evidence" element={<EvidencePage />} />

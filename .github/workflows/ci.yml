@@ -67,6 +67,10 @@ jobs:
         working-directory: web
         run: npm ci
 
+      - name: Verify OpenAPI TypeScript types
+        working-directory: web
+        run: npm run check:api-types
+
       - name: Run ESLint
         working-directory: web
         run: npm run lint

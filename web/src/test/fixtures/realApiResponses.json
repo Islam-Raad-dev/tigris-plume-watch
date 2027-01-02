@@ -1,0 +1,3533 @@
+{
+  "_test_data_notice": "TEST DATA ONLY — COPIED VERBATIM FROM REAL LOCAL API RESPONSES (uvicorn tpw.api.app:app against local data/tpw.db on 2027-01-02). Do not treat as live production monitoring data.",
+  "responses": {
+    "health": {
+      "status": "ok",
+      "service": "tigris-plume-watch",
+      "version": "0.1.0",
+      "checked_at": "2027-01-02T00:44:57.868594Z",
+      "database_ok": true,
+      "scene_count": 1001,
+      "valid_scene_count": 861,
+      "rain_day_count": 3282,
+      "latest_scene_acquired_at": "2026-12-23T08:00:40.801000Z",
+      "latest_valid_scene_acquired_at": "2026-12-23T08:00:40.801000Z",
+      "latest_rain_date": "2026-12-26",
+      "latest_assessment_date": null,
+      "last_run_at": "2026-12-26T18:47:28.675437Z",
+      "active_model_run_id": "m1_iforest_v1",
+      "preview_cache_count": 11
+    },
+    "status_live_stale": {
+      "mode": "live",
+      "as_of_date": "2027-01-02",
+      "last_updated_at": "2026-12-26T18:47:28.675437Z",
+      "model_run_id": "m1_iforest_v1",
+      "state": "STALE",
+      "is_safe_claim": false,
+      "non_safety_note_ar": null,
+      "is_stale": true,
+      "rain_flag_active": false,
+      "rain_data_available": false,
+      "rain_gated_mode": false,
+      "latest_valid_scene_id": "S2A_38SMB_20261223_1_L2A",
+      "latest_valid_acquired_at": "2026-12-23T08:00:40.801000Z",
+      "image_age_days": 10,
+      "latest_attempted_scene_id": "S2A_38SMB_20261223_1_L2A",
+      "latest_attempted_reject_reason": null,
+      "latest_attempted_reject_reason_ar": null,
+      "plume_width_fraction": null,
+      "plume_width_threshold": 0.5,
+      "is_anomalous": false,
+      "is_wide": false,
+      "rain_sum_17d_mm": null,
+      "rain_peak_17d_in_prior_14d_mm": null,
+      "rain_threshold_mm": 100.0,
+      "rain_status": {
+        "as_of_date": "2027-01-02",
+        "is_active": false,
+        "data_available": false,
+        "data_unavailable_reason": "RAIN_DATA_OUTDATED_AND_MISSING",
+        "threshold_mm": 100.0,
+        "rolling_window_days": 17,
+        "lookback_days": 14,
+        "rain_sum_17d_mm": null,
+        "peak_17d_in_prior_14d_mm": null,
+        "latest_rain_date": "2026-12-26",
+        "rain_age_days": 7,
+        "valid_days_in_span": 23,
+        "span_days": 30,
+        "valid_days_in_rolling_window": 10,
+        "missing_days_in_window": 7
+      },
+      "reasons": [
+        "RAIN_DATA_UNAVAILABLE",
+        "RAIN_DATA_OUTDATED_AND_MISSING",
+        "NO_VALID_IMAGE_7D"
+      ],
+      "advisory_heading_ar": "الإرشاد الموجه للمربي",
+      "advisory": {
+        "state": "STALE",
+        "title_ar": "بيانات قديمة — حالة النهر غير مؤكدة",
+        "reason_ar": "لم تتوفر صورة فضائية صالحة لنهر دجلة خلال آخر 7 أيام (بسبب الغيوم أو انعكاس الشمس أو تأخر البيانات). هذه الحالة لا تعني أن النهر آمن، بل تعني تعذّر الرصد الفضائي. كما تعذّر تحديث قراءات أمطار حمرين (البيانات غير متوفرة أو غير مكتملة حالياً).",
+        "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-12-23 11:00 بتوقيت بغداد (قبل 10 أيام).",
+        "field_check_ar": "لا تعتمد على غياب التنبيه كدليل أمان: افحص المياه ميدانياً بنفسك (اللون، الرائحة، العكارة، وحركة الأسماك) حتى تتوفر صورة فضائية صالحة جديدة.",
+        "eta_summary_ar": null,
+        "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+        "message_ar": "الحالة: بيانات قديمة — حالة النهر غير مؤكدة\n\nالسبب: لم تتوفر صورة فضائية صالحة لنهر دجلة خلال آخر 7 أيام (بسبب الغيوم أو انعكاس الشمس أو تأخر البيانات). هذه الحالة لا تعني أن النهر آمن، بل تعني تعذّر الرصد الفضائي. كما تعذّر تحديث قراءات أمطار حمرين (البيانات غير متوفرة أو غير مكتملة حالياً).\n\nتاريخ آخر صورة فضائية صالحة: 2026-12-23 11:00 بتوقيت بغداد (قبل 10 أيام).\n\nالفحص الميداني المقترح: لا تعتمد على غياب التنبيه كدليل أمان: افحص المياه ميدانياً بنفسك (اللون، الرائحة، العكارة، وحركة الأسماك) حتى تتوفر صورة فضائية صالحة جديدة.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+      },
+      "eta": null
+    },
+    "observations_recent": {
+      "total": 1001,
+      "limit": 5,
+      "items": [
+        {
+          "scene_id": "S2A_38SMB_20261223_1_L2A",
+          "acquired_at": "2026-12-23T08:00:40.801000Z",
+          "acquired_date": "2026-12-23",
+          "platform": "sentinel-2a",
+          "orbit": "R135",
+          "cloud": 0.010316,
+          "valid": true,
+          "reject_reason": null,
+          "reject_reason_ar": null,
+          "dn_over_up": 0.939,
+          "darkening_pct": 6.1,
+          "ndti_shift": -0.0088,
+          "plume_width_fraction": 0.0455,
+          "plume_width_threshold": 0.5,
+          "is_wide": false,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2A_38SMB_20261223_1_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2C_38SMB_20261221_0_L2A",
+          "acquired_at": "2026-12-21T08:00:42.786000Z",
+          "acquired_date": "2026-12-21",
+          "platform": "sentinel-2c",
+          "orbit": "R135",
+          "cloud": 0.01526,
+          "valid": true,
+          "reject_reason": null,
+          "reject_reason_ar": null,
+          "dn_over_up": 0.961,
+          "darkening_pct": 3.9,
+          "ndti_shift": -0.022,
+          "plume_width_fraction": 0.025,
+          "plume_width_threshold": 0.5,
+          "is_wide": false,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2C_38SMB_20261221_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2C_38SMB_20261211_0_L2A",
+          "acquired_at": "2026-12-11T08:00:40.992000Z",
+          "acquired_date": "2026-12-11",
+          "platform": "sentinel-2c",
+          "orbit": "R135",
+          "cloud": 0.201035,
+          "valid": true,
+          "reject_reason": null,
+          "reject_reason_ar": null,
+          "dn_over_up": 0.951,
+          "darkening_pct": 4.9,
+          "ndti_shift": -0.0181,
+          "plume_width_fraction": 0.1144,
+          "plume_width_threshold": 0.5,
+          "is_wide": false,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2C_38SMB_20261211_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2A_38SMB_20261210_0_L2A",
+          "acquired_at": "2026-12-10T07:50:48.093000Z",
+          "acquired_date": "2026-12-10",
+          "platform": "sentinel-2a",
+          "orbit": "R092",
+          "cloud": 13.600199,
+          "valid": true,
+          "reject_reason": null,
+          "reject_reason_ar": null,
+          "dn_over_up": 0.962,
+          "darkening_pct": 3.8,
+          "ndti_shift": -0.0134,
+          "plume_width_fraction": 0.1056,
+          "plume_width_threshold": 0.5,
+          "is_wide": false,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2A_38SMB_20261210_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2C_38SMB_20261128_0_L2A",
+          "acquired_at": "2026-11-28T07:50:41.897000Z",
+          "acquired_date": "2026-11-28",
+          "platform": "sentinel-2c",
+          "orbit": "R092",
+          "cloud": 2.81367,
+          "valid": true,
+          "reject_reason": null,
+          "reject_reason_ar": null,
+          "dn_over_up": 0.971,
+          "darkening_pct": 2.9,
+          "ndti_shift": -0.0144,
+          "plume_width_fraction": 0.0,
+          "plume_width_threshold": 0.5,
+          "is_wide": false,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2C_38SMB_20261128_0_L2A/preview",
+          "preview_available": true
+        }
+      ]
+    },
+    "observations_rejected": {
+      "total": 140,
+      "limit": 5,
+      "items": [
+        {
+          "scene_id": "S2B_38SMB_20261126_0_L2A",
+          "acquired_at": "2026-11-26T08:00:44.692000Z",
+          "acquired_date": "2026-11-26",
+          "platform": "sentinel-2b",
+          "orbit": "R135",
+          "cloud": 18.554051,
+          "valid": false,
+          "reject_reason": "SKIP_CLOUD_SCL",
+          "reject_reason_ar": "غيوم تغطي ممر النهر",
+          "dn_over_up": null,
+          "darkening_pct": null,
+          "ndti_shift": null,
+          "plume_width_fraction": null,
+          "plume_width_threshold": 0.5,
+          "is_wide": null,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2B_38SMB_20261126_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2C_38SMB_20261121_0_L2A",
+          "acquired_at": "2026-11-21T08:00:41.148000Z",
+          "acquired_date": "2026-11-21",
+          "platform": "sentinel-2c",
+          "orbit": "R135",
+          "cloud": 22.344449,
+          "valid": false,
+          "reject_reason": "SKIP_CLOUD_SCL",
+          "reject_reason_ar": "غيوم تغطي ممر النهر",
+          "dn_over_up": null,
+          "darkening_pct": null,
+          "ndti_shift": null,
+          "plume_width_fraction": null,
+          "plume_width_threshold": 0.5,
+          "is_wide": null,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2C_38SMB_20261121_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2A_38SMB_20261120_0_L2A",
+          "acquired_at": "2026-11-20T07:50:51.770000Z",
+          "acquired_date": "2026-11-20",
+          "platform": "sentinel-2a",
+          "orbit": "R092",
+          "cloud": 0.716968,
+          "valid": false,
+          "reject_reason": "SKIP_GLINT_ASYMMETRIC",
+          "reject_reason_ar": "انعكاس شمس غير متماثل على سطح المياه",
+          "dn_over_up": null,
+          "darkening_pct": null,
+          "ndti_shift": null,
+          "plume_width_fraction": null,
+          "plume_width_threshold": 0.5,
+          "is_wide": null,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2A_38SMB_20261120_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2B_38SMB_20260818_0_L2A",
+          "acquired_at": "2026-08-18T08:00:38.923000Z",
+          "acquired_date": "2026-08-18",
+          "platform": "sentinel-2b",
+          "orbit": "R135",
+          "cloud": 0.004249,
+          "valid": false,
+          "reject_reason": "SKIP_GLINT_ASYMMETRIC",
+          "reject_reason_ar": "انعكاس شمس غير متماثل على سطح المياه",
+          "dn_over_up": null,
+          "darkening_pct": null,
+          "ndti_shift": null,
+          "plume_width_fraction": null,
+          "plume_width_threshold": 0.5,
+          "is_wide": null,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2B_38SMB_20260818_0_L2A/preview",
+          "preview_available": true
+        },
+        {
+          "scene_id": "S2B_38SMB_20260808_0_L2A",
+          "acquired_at": "2026-08-08T08:00:41.325000Z",
+          "acquired_date": "2026-08-08",
+          "platform": "sentinel-2b",
+          "orbit": "R135",
+          "cloud": 0.004281,
+          "valid": false,
+          "reject_reason": "SKIP_GLINT_ASYMMETRIC",
+          "reject_reason_ar": "انعكاس شمس غير متماثل على سطح المياه",
+          "dn_over_up": null,
+          "darkening_pct": null,
+          "ndti_shift": null,
+          "plume_width_fraction": null,
+          "plume_width_threshold": 0.5,
+          "is_wide": null,
+          "b1_rain_alert": false,
+          "preview_url": "/api/v1/observations/S2B_38SMB_20260808_0_L2A/preview",
+          "preview_available": true
+        }
+      ]
+    },
+    "observation_detail_apr05": {
+      "scene_id": "S2C_38SMB_20260405_0_L2A",
+      "acquired_at": "2026-04-05T08:00:41.310000Z",
+      "acquired_date": "2026-04-05",
+      "platform": "sentinel-2c",
+      "orbit": "R135",
+      "cloud": 8.459107,
+      "valid": true,
+      "reject_reason": null,
+      "reject_reason_ar": null,
+      "dn_over_up": 0.55,
+      "darkening_pct": 45.0,
+      "ndti_shift": -0.0162,
+      "plume_width_fraction": 0.9333,
+      "plume_width_threshold": 0.5,
+      "is_wide": true,
+      "b1_rain_alert": true,
+      "preview_url": "/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview",
+      "preview_available": true,
+      "feature_version": "f3_v1",
+      "features": {
+        "acquired_date": "2026-04-05",
+        "valid": true,
+        "reject_reason": null,
+        "up_px": 1083,
+        "dn_px": 790,
+        "aoi_scl_invalid_frac": 0.0,
+        "dn_reach_shadow_frac": 0.0,
+        "up_br": 2128.5,
+        "dn_br": 1169.9,
+        "dn_over_up": 0.55,
+        "darkening_pct": 45.0,
+        "rz_dark": 4.146,
+        "b0_prep_alert": true,
+        "up_swir_med": 1343.0,
+        "dn_swir_med": 1355.0,
+        "delta_swir": -12.0,
+        "up_ndti": 0.1172,
+        "dn_ndti": 0.101,
+        "ndti_shift": -0.0162,
+        "plume_width_fraction": 0.9333,
+        "plume_width_mean": 0.9099,
+        "plume_width_p75": 1.0,
+        "contiguous_width_fraction": 0.8,
+        "west_half_dark_fraction": 0.8571,
+        "east_half_dark_fraction": 1.0,
+        "east_bank_width_fraction": 0.8,
+        "median_transect_water_px": 11.0,
+        "month": 4,
+        "day_of_year": 95,
+        "month_sin": 0.866,
+        "month_cos": -0.5,
+        "platform": "sentinel-2c",
+        "orbit": "R135",
+        "is_orbit_r135": 1,
+        "cloud_pct": 8.459,
+        "rain_sum_7d": 5.0,
+        "rain_sum_17d": 161.4,
+        "rain_sum_30d": 207.6,
+        "rain_peak_17d_in_prior_14d": 204.3,
+        "b1_rain_alert": true
+      },
+      "model_run_id": "m1_iforest_v1",
+      "preview": {
+        "scene_id": "S2C_38SMB_20260405_0_L2A",
+        "acquired_at": "2026-04-05T08:00:41.310000Z",
+        "image_url": "/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview",
+        "preview_available": true,
+        "cached": true,
+        "size_bytes": 892106,
+        "bounds_wgs84": [
+          44.475,
+          33.19,
+          44.54,
+          33.255
+        ],
+        "leaflet_bounds": [
+          [
+            33.19,
+            44.475
+          ],
+          [
+            33.255,
+            44.54
+          ]
+        ],
+        "crs": "EPSG:4326",
+        "width_px": 609,
+        "height_px": 718,
+        "resolution_m": 10,
+        "band_composition": "true_color_rgb",
+        "min_zoom": 11,
+        "max_zoom": 15
+      }
+    },
+    "preview_meta_apr05": {
+      "scene_id": "S2C_38SMB_20260405_0_L2A",
+      "acquired_at": "2026-04-05T08:00:41.310000Z",
+      "image_url": "/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview",
+      "preview_available": true,
+      "cached": true,
+      "size_bytes": 892106,
+      "bounds_wgs84": [
+        44.475,
+        33.19,
+        44.54,
+        33.255
+      ],
+      "leaflet_bounds": [
+        [
+          33.19,
+          44.475
+        ],
+        [
+          33.255,
+          44.54
+        ]
+      ],
+      "crs": "EPSG:4326",
+      "width_px": 609,
+      "height_px": 718,
+      "resolution_m": 10,
+      "band_composition": "true_color_rgb",
+      "min_zoom": 11,
+      "max_zoom": 15
+    },
+    "river_geometry": {
+      "type": "FeatureCollection",
+      "crs": "EPSG:4326",
+      "bbox": [
+        44.475,
+        33.19,
+        44.54,
+        33.255
+      ],
+      "plume_outline_included": false,
+      "note_ar": "مضلعات ممر نهر دجلة الثابتة ومنطقة الدراسة عند ملتقى ديالى ودجلة دون رسم حدود البقعة.",
+      "features": [
+        {
+          "type": "Feature",
+          "id": "aoi_bbox",
+          "properties": {
+            "role": "aoi_bbox",
+            "name_en": "Diyala-Tigris Confluence AOI",
+            "name_ar": "منطقة الدراسة عند ملتقى ديالى ودجلة"
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  44.475,
+                  33.19
+                ],
+                [
+                  44.54,
+                  33.19
+                ],
+                [
+                  44.54,
+                  33.255
+                ],
+                [
+                  44.475,
+                  33.255
+                ],
+                [
+                  44.475,
+                  33.19
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "id": "upstream_tigris",
+          "properties": {
+            "role": "upstream_reference",
+            "name_en": "Upstream Tigris Reference Corridor",
+            "name_ar": "ممر دجلة المرجعي أعلى المصب"
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  44.474754,
+                  33.231218
+                ],
+                [
+                  44.481289,
+                  33.231462
+                ],
+                [
+                  44.492184,
+                  33.231507
+                ],
+                [
+                  44.495458,
+                  33.230657
+                ],
+                [
+                  44.498735,
+                  33.229159
+                ],
+                [
+                  44.498761,
+                  33.224627
+                ],
+                [
+                  44.495484,
+                  33.226125
+                ],
+                [
+                  44.492211,
+                  33.226975
+                ],
+                [
+                  44.481311,
+                  33.227793
+                ],
+                [
+                  44.474772,
+                  33.228197
+                ],
+                [
+                  44.474754,
+                  33.231218
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "id": "downstream_tigris",
+          "properties": {
+            "role": "downstream_monitored",
+            "name_en": "Downstream Tigris Monitored Corridor",
+            "name_ar": "ممر دجلة المرصود أسفل مصب ديالى"
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  44.493619,
+                  33.2095
+                ],
+                [
+                  44.491896,
+                  33.20604
+                ],
+                [
+                  44.489084,
+                  33.202576
+                ],
+                [
+                  44.486055,
+                  33.19911
+                ],
+                [
+                  44.484109,
+                  33.196512
+                ],
+                [
+                  44.481075,
+                  33.19391
+                ],
+                [
+                  44.478047,
+                  33.190444
+                ],
+                [
+                  44.48763,
+                  33.190484
+                ],
+                [
+                  44.488916,
+                  33.193942
+                ],
+                [
+                  44.48999,
+                  33.196537
+                ],
+                [
+                  44.4915,
+                  33.199133
+                ],
+                [
+                  44.494094,
+                  33.202596
+                ],
+                [
+                  44.496688,
+                  33.20606
+                ],
+                [
+                  44.499065,
+                  33.209522
+                ],
+                [
+                  44.493619,
+                  33.2095
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "rain_live_default": {
+      "location": {
+        "name_en": "Hamrin Basin",
+        "name_ar": "حوض حمرين",
+        "lat": 34.12,
+        "lon": 44.97
+      },
+      "from_date": "2026-11-27",
+      "to_date": "2026-12-26",
+      "threshold_mm": 100.0,
+      "rolling_window_days": 17,
+      "lookback_days": 14,
+      "summary": {
+        "as_of_date": "2027-01-02",
+        "is_active": false,
+        "data_available": false,
+        "data_unavailable_reason": "RAIN_DATA_OUTDATED_AND_MISSING",
+        "threshold_mm": 100.0,
+        "rolling_window_days": 17,
+        "lookback_days": 14,
+        "rain_sum_17d_mm": null,
+        "peak_17d_in_prior_14d_mm": null,
+        "latest_rain_date": "2026-12-26",
+        "rain_age_days": 7,
+        "valid_days_in_span": 23,
+        "span_days": 30,
+        "valid_days_in_rolling_window": 10,
+        "missing_days_in_window": 7
+      },
+      "days": [
+        {
+          "date": "2026-11-27",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 0.0
+        },
+        {
+          "date": "2026-11-28",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 0.0
+        },
+        {
+          "date": "2026-11-29",
+          "mm": 4.1,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 4.1
+        },
+        {
+          "date": "2026-11-30",
+          "mm": 3.6,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 7.7
+        },
+        {
+          "date": "2026-12-01",
+          "mm": 14.1,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 21.8
+        },
+        {
+          "date": "2026-12-02",
+          "mm": 31.7,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 53.5
+        },
+        {
+          "date": "2026-12-03",
+          "mm": 2.7,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 56.2
+        },
+        {
+          "date": "2026-12-04",
+          "mm": 3.7,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 59.9
+        },
+        {
+          "date": "2026-12-05",
+          "mm": 10.3,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 70.2
+        },
+        {
+          "date": "2026-12-06",
+          "mm": 3.3,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 73.5
+        },
+        {
+          "date": "2026-12-07",
+          "mm": 0.5,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 74.0
+        },
+        {
+          "date": "2026-12-08",
+          "mm": 8.5,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 82.5
+        },
+        {
+          "date": "2026-12-09",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 82.5
+        },
+        {
+          "date": "2026-12-10",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 82.5
+        },
+        {
+          "date": "2026-12-11",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 82.5
+        },
+        {
+          "date": "2026-12-12",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 82.5
+        },
+        {
+          "date": "2026-12-13",
+          "mm": 7.3,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 89.8
+        },
+        {
+          "date": "2026-12-14",
+          "mm": 0.9,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 90.7
+        },
+        {
+          "date": "2026-12-15",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 90.7
+        },
+        {
+          "date": "2026-12-16",
+          "mm": 1.3,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 87.9
+        },
+        {
+          "date": "2026-12-17",
+          "mm": 0.3,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 84.6
+        },
+        {
+          "date": "2026-12-18",
+          "mm": 7.4,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 77.9
+        },
+        {
+          "date": "2026-12-19",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 46.2
+        },
+        {
+          "date": "2026-12-20",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 43.5
+        },
+        {
+          "date": "2026-12-21",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 39.8
+        },
+        {
+          "date": "2026-12-22",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 29.5
+        },
+        {
+          "date": "2026-12-23",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 26.2
+        },
+        {
+          "date": "2026-12-24",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 25.7
+        },
+        {
+          "date": "2026-12-25",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 17.2
+        },
+        {
+          "date": "2026-12-26",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 17.2
+        }
+      ]
+    },
+    "rain_april_slice": {
+      "location": {
+        "name_en": "Hamrin Basin",
+        "name_ar": "حوض حمرين",
+        "lat": 34.12,
+        "lon": 44.97
+      },
+      "from_date": "2026-04-01",
+      "to_date": "2026-04-10",
+      "threshold_mm": 100.0,
+      "rolling_window_days": 17,
+      "lookback_days": 14,
+      "summary": {
+        "as_of_date": "2026-04-10",
+        "is_active": true,
+        "data_available": true,
+        "data_unavailable_reason": null,
+        "threshold_mm": 100.0,
+        "rolling_window_days": 17,
+        "lookback_days": 14,
+        "rain_sum_17d_mm": 80.3,
+        "peak_17d_in_prior_14d_mm": 204.3,
+        "latest_rain_date": "2026-04-10",
+        "rain_age_days": 0,
+        "valid_days_in_span": 30,
+        "span_days": 30,
+        "valid_days_in_rolling_window": 17,
+        "missing_days_in_window": 0
+      },
+      "days": [
+        {
+          "date": "2026-04-01",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 190.3
+        },
+        {
+          "date": "2026-04-02",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 186.2
+        },
+        {
+          "date": "2026-04-03",
+          "mm": 1.1,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 187.3
+        },
+        {
+          "date": "2026-04-04",
+          "mm": 0.3,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 187.6
+        },
+        {
+          "date": "2026-04-05",
+          "mm": 0.1,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 161.4
+        },
+        {
+          "date": "2026-04-06",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 132.1
+        },
+        {
+          "date": "2026-04-07",
+          "mm": 1.1,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 126.7
+        },
+        {
+          "date": "2026-04-08",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 88.5
+        },
+        {
+          "date": "2026-04-09",
+          "mm": 0.1,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 88.4
+        },
+        {
+          "date": "2026-04-10",
+          "mm": 0.0,
+          "source": "open-meteo-archive",
+          "rolling_17d_mm": 80.3
+        }
+      ]
+    },
+    "replay_april_2026": {
+      "event_id": "april-2026",
+      "start_date": "2026-04-01",
+      "end_date": "2026-04-30",
+      "strictly_causal": true,
+      "model_run_id": "m1_iforest_v1",
+      "rain_gated_mode": false,
+      "total_days": 30,
+      "days": [
+        {
+          "date": "2026-04-01",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260328_1_L2A",
+          "latest_valid_acquired_at": "2026-03-28T08:01:02.934000Z",
+          "image_age_days": 4,
+          "plume_width_fraction": 0.0972,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 190.3,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-01",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 190.3,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-01",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 204.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-03-28 11:01 بتوقيت بغداد (قبل 4 أيام).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 204.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-03-28 11:01 بتوقيت بغداد (قبل 4 أيام).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-02",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260328_1_L2A",
+          "latest_valid_acquired_at": "2026-03-28T08:01:02.934000Z",
+          "image_age_days": 5,
+          "plume_width_fraction": 0.0972,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 186.2,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-02",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 186.2,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-02",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 204.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-03-28 11:01 بتوقيت بغداد (قبل 5 أيام).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 204.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-03-28 11:01 بتوقيت بغداد (قبل 5 أيام).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-03",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260328_1_L2A",
+          "latest_valid_acquired_at": "2026-03-28T08:01:02.934000Z",
+          "image_age_days": 6,
+          "plume_width_fraction": 0.0972,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 187.3,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-03",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 187.3,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-03",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 204.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-03-28 11:01 بتوقيت بغداد (قبل 6 أيام).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 204.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-03-28 11:01 بتوقيت بغداد (قبل 6 أيام).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-04",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2A_38SMB_20260404_0_L2A",
+            "acquired_at": "2026-04-04T07:51:05.608000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 1.0,
+            "is_anomalous": true
+          },
+          "latest_valid_scene_id": "S2A_38SMB_20260404_0_L2A",
+          "latest_valid_acquired_at": "2026-04-04T07:51:05.608000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 1.0,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 187.6,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-04",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 187.6,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-04",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 100% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-04 10:51 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-05 04:21 و 2026-04-05 16:03 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-05 12:57 و 2026-04-06 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-05 20:33 و 2026-04-06 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-06 09:45 و 2026-04-07 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-06 23:33 و 2026-04-08 15:57 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 100% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-04 10:51 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-05 04:21 و 2026-04-05 16:03 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-05 12:57 و 2026-04-06 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-05 20:33 و 2026-04-06 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-06 09:45 و 2026-04-07 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-06 23:33 و 2026-04-08 15:57 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-04T07:51:05.608000Z",
+            "as_of_date": "2026-04-04",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-05T04:21+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-05T16:03+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-05T12:57+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-06T06:21+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-05T20:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-06T19:03+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T09:45+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-07T16:57+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T23:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-08T15:57+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-05",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2C_38SMB_20260405_0_L2A",
+            "acquired_at": "2026-04-05T08:00:41.310000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 0.9333,
+            "is_anomalous": true
+          },
+          "latest_valid_scene_id": "S2C_38SMB_20260405_0_L2A",
+          "latest_valid_acquired_at": "2026-04-05T08:00:41.310000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 0.9333,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 161.4,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-05",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 161.4,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-05",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-05 11:00 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-06 04:30 و 2026-04-06 16:12 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-06 13:06 و 2026-04-07 06:30 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-06 20:42 و 2026-04-07 19:12 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-07 09:54 و 2026-04-08 17:06 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-07 23:42 و 2026-04-09 16:06 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-05 11:00 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-06 04:30 و 2026-04-06 16:12 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-06 13:06 و 2026-04-07 06:30 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-06 20:42 و 2026-04-07 19:12 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-07 09:54 و 2026-04-08 17:06 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-07 23:42 و 2026-04-09 16:06 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-05T08:00:41.310000Z",
+            "as_of_date": "2026-04-05",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T04:30+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-06T16:12+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T13:06+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-07T06:30+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T20:42+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-07T19:12+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-07T09:54+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-08T17:06+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-07T23:42+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T16:06+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-06",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2C_38SMB_20260405_0_L2A",
+          "latest_valid_acquired_at": "2026-04-05T08:00:41.310000Z",
+          "image_age_days": 1,
+          "plume_width_fraction": 0.9333,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 132.1,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-06",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 132.1,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-06",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-05 11:00 بتوقيت بغداد (قبل يوم واحد).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-06 04:30 و 2026-04-06 16:12 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-06 13:06 و 2026-04-07 06:30 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-06 20:42 و 2026-04-07 19:12 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-07 09:54 و 2026-04-08 17:06 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-07 23:42 و 2026-04-09 16:06 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 93% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-05 11:00 بتوقيت بغداد (قبل يوم واحد).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-06 04:30 و 2026-04-06 16:12 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-06 13:06 و 2026-04-07 06:30 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-06 20:42 و 2026-04-07 19:12 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-07 09:54 و 2026-04-08 17:06 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-07 23:42 و 2026-04-09 16:06 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-05T08:00:41.310000Z",
+            "as_of_date": "2026-04-06",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T04:30+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-06T16:12+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T13:06+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-07T06:30+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-06T20:42+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-07T19:12+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-07T09:54+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-08T17:06+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-07T23:42+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T16:06+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-07",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2B_38SMB_20260407_1_L2A",
+            "acquired_at": "2026-04-07T07:50:45.039000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 0.7889,
+            "is_anomalous": true
+          },
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 126.7,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-07",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 126.7,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-07",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-08 04:20 و 2026-04-08 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-08 12:56 و 2026-04-09 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-08 20:32 و 2026-04-09 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-08 04:20 و 2026-04-08 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-08 12:56 و 2026-04-09 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-08 20:32 و 2026-04-09 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-07",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T04:20+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-08T16:02+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T12:56+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T06:20+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T20:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T19:02+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T09:44+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-10T16:56+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-11T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-08",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 1,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 88.5,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-08",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 88.5,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-08",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل يوم واحد).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-08 04:20 و 2026-04-08 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-08 12:56 و 2026-04-09 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-08 20:32 و 2026-04-09 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل يوم واحد).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-08 04:20 و 2026-04-08 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-08 12:56 و 2026-04-09 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-08 20:32 و 2026-04-09 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-08",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T04:20+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-08T16:02+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T12:56+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T06:20+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T20:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T19:02+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T09:44+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-10T16:56+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-11T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-09",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 2,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 88.4,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-09",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 88.4,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-09",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل يومين).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-08 12:56 و 2026-04-09 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-08 20:32 و 2026-04-09 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل يومين).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-08 12:56 و 2026-04-09 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-08 20:32 و 2026-04-09 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-09",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 1,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T12:56+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T06:20+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-08T20:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-09T19:02+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T09:44+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-10T16:56+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-11T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-10",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 3,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 80.3,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-10",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 80.3,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-10",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 3 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 3 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-09 09:44 و 2026-04-10 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-10",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 3,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T09:44+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-10T16:56+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-11T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-11",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 4,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 65.7,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-11",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 65.7,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-11",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 4 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 4 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-09 23:32 و 2026-04-11 15:56 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-11",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 4,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-09T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-11T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-12",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_with_rejected_scene",
+          "same_day_scene": {
+            "scene_id": "S2C_38SMB_20260412_0_L2A",
+            "acquired_at": "2026-04-12T07:50:44.330000Z",
+            "valid": false,
+            "reject_reason": "SKIP_CLOUD_SCL",
+            "reject_reason_ar": "غيوم تغطي ممر النهر",
+            "plume_width_fraction": null,
+            "is_anomalous": false
+          },
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 5,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 38.1,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-12",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 38.1,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-12",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "LATEST_SCENE_REJECTED:SKIP_CLOUD_SCL",
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم). ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 5 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم). ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 5 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-12",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 5,
+            "all_expired": true,
+            "expired_notice_ar": "انتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": []
+          }
+        },
+        {
+          "date": "2026-04-13",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260407_1_L2A",
+          "latest_valid_acquired_at": "2026-04-07T07:50:45.039000Z",
+          "image_age_days": 6,
+          "plume_width_fraction": 0.7889,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 21.2,
+          "rain_peak_17d_in_prior_14d_mm": 204.3,
+          "rain_status": {
+            "as_of_date": "2026-04-13",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 21.2,
+            "peak_17d_in_prior_14d_mm": 204.3,
+            "latest_rain_date": "2026-04-13",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "LATEST_SCENE_REJECTED:SKIP_CLOUD_SCL",
+            "CHECK_NOW_ANOMALOUS_AND_WIDE",
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم). ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 6 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 79% من عرض النهر. كما تترافق الحالة مع أمطار مرتفعة في حوض حمرين (ذروة تراكم 17 يوماً بلغت 204.3 ملم). ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-07 10:50 بتوقيت بغداد (قبل 6 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-07T07:50:45.039000Z",
+            "as_of_date": "2026-04-13",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 5,
+            "all_expired": true,
+            "expired_notice_ar": "انتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": []
+          }
+        },
+        {
+          "date": "2026-04-14",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2A_38SMB_20260414_0_L2A",
+            "acquired_at": "2026-04-14T07:51:05.681000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 0.4626,
+            "is_anomalous": false
+          },
+          "latest_valid_scene_id": "S2A_38SMB_20260414_0_L2A",
+          "latest_valid_acquired_at": "2026-04-14T07:51:05.681000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 0.4626,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 16.4,
+          "rain_peak_17d_in_prior_14d_mm": 190.3,
+          "rain_status": {
+            "as_of_date": "2026-04-14",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 16.4,
+            "peak_17d_in_prior_14d_mm": 190.3,
+            "latest_rain_date": "2026-04-14",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 190.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-14 10:51 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 190.3 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-14 10:51 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-15",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260414_0_L2A",
+          "latest_valid_acquired_at": "2026-04-14T07:51:05.681000Z",
+          "image_age_days": 1,
+          "plume_width_fraction": 0.4626,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 15.7,
+          "rain_peak_17d_in_prior_14d_mm": 187.6,
+          "rain_status": {
+            "as_of_date": "2026-04-15",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 15.7,
+            "peak_17d_in_prior_14d_mm": 187.6,
+            "latest_rain_date": "2026-04-15",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 187.6 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-14 10:51 بتوقيت بغداد (قبل يوم واحد).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 187.6 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-14 10:51 بتوقيت بغداد (قبل يوم واحد).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-16",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260414_0_L2A",
+          "latest_valid_acquired_at": "2026-04-14T07:51:05.681000Z",
+          "image_age_days": 2,
+          "plume_width_fraction": 0.4626,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 12.5,
+          "rain_peak_17d_in_prior_14d_mm": 187.6,
+          "rain_status": {
+            "as_of_date": "2026-04-16",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 12.5,
+            "peak_17d_in_prior_14d_mm": 187.6,
+            "latest_rain_date": "2026-04-16",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 187.6 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-14 10:51 بتوقيت بغداد (قبل يومين).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 187.6 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-14 10:51 بتوقيت بغداد (قبل يومين).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-17",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2B_38SMB_20260417_0_L2A",
+            "acquired_at": "2026-04-17T07:50:43.475000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 0.3137,
+            "is_anomalous": false
+          },
+          "latest_valid_scene_id": "S2B_38SMB_20260417_0_L2A",
+          "latest_valid_acquired_at": "2026-04-17T07:50:43.475000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 0.3137,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 12.2,
+          "rain_peak_17d_in_prior_14d_mm": 187.6,
+          "rain_status": {
+            "as_of_date": "2026-04-17",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 12.2,
+            "peak_17d_in_prior_14d_mm": 187.6,
+            "latest_rain_date": "2026-04-17",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 187.6 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 187.6 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-18",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260417_0_L2A",
+          "latest_valid_acquired_at": "2026-04-17T07:50:43.475000Z",
+          "image_age_days": 1,
+          "plume_width_fraction": 0.3137,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 24.6,
+          "rain_peak_17d_in_prior_14d_mm": 161.4,
+          "rain_status": {
+            "as_of_date": "2026-04-18",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 24.6,
+            "peak_17d_in_prior_14d_mm": 161.4,
+            "latest_rain_date": "2026-04-18",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 161.4 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل يوم واحد).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 161.4 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل يوم واحد).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-19",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260417_0_L2A",
+          "latest_valid_acquired_at": "2026-04-17T07:50:43.475000Z",
+          "image_age_days": 2,
+          "plume_width_fraction": 0.3137,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 32.3,
+          "rain_peak_17d_in_prior_14d_mm": 132.1,
+          "rain_status": {
+            "as_of_date": "2026-04-19",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 32.3,
+            "peak_17d_in_prior_14d_mm": 132.1,
+            "latest_rain_date": "2026-04-19",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 132.1 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل يومين).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 132.1 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل يومين).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-20",
+          "state": "WATCH",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260417_0_L2A",
+          "latest_valid_acquired_at": "2026-04-17T07:50:43.475000Z",
+          "image_age_days": 3,
+          "plume_width_fraction": 0.3137,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": true,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 34.1,
+          "rain_peak_17d_in_prior_14d_mm": 126.7,
+          "rain_status": {
+            "as_of_date": "2026-04-20",
+            "is_active": true,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 34.1,
+            "peak_17d_in_prior_14d_mm": 126.7,
+            "latest_rain_date": "2026-04-20",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "RAIN_FLAG_ACTIVE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "WATCH",
+            "title_ar": "حالة ترقّب (أمطار مرتفعة في حوض حمرين)",
+            "reason_ar": "تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 126.7 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل 3 أيام).",
+            "field_check_ar": "يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: حالة ترقّب (أمطار مرتفعة في حوض حمرين)\n\nالسبب: تجاوز مجموع أمطار حوض حمرين خلال 17 يوماً عتبة المراقبة (الذروة خلال آخر 14 يوماً: 126.7 ملم)، مما يرفع احتمال تغيّر نوعية المياه الواردة من ديالى عند زيادة التصريف.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل 3 أيام).\n\nالفحص الميداني المقترح: يُنصح بزيادة المراقبة الميدانية خلال الأيام القادمة: افحص تغيّر لون أو عكارة المياه قرب الأقفاص، جهّز التهوية الاحتياطية، وتابع التحديثات المحلية لتصريف حمرين وديالى.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-21",
+          "state": "NORMAL",
+          "is_safe_claim": false,
+          "non_safety_note_ar": "هذا لا يعني أن الماء آمن.",
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2B_38SMB_20260417_0_L2A",
+          "latest_valid_acquired_at": "2026-04-17T07:50:43.475000Z",
+          "image_age_days": 4,
+          "plume_width_fraction": 0.3137,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": false,
+          "is_wide": false,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 43.4,
+          "rain_peak_17d_in_prior_14d_mm": 88.5,
+          "rain_status": {
+            "as_of_date": "2026-04-21",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 43.4,
+            "peak_17d_in_prior_14d_mm": 88.5,
+            "latest_rain_date": "2026-04-21",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "NORMAL_FRESH_IMAGE_NO_TRIGGER"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "NORMAL",
+            "title_ar": "وضع اعتيادي (مؤشر بصري ومطري)",
+            "reason_ar": "آخر صورة فضائية صالحة لم تُظهر بقعة داكنة واسعة تعبر معظم النهر، وأمطار حوض حمرين دون عتبة الترقّب.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل 4 أيام).",
+            "field_check_ar": "المتابعة اليومية المعتادة للأقفاص: راقب لون المياه ورائحتها وسلوك الأسماك عند السطح، وتأكد من جاهزية مضخات التهوية.",
+            "eta_summary_ar": null,
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: وضع اعتيادي (مؤشر بصري ومطري)\n\nالسبب: آخر صورة فضائية صالحة لم تُظهر بقعة داكنة واسعة تعبر معظم النهر، وأمطار حوض حمرين دون عتبة الترقّب.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-17 10:50 بتوقيت بغداد (قبل 4 أيام).\n\nالفحص الميداني المقترح: المتابعة اليومية المعتادة للأقفاص: راقب لون المياه ورائحتها وسلوك الأسماك عند السطح، وتأكد من جاهزية مضخات التهوية.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": null
+        },
+        {
+          "date": "2026-04-22",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2C_38SMB_20260422_0_L2A",
+            "acquired_at": "2026-04-22T07:50:46.590000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 0.5729,
+            "is_anomalous": true
+          },
+          "latest_valid_scene_id": "S2C_38SMB_20260422_0_L2A",
+          "latest_valid_acquired_at": "2026-04-22T07:50:46.590000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 0.5729,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 43.3,
+          "rain_peak_17d_in_prior_14d_mm": 88.4,
+          "rain_status": {
+            "as_of_date": "2026-04-22",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 43.3,
+            "peak_17d_in_prior_14d_mm": 88.4,
+            "latest_rain_date": "2026-04-22",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 57% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-22 10:50 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-23 04:20 و 2026-04-23 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-23 12:56 و 2026-04-24 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-23 20:32 و 2026-04-24 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-24 09:44 و 2026-04-25 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-24 23:32 و 2026-04-26 15:56 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 57% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-22 10:50 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-23 04:20 و 2026-04-23 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-23 12:56 و 2026-04-24 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-23 20:32 و 2026-04-24 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-24 09:44 و 2026-04-25 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-24 23:32 و 2026-04-26 15:56 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-22T07:50:46.590000Z",
+            "as_of_date": "2026-04-22",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-23T04:20+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-23T16:02+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-23T12:56+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-24T06:20+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-23T20:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-24T19:02+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-24T09:44+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-25T16:56+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-24T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-23",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2C_38SMB_20260422_0_L2A",
+          "latest_valid_acquired_at": "2026-04-22T07:50:46.590000Z",
+          "image_age_days": 1,
+          "plume_width_fraction": 0.5729,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 43.3,
+          "rain_peak_17d_in_prior_14d_mm": 80.3,
+          "rain_status": {
+            "as_of_date": "2026-04-23",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 43.3,
+            "peak_17d_in_prior_14d_mm": 80.3,
+            "latest_rain_date": "2026-04-23",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 57% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-22 10:50 بتوقيت بغداد (قبل يوم واحد).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-23 04:20 و 2026-04-23 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-23 12:56 و 2026-04-24 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-23 20:32 و 2026-04-24 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-24 09:44 و 2026-04-25 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-24 23:32 و 2026-04-26 15:56 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 57% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-22 10:50 بتوقيت بغداد (قبل يوم واحد).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-23 04:20 و 2026-04-23 16:02 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-23 12:56 و 2026-04-24 06:20 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-23 20:32 و 2026-04-24 19:02 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-24 09:44 و 2026-04-25 16:56 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-24 23:32 و 2026-04-26 15:56 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-22T07:50:46.590000Z",
+            "as_of_date": "2026-04-23",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-23T04:20+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-23T16:02+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-23T12:56+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-24T06:20+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-23T20:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-24T19:02+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-24T09:44+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-25T16:56+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-24T23:32+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T15:56+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-24",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": true,
+          "is_carried_state": false,
+          "day_observation_kind": "new_valid_scene",
+          "same_day_scene": {
+            "scene_id": "S2A_38SMB_20260424_0_L2A",
+            "acquired_at": "2026-04-24T07:51:02.631000Z",
+            "valid": true,
+            "reject_reason": null,
+            "reject_reason_ar": null,
+            "plume_width_fraction": 0.5778,
+            "is_anomalous": true
+          },
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 0,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 42.2,
+          "rain_peak_17d_in_prior_14d_mm": 65.7,
+          "rain_status": {
+            "as_of_date": "2026-04-24",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 42.2,
+            "peak_17d_in_prior_14d_mm": 65.7,
+            "latest_rain_date": "2026-04-24",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (اليوم).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-25 04:21 و 2026-04-25 16:03 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-25 12:57 و 2026-04-26 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-25 20:33 و 2026-04-26 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (اليوم).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-25 04:21 و 2026-04-25 16:03 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-25 12:57 و 2026-04-26 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-25 20:33 و 2026-04-26 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-24",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T04:21+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-25T16:03+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T12:57+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T06:21+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T20:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T19:03+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T09:45+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-27T16:57+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T23:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-28T15:57+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-25",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 1,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 42.2,
+          "rain_peak_17d_in_prior_14d_mm": 43.4,
+          "rain_status": {
+            "as_of_date": "2026-04-25",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 42.2,
+            "peak_17d_in_prior_14d_mm": 43.4,
+            "latest_rain_date": "2026-04-25",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل يوم واحد).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-25 04:21 و 2026-04-25 16:03 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-25 12:57 و 2026-04-26 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-25 20:33 و 2026-04-26 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل يوم واحد).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الصويرة: من 17.5 إلى 29.2 ساعة (تقديرياً بين 2026-04-25 04:21 و 2026-04-25 16:03 بتوقيت بغداد)\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-25 12:57 و 2026-04-26 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-25 20:33 و 2026-04-26 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-25",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 0,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Suwaira",
+                "station_ar": "الصويرة",
+                "min_hours": 17.5,
+                "max_hours": 29.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T04:21+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-25T16:03+03:00"
+              },
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T12:57+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T06:21+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T20:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T19:03+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T09:45+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-27T16:57+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T23:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-28T15:57+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-26",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 2,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 42.6,
+          "rain_peak_17d_in_prior_14d_mm": 43.4,
+          "rain_status": {
+            "as_of_date": "2026-04-26",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 42.6,
+            "peak_17d_in_prior_14d_mm": 43.4,
+            "latest_rain_date": "2026-04-26",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل يومين).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-25 12:57 و 2026-04-26 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-25 20:33 و 2026-04-26 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل يومين).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• العزيزية: من 26.1 إلى 43.5 ساعة (تقديرياً بين 2026-04-25 12:57 و 2026-04-26 06:21 بتوقيت بغداد)\n• الزبيدية: من 33.7 إلى 56.2 ساعة (تقديرياً بين 2026-04-25 20:33 و 2026-04-26 19:03 بتوقيت بغداد)\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-26",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 1,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Aziziyah",
+                "station_ar": "العزيزية",
+                "min_hours": 26.1,
+                "max_hours": 43.5,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T12:57+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T06:21+03:00"
+              },
+              {
+                "station_en": "Zubaydiyah",
+                "station_ar": "الزبيدية",
+                "min_hours": 33.7,
+                "max_hours": 56.2,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-25T20:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-26T19:03+03:00"
+              },
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T09:45+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-27T16:57+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T23:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-28T15:57+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-27",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 3,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 49.0,
+          "rain_peak_17d_in_prior_14d_mm": 49.0,
+          "rain_status": {
+            "as_of_date": "2026-04-27",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 49.0,
+            "peak_17d_in_prior_14d_mm": 49.0,
+            "latest_rain_date": "2026-04-27",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 3 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 3 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• النعمانية: من 46.9 إلى 78.1 ساعة (تقديرياً بين 2026-04-26 09:45 و 2026-04-27 16:57 بتوقيت بغداد)\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-27",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 3,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Numaniyah",
+                "station_ar": "النعمانية",
+                "min_hours": 46.9,
+                "max_hours": 78.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T09:45+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-27T16:57+03:00"
+              },
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T23:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-28T15:57+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-28",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 4,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 44.4,
+          "rain_peak_17d_in_prior_14d_mm": 49.0,
+          "rain_status": {
+            "as_of_date": "2026-04-28",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 44.4,
+            "peak_17d_in_prior_14d_mm": 49.0,
+            "latest_rain_date": "2026-04-28",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 4 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 4 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nأوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.\n• الكوت: من 60.7 إلى 101.1 ساعة (تقديرياً بين 2026-04-26 23:33 و 2026-04-28 15:57 بتوقيت بغداد)\nملاحظة: تم استبعاد المحطات التي انتهى نطاق وصولها التقديري قبل تاريخ هذا التقييم (وهذا لا يعني أن النهر آمن).\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-28",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 4,
+            "all_expired": false,
+            "expired_notice_ar": null,
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": [
+              {
+                "station_en": "Kut",
+                "station_ar": "الكوت",
+                "min_hours": 60.7,
+                "max_hours": 101.1,
+                "is_approximate": true,
+                "is_calibrated": false,
+                "estimated_arrival_start_baghdad": "2026-04-26T23:33+03:00",
+                "estimated_arrival_end_baghdad": "2026-04-28T15:57+03:00"
+              }
+            ]
+          }
+        },
+        {
+          "date": "2026-04-29",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_no_overpass",
+          "same_day_scene": null,
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 5,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 40.8,
+          "rain_peak_17d_in_prior_14d_mm": 49.0,
+          "rain_status": {
+            "as_of_date": "2026-04-29",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 40.8,
+            "peak_17d_in_prior_14d_mm": 49.0,
+            "latest_rain_date": "2026-04-29",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 5 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر.\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 5 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-29",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 5,
+            "all_expired": true,
+            "expired_notice_ar": "انتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": []
+          }
+        },
+        {
+          "date": "2026-04-30",
+          "state": "CHECK_NOW",
+          "is_safe_claim": false,
+          "non_safety_note_ar": null,
+          "is_stale": false,
+          "is_new_valid_image": false,
+          "is_carried_state": true,
+          "day_observation_kind": "carried_with_rejected_scene",
+          "same_day_scene": {
+            "scene_id": "S2B_38SMB_20260430_0_L2A",
+            "acquired_at": "2026-04-30T08:00:38.815000Z",
+            "valid": false,
+            "reject_reason": "SKIP_GLINT_ASYMMETRIC",
+            "reject_reason_ar": "انعكاس شمس غير متماثل على سطح المياه",
+            "plume_width_fraction": null,
+            "is_anomalous": false
+          },
+          "latest_valid_scene_id": "S2A_38SMB_20260424_0_L2A",
+          "latest_valid_acquired_at": "2026-04-24T07:51:02.631000Z",
+          "image_age_days": 6,
+          "plume_width_fraction": 0.5778,
+          "plume_width_threshold": 0.5,
+          "is_anomalous": true,
+          "is_wide": true,
+          "rain_flag_active": false,
+          "rain_data_available": true,
+          "rain_sum_17d_mm": 40.2,
+          "rain_peak_17d_in_prior_14d_mm": 49.0,
+          "rain_status": {
+            "as_of_date": "2026-04-30",
+            "is_active": false,
+            "data_available": true,
+            "data_unavailable_reason": null,
+            "threshold_mm": 100.0,
+            "rolling_window_days": 17,
+            "lookback_days": 14,
+            "rain_sum_17d_mm": 40.2,
+            "peak_17d_in_prior_14d_mm": 49.0,
+            "latest_rain_date": "2026-04-30",
+            "rain_age_days": 0,
+            "valid_days_in_span": 30,
+            "span_days": 30,
+            "valid_days_in_rolling_window": 17,
+            "missing_days_in_window": 0
+          },
+          "reasons": [
+            "LATEST_SCENE_REJECTED:SKIP_GLINT_ASYMMETRIC",
+            "CHECK_NOW_ANOMALOUS_AND_WIDE"
+          ],
+          "advisory_heading_ar": "الإرشاد الموجه للمربي",
+          "advisory": {
+            "state": "CHECK_NOW",
+            "title_ar": "فحص ميداني فوري (تغيّر بصري واسع في النهر)",
+            "reason_ar": "رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر. ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).",
+            "last_valid_image_ar": "تاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 6 أيام).",
+            "field_check_ar": "افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.",
+            "eta_summary_ar": "نطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_ar": "تنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه.",
+            "message_ar": "الحالة: فحص ميداني فوري (تغيّر بصري واسع في النهر)\n\nالسبب: رصدت الصورة الفضائية اسوداداً وعكارة غير معتادة أسفل مصب ديالى بعرض يقارب 58% من عرض النهر. ملاحظة تقنية: تم استبعاد أحدث مرور للقمر الاصطناعي لعدم صلاحية الصورة بصرياً (غيوم أو ظلال أو انعكاس شمس قوي).\n\nتاريخ آخر صورة فضائية صالحة: 2026-04-24 10:51 بتوقيت بغداد (قبل 6 أيام).\n\nالفحص الميداني المقترح: افحص المياه ميدانياً فوراً قرب أقفاصك (اللون، الرائحة، العكارة السطحية، وسلوك الأسماك)، جهّز التهوية أو إجراءات الحماية المعتادة، وتواصل مع الجهات المحلية المختصة لفحص المياه.\n\nنطاقات زمن الوصول التقريبية (تقديرية وغير معايرة):\nانتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.\n\nتنبيه مهم: هذا المؤشر يعتمد على صور الأقمار الاصطناعية وبيانات الأمطار فقط؛ لا يتنبأ بنفوق الأسماك، ولا يقيس السمية أو الأكسجين، ولا يغني عن الفحص المختبري للمياه."
+          },
+          "eta": {
+            "is_approximate": true,
+            "is_calibrated": false,
+            "reference_utc": "2026-04-24T07:51:02.631000Z",
+            "as_of_date": "2026-04-30",
+            "display_timezone": "Asia/Baghdad",
+            "expired_count": 5,
+            "all_expired": true,
+            "expired_notice_ar": "انتهت نطاقات زمن الوصول التقديرية المحسوبة من هذه الصورة الفضائية قبل تاريخ هذا التقييم، وهذا لا يعني أن النهر آمن؛ يُرجى الاعتماد على الفحص الميداني.",
+            "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+            "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+            "stations": []
+          }
+        }
+      ]
+    },
+    "eta_hours_only": {
+      "is_approximate": true,
+      "is_calibrated": false,
+      "reference_utc": null,
+      "as_of_date": null,
+      "display_timezone": "Asia/Baghdad",
+      "expired_count": 0,
+      "all_expired": false,
+      "expired_notice_ar": null,
+      "disclaimer_en": "Approximate, uncalibrated travel-time estimates from the Diyala-Tigris confluence; actual arrival times vary with Tigris discharge, water level, and local flow.",
+      "disclaimer_ar": "أوقات الوصول التالية تقديرية وغير معايرة ميدانياً من مصب ديالى في دجلة، وتختلف فعلياً حسب تصريف النهر ومنسوب المياه.",
+      "stations": [
+        {
+          "station_en": "Suwaira",
+          "station_ar": "الصويرة",
+          "min_hours": 17.5,
+          "max_hours": 29.2,
+          "is_approximate": true,
+          "is_calibrated": false,
+          "estimated_arrival_start_baghdad": null,
+          "estimated_arrival_end_baghdad": null
+        },
+        {
+          "station_en": "Aziziyah",
+          "station_ar": "العزيزية",
+          "min_hours": 26.1,
+          "max_hours": 43.5,
+          "is_approximate": true,
+          "is_calibrated": false,
+          "estimated_arrival_start_baghdad": null,
+          "estimated_arrival_end_baghdad": null
+        },
+        {
+          "station_en": "Zubaydiyah",
+          "station_ar": "الزبيدية",
+          "min_hours": 33.7,
+          "max_hours": 56.2,
+          "is_approximate": true,
+          "is_calibrated": false,
+          "estimated_arrival_start_baghdad": null,
+          "estimated_arrival_end_baghdad": null
+        },
+        {
+          "station_en": "Numaniyah",
+          "station_ar": "النعمانية",
+          "min_hours": 46.9,
+          "max_hours": 78.1,
+          "is_approximate": true,
+          "is_calibrated": false,
+          "estimated_arrival_start_baghdad": null,
+          "estimated_arrival_end_baghdad": null
+        },
+        {
+          "station_en": "Kut",
+          "station_ar": "الكوت",
+          "min_hours": 60.7,
+          "max_hours": 101.1,
+          "is_approximate": true,
+          "is_calibrated": false,
+          "estimated_arrival_start_baghdad": null,
+          "estimated_arrival_end_baghdad": null
+        }
+      ]
+    },
+    "error_404_not_found": {
+      "error_code": "OBSERVATION_NOT_FOUND",
+      "detail": "Observation 'NONEXISTENT_SCENE' not found.",
+      "message_ar": "المشهد الفضائي المطلوب غير موجود في السجل."
+    },
+    "error_422_invalid_range": {
+      "error_code": "INVALID_DATE_RANGE",
+      "detail": "`from` date must be less than or equal to `to` date.",
+      "message_ar": "تاريخ البداية يجب أن يكون أقدم من أو مساوياً لتاريخ النهاية."
+    }
+  }
+}

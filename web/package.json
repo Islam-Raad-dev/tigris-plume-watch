@@ -11,7 +11,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:api-types": "openapi-typescript ../docs/openapi.json -o src/api/openapi.generated.ts"
+    "gen:api-types": "openapi-typescript ../docs/openapi.json -o src/api/openapi.generated.ts",
+    "check:api-types": "node -e \"const {execFileSync}=require('node:child_process'); const fs=require('node:fs'); const expected=fs.readFileSync('src/api/openapi.generated.ts','utf8'); const actual=execFileSync(process.platform==='win32'?'npx.cmd':'npx',['openapi-typescript','../docs/openapi.json'],{encoding:'utf8'}); if(expected!==actual){console.error('src/api/openapi.generated.ts is out of sync with ../docs/openapi.json. Run: npm run gen:api-types'); process.exit(1);} console.log('OpenAPI TypeScript types are in sync with ../docs/openapi.json');\""
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
