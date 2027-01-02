@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F1.2 | Status: IN PROGRESS
-- Last done step: Completed `F1.1` scaffold in `web/` (React 19 + Vite 6 + strict TS + React Router 7 + Leaflet 1.9 + self-hosted `@fontsource/ibm-plex-sans-arabic` + ESLint + Vitest 4 + jsdom 29 + `openapi-typescript`), added `web-lint-and-test` CI job in `.github/workflows/ci.yml`, updated `.gitignore`, recorded `ADR-024` dependency licences, and verified `npm audit` (`0` vulnerabilities), `lint`, `typecheck`, `test` (`1/1`), `build`, and backend `ruff`.
-- Next exact step (with command): Implement `F1.2` (`design/DESIGN.md` CSS custom properties, self-hosted `IBM Plex Sans Arabic`, RTL shell, desktop right-rail & mobile collapsible nav covering `FE-10`, routes, `404` page covering `FE-12`, and unit tests), then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
-- Uncommitted or running: Staging and committing `F1.1` before starting `F1.2`.
+- Task: F1.3 | Status: IN PROGRESS
+- Last done step: Completed `F1.2` (CSS tokens from `design/DESIGN.md`, self-hosted `@fontsource/ibm-plex-sans-arabic` Arabic+Latin subsets `400–700`, flat RTL shell with desktop right rail and mobile collapsible menu covering `FE-10`, inline accessible SVGs, React Router routes, and Arabic `404` page covering `FE-12`); visually inspected `390px` and `1440px` headless Chrome screenshots and fixed nav wrap, `404` pill width, and `.ltr-inline` wrapping.
+- Next exact step (with command): Implement `F1.3` (generate TypeScript types from `docs/openapi.json` + schema drift test, zero-custom-header typed API client with `Q-03` inclusive `to` + `scene_id` deduplication, `useApiResource` loading/slow-wake/error/retry hook, `OfflineBanner` without service worker caching, real fixtures copied from local `uvicorn` on `data/tpw.db`, and contract tests), then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
+- Uncommitted or running: Staging and committing `F1.2` before starting `F1.3`.
 - Waiting on owner: None.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -12,9 +12,9 @@
 | F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
 | F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
 | Mono | DONE | 2027-01-02 | `9f6bad8` | Monorepo restructure (`PR #15`, merged `d2170a6`) |
-| F1.1 | DONE | 2027-01-02 | `pending` | F1 |
-| F1.2 | IN PROGRESS | 2027-01-02 | - | F1 |
-| F1.3 | TODO | - | - | F1 |
+| F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 |
+| F1.2 | DONE | 2027-01-02 | `pending` | F1 |
+| F1.3 | IN PROGRESS | 2027-01-02 | - | F1 |
 | F1.4 | TODO | - | - | F1 |
 | F2.1 | TODO | - | - | F2 |
 | F2.2 | TODO | - | - | F2 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F1.2 Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
+- Done: Implemented `design/DESIGN.md` `:root` CSS custom properties (`tokens.css`), flat border-separated RTL layout (`global.css`, zero shadows/gradients/cards, `prefers-reduced-motion`, `focus-visible`), self-hosted `@fontsource/ibm-plex-sans-arabic` (`arabic`+`latin` `400–700`, zero external CDN), inline accessible SVGs (`Icon.tsx`), desktop right-rail + mobile collapsible menu (`AppShell.tsx`, `FE-10` with `Escape` & route-change dismissal), React Router routes, Arabic `404` page (`FE-12`), and navigation/404 unit tests.
+- Files: `web/src/styles/{tokens,global}.css`, `web/src/components/{Icon,AppShell}.tsx`, `web/src/pages/{Home,Evidence,Replay,Eta,About,NotFound}Page.tsx`, `web/src/{App,main}.tsx`, `web/src/__tests__/{app.smoke,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `2 passed (2)`, `6 passed (6)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` files, `0` external CDN strings); headless Chrome screenshots at `390px` & `1440px` inspected visually.
+- Problems / open: Visual inspection caught desktop rail link `إعادة نيسان 2026` wrapping, `404` code badge stretching full width, and `.ltr-inline` breaking `10 m` across lines -> widened rail to `208px`, added `align-self: flex-start` and `white-space: nowrap`, and re-verified build/tests cleanly. Proceeding to `F1.3`.
+
 ### F1.1 Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
 - Done: Synced `develop` to `origin/main` (`d2170a6`, `PR #15` merged); scaffolded `web/` (React 19, Vite 6, strict TypeScript 5.9, React Router 7, Leaflet 1.9, self-hosted `@fontsource/ibm-plex-sans-arabic`, ESLint 9, Vitest 4, `jsdom` 29, Testing Library, `openapi-typescript`), configured Vite `/api` dev/preview proxy, `web/.env.example`, `.gitignore`, separate `web-lint-and-test` CI job in `.github/workflows/ci.yml` (backend Python jobs untouched), and recorded `ADR-024` dependency licences.
 - Files: `web/{package.json,package-lock.json,tsconfig*.json,vite.config.ts,eslint.config.js,.env.example,index.html,src/*}`, `.github/workflows/ci.yml`, `.gitignore`, `docs/{FRONTEND_TASKS,decisions,journal}.md`, `progress.md`

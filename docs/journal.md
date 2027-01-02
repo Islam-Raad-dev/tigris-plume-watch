@@ -1046,3 +1046,17 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** GitHub Actions CI green status for the new `web-lint-and-test` job will be verified on remote after pushing Phase F1 PR (`PR #16`); local execution of every CI step passed.
 - **Plain Arabic sentence (for a non-specialist):** أنشأنا الهيكل الأساسي لموقع الويب داخل مجلد منفصل مع أدوات الفحص والاختبار والبناء ووظيفة فحص تلقائي خاصة به دون تعديل أي ملف في النظام الخلفي، ووثّقنا تراخيص جميع الحزم المستخدمة مع خلوها من الثغرات الأمنية.
+
+---
+
+### F1.2 — Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
+- **What was done:**
+  - Defined every `design/DESIGN.md` color, typography, `8px` spacing, radius, and `120ms` motion token (with `prefers-reduced-motion: reduce`) as CSS custom properties in `web/src/styles/tokens.css`, paired with flat border-separated RTL styles in `web/src/styles/global.css` (zero gradients, zero drop shadows, zero decorative cards, visible `2px solid #0B4F5C` `:focus-visible` outline).
+  - Self-hosted `IBM Plex Sans Arabic` (`arabic` and `latin` subsets, weights `400`, `500`, `600`, `700` via `@fontsource/ibm-plex-sans-arabic` with clean Arabic system fallback, `0` external CDN requests) and replaced Stitch external Material Symbols fonts with crisp inline accessible SVGs (`web/src/components/Icon.tsx`).
+  - Built `web/src/components/AppShell.tsx` (skip link to `#main-content`, desktop right-side navigation rail, mobile `< 1024px` top bar and collapsible `#mobile-menu` with `>= 44px` touch targets, `aria-expanded`, `Escape` dismissal restoring button focus, and automatic close on route change covering `FE-10`), React Router routes (`/`, `/evidence`, `/evidence/:sceneId`, `/replay`, `/eta`, `/about`, `*`), and the Arabic `404` page (`web/src/pages/NotFoundPage.tsx`, `FE-12`).
+  - Added unit tests (`web/src/__tests__/navigation.test.tsx`, `web/src/__tests__/app.smoke.test.tsx`) and inspected rendered headless Chrome screenshots of Home and `404` at `390px` and `1440px`.
+- **Problems & errors (and how solved):**
+  - Visual inspection of the initial `1440px` and `390px` screenshots caught three minor polish issues: `إعادة نيسان 2026` wrapped onto two lines inside the `192px` desktop rail, the `خطأ 404` pill stretched across the flex-column header width, and `10 m` broke across a line wrap -> adjusted desktop rail width to `208px` with `white-space: nowrap` on nav links, added `align-self: flex-start` to `.not-found-code`, and added `white-space: nowrap` to `.ltr-inline`, then re-ran lint, typecheck, tests, and production build cleanly.
+- **Anomalies / unusual findings:**
+  - Importing only `arabic-{400..700}.css` and `latin-{400..700}.css` from `@fontsource/ibm-plex-sans-arabic` kept the self-hosted font payload to `8` `.woff2` files (`18.6–41.5 kB` each) without bundling unused Cyrillic or extended-Latin subsets.
+- **Decisions & reasons:** None new beyond `ADR-022`/`ADR-023` (implemented locked plain CSS custom properties, self-hosted `IBM Plex Sans Arabic`, inline SVGs, and `FE-10`/`FE-12` layout rules directly).
