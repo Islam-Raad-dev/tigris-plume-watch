@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tigris-plume-watch"
+version = "0.1.0"
+description = "Software-only monitoring of pollution plumes at the Diyala-Tigris confluence for water and environment specialists."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Islam Raad Fathi" }]
+dependencies = [
+    "alembic==1.20.1",           # MIT
+    "certifi==2026.11.20",       # MPL-2.0
+    "fastapi==0.168.5",          # MIT
+    "httpx==0.29.0",             # BSD-3-Clause
+    "numpy==2.4.6",              # BSD-3-Clause
+    "pandas==3.1.2",             # BSD-3-Clause
+    "pg8000==1.31.8",            # BSD-3-Clause
+    "pillow==13.0.0",            # MIT-CMU
+    "pydantic==2.14.4",          # MIT
+    "pydantic-settings==2.16.4", # MIT
+    "pyproj==3.7.2",             # MIT
+    "rasterio==1.4.4",           # BSD-3-Clause
+    "scikit-learn==1.9.1",       # BSD-3-Clause
+    "sqlalchemy==2.1.10",        # MIT
+    "uvicorn==0.58.0",           # BSD-3-Clause
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",             # MIT
+    "ruff==0.17.8",              # MIT
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tpw"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tpw"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
