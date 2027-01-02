@@ -1114,3 +1114,20 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Problems & errors (and how solved):** None.
 - **Anomalies / unusual findings:** None.
 - **Decisions & reasons:** None new beyond `ADR-014` and `ADR-015 #5`.
+
+---
+
+### F2.3 — Interactive Leaflet River Map, Failure State, All-State Screenshots, & Phase F2 PR (`PR #17`) (2027-01-02)
+- **What was done:**
+  - Built `web/src/components/RiverMap.tsx` using Leaflet (`1.9.4`, `leaflet/dist/leaflet.css` bundled in `web/src/main.tsx`) over backend native 10 m true-color Sentinel-2 PNG previews (`GET /api/v1/observations/{scene_id}/preview`) positioned with georeferenced `leaflet_bounds` (`EPSG:4326`) and overlaid with static pre-2026 river corridor polygons (`GET /api/v1/geometry/river`, `plume_outline_included: false`).
+  - Enforced every `FRONTEND_PRD.md` §8 and `ADR-015`/`ADR-017` constraint: zero third-party tile layers (`L.tileLayer` never called), zero plume outline, zero rain map layer toggle, lazy preview fetch only for the currently viewed `sceneId` (zero preview requests when `sceneId === null`), visible scene date pill (`<bdi dir="ltr">` Baghdad time), accessible `>= 44px` controls (`+`, `-`, `إعادة الضبط`, `ممر النهر` toggle), full keyboard navigation (`Arrow*` pan, `+`/`-` zoom, `0`/`Home`/`r` reset + `aria-live` announcements), and retryable failure states for preview metadata errors, PNG load errors, unavailable legacy scenes, and geometry errors without breaking the status column.
+  - Added `5` unit tests (`web/src/__tests__/riverMap.test.tsx`) plus network-free stubs in `app.smoke.test.tsx`, `navigation.test.tsx`, and `homeStatus.test.tsx`.
+  - Captured and visually inspected `20` screenshots (`390px` and `1440px` across all `10` states: live local API `STALE`, real April 2026 `CHECK_NOW` active/expired, `WATCH`, `NORMAL`, synthetic `WATCH + STALE` & `NORMAL` rain unavailable, simulated loading/slow-wake, API error, and map preview failure) with explicit data provenance.
+- **Problems & errors (and how solved):**
+  - TypeScript rejected `L.LatLngBoundsTuple` against `@types/leaflet` -> replaced with `L.LatLngBoundsLiteral` (`tsc -b --noEmit` clean).
+  - First round of `1440px` screenshot inspection revealed that taller status columns (`CHECK_NOW` arrival windows, `STALE` notices) stretched the desktop map column past `100vh` and integer `zoomSnap: 1` left wide empty margins around the satellite frame -> made desktop `.home-map-col` `position: sticky; top: 0; height: 100vh` and set `zoomSnap: 0.25, zoomDelta: 0.5` on `L.map`, keeping the full map, toolbar, and legend cleanly framed inside the viewport at `1440px` and filling the frame cleanly with the 10 m satellite imagery.
+  - Initial `loading` screenshot script let Chrome wait out an `8s` sleep and snap the resolved response -> upgraded the scratch capture script to use Chrome DevTools Protocol (`Page.captureScreenshot` with `/api/v1/status` still open in-flight), capturing the real neutral loading skeleton state cleanly.
+- **Anomalies / unusual findings:**
+  - Verified `daily-pipeline.yml` (`T5.4`) status: `2` manual (`workflow_dispatch`) runs on `main` passed (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled run due `2027-01-02 15:17 UTC`).
+  - Zero changes in `backend/` or `docs/openapi.json`; `11` native 10 m previews already precomputed inside local `data/tpw.db` rendered instantaneously locally.
+- **Decisions & reasons:** None new beyond `ADR-015`–`ADR-017` and `ADR-022`–`ADR-024`.

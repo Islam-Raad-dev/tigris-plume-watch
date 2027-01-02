@@ -2,10 +2,9 @@ import { apiClient } from '../api/client';
 import { ErrorPanel, LoadingPanel } from '../components/ApiStatePanels';
 import { HomeArrivalWindows } from '../components/HomeArrivalWindows';
 import { HomeStatusColumn } from '../components/HomeStatusColumn';
-import { Icon } from '../components/Icon';
+import { RiverMap } from '../components/RiverMap';
 import { useApiResource } from '../hooks/useApiResource';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { formatIsoDate } from '../utils/format';
 
 export function HomePage() {
   const isOnline = useOnlineStatus();
@@ -13,9 +12,6 @@ export function HomePage() {
     (signal) => apiClient.getStatus(signal),
     [],
   );
-
-  const sceneDateLabel =
-    data?.latest_valid_acquired_at ? formatIsoDate(data.latest_valid_acquired_at) : null;
 
   return (
     <div className="home-layout">
@@ -48,33 +44,13 @@ export function HomePage() {
         ) : null}
       </section>
 
-      <section aria-label="الخريطة الفضائية" className="home-map-col">
-        <div className="map-placeholder-box">
-          <span className="map-placeholder-icon" aria-hidden="true">
-            <Icon name="satellite" size={24} />
-          </span>
-          <h2 className="section-heading">منطقة الخريطة الفضائية</h2>
-          <p className="muted-text">
-            التقاء نهر ديالى بنهر دجلة — تُضاف الخريطة التفاعلية لصور Sentinel-2 بدقة{' '}
-            <bdi className="ltr-inline" dir="ltr">
-              10 m
-            </bdi>{' '}
-            في المهمة{' '}
-            <bdi className="ltr-inline" dir="ltr">
-              F2.3
-            </bdi>
-            .
-          </p>
-          {sceneDateLabel ? (
-            <p className="muted-text">
-              أحدث مشهد صالح في السجل:{' '}
-              <bdi className="ltr-inline" dir="ltr">
-                {sceneDateLabel}
-              </bdi>
-            </p>
-          ) : null}
-        </div>
-      </section>
+      <RiverMap
+        sceneId={status === 'success' ? (data?.latest_valid_scene_id ?? null) : null}
+        sceneAcquiredAt={status === 'success' ? (data?.latest_valid_acquired_at ?? null) : null}
+        statusLoading={status === 'loading'}
+        statusError={status === 'error'}
+        isStaleScene={status === 'success' ? Boolean(data?.is_stale) : false}
+      />
     </div>
   );
 }

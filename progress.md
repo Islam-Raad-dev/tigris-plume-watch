@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F2.3 | Status: IN PROGRESS
-- Last done step: Completed `F2.2` (pure `resolveHomeArrivalWindows` / `isArrivalStationExpired` + `HomeArrivalWindows` wired into `HomePage` via `HomeStatusColumn`, displaying non-expired downstream arrival windows strictly in `CHECK_NOW`, hiding the list with backend `expired_notice_ar` once expired, and proving zero arrival windows in `WATCH`/`NORMAL`/`STALE` via `homeArrivalWindows.test.tsx`).
-- Next exact step (with command): Implement `F2.3` (interactive Leaflet `RiverMap` component over backend native 10 m true-color preview PNGs + static `/api/v1/geometry/river` polygons with zoom, pan, reset, keyboard access, scene date pill, lazy view-only preview fetch, zero third-party tiles, zero plume outline, failure state with retry, and unit tests), then capture & inspect `390px`/`1440px` screenshots of every state, update `progress.md` (`WAITING FOR MERGE: PR #17`), commit `F2.3`, and open `PR #17` (`develop -> main`).
-- Uncommitted or running: Committing `F2.2` after confirming `task-640` passes.
-- Waiting on owner: None.
+- Task: Phase F2 (`F2.1`–`F2.3`) | Status: WAITING FOR MERGE: PR #17
+- Last done step: Completed all Phase F2 tasks (`F2.1`–`F2.3`, `3` commits on `develop`): full Home status column for all four operational states (`CHECK_NOW`, `WATCH`, `NORMAL` with `"هذا لا يعني أن الماء آمن."`, `STALE` + `NO_VALID_IMAGE_EVER`), combined old-image `WATCH + STALE`, rain unavailable (non-active & sticky-active), rejected pass, and offline cached-timestamp note (`F2.1`); Home arrival windows strictly for non-expired `CHECK_NOW` with expired non-safety notice (`F2.2`); and interactive Leaflet `RiverMap` over backend native 10 m true-color previews + static `/api/v1/geometry/river` polygons with zoom, pan, reset, keyboard support, scene date pill, corridor toggle, lazy view-only fetch, zero third-party tiles, zero plume outline, and retryable failure state (`F2.3`); captured & visually verified `390px` and `1440px` screenshots across all `10` states with explicit data provenance; opening `PR #17` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review `390px`/`1440px` screenshots and merge `PR #17` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F3 (`F3.1`–`F3.4`: Evidence scene archive & detail, Hamrin rain chart with visibly missing days, April 2026 interactive replay, Arrival Time hours-only, and About).
+- Uncommitted or running: Clean working tree once `F2.3` commits; `PR #17` open (`develop -> main`); **do not push to `develop` while PR #17 is open** and **do not start Phase F3 yet**.
+- Waiting on owner: Review Phase F2 screenshots & merge `PR #17` (`develop -> main`) to unblock Phase F3.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -16,9 +16,9 @@
 | F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`, merged `e60a789`) |
 | F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`, merged `e60a789`) |
 | F1.4 | DONE | 2027-01-02 | `8d123c4` | F1 (`PR #16`, merged `e60a789`) |
-| F2.1 | DONE | 2027-01-02 | `40a9027` | F2 |
-| F2.2 | DONE | 2027-01-02 | `pending` | F2 |
-| F2.3 | IN PROGRESS | 2027-01-02 | - | F2 |
+| F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`) |
+| F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`) |
+| F2.3 | DONE | 2027-01-02 | `PR #17` | F2 (`PR #17`) |
 | F3.1 | TODO | - | - | F3 |
 | F3.2 | TODO | - | - | F3 |
 | F3.3 | TODO | - | - | F3 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F2.3 Interactive Leaflet River Map, Failure State, All-State Screenshots, & Phase F2 PR (`PR #17`) (2027-01-02)
+- Done: Built interactive `RiverMap` component (`web/src/components/RiverMap.tsx`) over backend native 10 m true-color preview PNGs + static `/api/v1/geometry/river` polygons (`zoom`, `pan`, `reset`, corridor toggle, full keyboard arrows/`+`/`-`/`0`, scene date pill, lazy view-only fetch, zero third-party tiles, zero plume outline, zero rain layer toggle, retryable metadata & image failure states), wired into `HomePage`, added `5` unit tests (`riverMap.test.tsx`), and captured/inspected `390px` & `1440px` screenshots across all `10` states.
+- Files: `web/src/components/{RiverMap,Icon}.tsx`, `web/src/pages/HomePage.tsx`, `web/src/main.tsx`, `web/src/styles/global.css`, `web/src/__tests__/{riverMap,app.smoke,navigation,homeStatus}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `10 passed (10)`, `41 passed (41)`; `npm run build` -> exit `0`; `0` third-party tiles; backend `ruff check` -> `All checks passed!`; `git diff --stat -- backend/` -> empty; `20` screenshots (`10` states × `390px`/`1440px`) visually inspected.
+- Problems / open: Fixed `@types/leaflet` `LatLngBoundsTuple` -> `LatLngBoundsLiteral`; screenshot inspection caught tall desktop status columns stretching the map below 900px and integer `zoomSnap: 1` leaving large margins -> set desktop `.home-map-col` sticky `100vh` and `zoomSnap: 0.25, zoomDelta: 0.5`, then re-verified tests/build/screenshots. `WAITING FOR MERGE: PR #17`.
+
 ### F2.2 Home Arrival Window Logic (`CHECK_NOW` Non-Expired Only) (2027-01-02)
 - Done: Added pure `resolveHomeArrivalWindows` & `isArrivalStationExpired` (`web/src/utils/arrivalWindows.ts`), `HomeArrivalWindows` component (`web/src/components/HomeArrivalWindows.tsx`), flat border-separated arrival list CSS, wired into `HomePage`, and added `4` unit tests (`homeArrivalWindows.test.tsx`) proving arrival windows appear ONLY in `CHECK_NOW` and ONLY while not expired (hiding stations with `expired_notice_ar` once expired and returning empty in `WATCH`/`NORMAL`/`STALE` even with an attached `eta`).
 - Files: `web/src/utils/arrivalWindows.ts`, `web/src/components/HomeArrivalWindows.tsx`, `web/src/pages/HomePage.tsx`, `web/src/styles/global.css`, `web/src/__tests__/homeArrivalWindows.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

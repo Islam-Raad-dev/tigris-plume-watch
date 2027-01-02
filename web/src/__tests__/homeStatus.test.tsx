@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient, ApiClientError } from '../api/client';
 import { HomeStatusColumn } from '../components/HomeStatusColumn';
 import { HomePage } from '../pages/HomePage';
+import { realApiFixtures } from '../test/fixtures/apiFixtures';
 import {
   statusCheckNowActive,
   statusCheckNowExpired,
@@ -118,6 +119,8 @@ describe('Home status column across all four states, old image, and rain unavail
 
   it('handles Home loading, error, and retry recovery without ever looking like NORMAL', async () => {
     const user = userEvent.setup();
+    vi.spyOn(apiClient, 'getRiverGeometry').mockResolvedValue(realApiFixtures.riverGeometry);
+    vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue(realApiFixtures.previewMetaApr05);
     const spy = vi
       .spyOn(apiClient, 'getStatus')
       .mockRejectedValueOnce(

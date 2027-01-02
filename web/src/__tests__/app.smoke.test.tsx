@@ -19,6 +19,8 @@ describe('App scaffold and RTL shell smoke test', () => {
 
   it('renders the brand links, primary landmark, and live status badge on Home', async () => {
     vi.spyOn(apiClient, 'getStatus').mockResolvedValue(realApiFixtures.statusLiveStale);
+    vi.spyOn(apiClient, 'getRiverGeometry').mockResolvedValue(realApiFixtures.riverGeometry);
+    vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue(realApiFixtures.previewMetaApr05);
 
     render(<App />);
     expect(screen.getAllByRole('link', { name: 'مرصد بقعة دجلة' }).length).toBeGreaterThanOrEqual(1);
