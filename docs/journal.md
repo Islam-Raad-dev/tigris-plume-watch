@@ -1326,3 +1326,61 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - `gh run list --workflow daily-pipeline.yml --limit 5` shows `2` passing manual (`workflow_dispatch`) runs (`53187585411`, `53222960045`) and **`0/3` unattended scheduled runs** yet (first scheduled trigger `2027-01-02 15:17 UTC`).
   - Zero changes to `backend/` or `docs/openapi.json`; zero deployments; zero design changes made.
 - **Decisions & reasons:** None new (`ADR-025` already recorded in `F4.1`; awaiting owner review & merge of `PR #19` before Phase F5).
+
+
+---
+
+### F5.1 Full Suite Re-Run (`42/42` Chromium+Firefox Playwright, `65/65` Vitest, `174/174` Backend Pytest) (2027-01-02)
+- **What was done:**
+  - Fast-forwarded `develop` to `origin/main` (`e1f990d`, `PR #19` merged `2027-01-02T07:37:17Z`).
+  - Audited `reports/frontend_qa.md` §0 confirming all `6` discovered code bugs (`BUG-01`–`BUG-06`) are fixed and green, with only environment/architecture items open (`ENV-01` WebKit host missing `libavif16`, `PERF-01` `907.7 KB` native PNG on simulated slow-4G mobile).
+  - Expanded Playwright cross-browser execution to run **all `5` spec files (`21` tests each = `42` total)** on BOTH Chromium and Firefox, fixed `3` Firefox-specific harness issues in `web/e2e/a11y.spec.ts` and `web/e2e/responsive.spec.ts`, ran the complete `174`-test backend `pytest` suite locally (closing `F4.6`'s `"not run locally"` note), ran `npm audit --omit=optional`, and updated `reports/frontend_qa.md` §8.
+- **Problems & errors (and how solved):**
+  - Expanding `a11y.spec.ts` and `responsive.spec.ts` to Firefox caught `3` harness-only portability differences: (1) `17` sequential `axe` scans in Firefox exceeded the default `45s` timeout -> added `test.slow()`; (2) `page.reload()` kept `#main-content` in the URL hash, causing Firefox to restore focus inside `#main-content` before checking initial Tab order -> navigated cleanly with `page.goto('/')`; (3) Firefox includes the `2.5px` SVG stroke width inside `path.getBoundingClientRect()`, extending `-2.5px` outside `imgRect.left` vs a `2px` tolerance -> increased stroke tolerance to `4px`. Re-running all `42` Playwright tests passed **`42 passed (5.1m)`** with `0` violations and `0` console/page errors.
+- **Anomalies / unusual findings:** None beyond the existing `ENV-01` (WebKit host `libavif16`) and `PERF-01` (`907.7 KB` PNG on 4G mobile) items.
+- **Decisions & reasons:** None new (full regression & handover verification pass; zero changes to `backend/` or `docs/openapi.json`).
+
+
+---
+
+### F5.2 Frontend Documentation (`web/README.md` & Root README Links) (2027-01-02)
+- **What was done:**
+  - Created `web/README.md` documenting prerequisites, local dev via Vite `/api` proxy and direct `TPW_CORS_ORIGINS` modes, local production preview, environment variables (`VITE_API_BASE_URL`, `VITE_DEV_PROXY_TARGET`, `PW_PREVIEW_PORT`, `F4_SCREENSHOT_DIR` with explicit zero-secrets guardrail), locked `GET`-only CORS contract (`ADR-018`/`Q-04`), OpenAPI type checks, Vitest, ESLint, TypeScript, Playwright (Chromium, Firefox, and WebKit `libavif16` host note), and static-hosting deploy notes (`web/dist/`, mandatory SPA fallback rewrite, Render Free `30–60 s` cold-wake, `ADR-019` pricing check, no Service Worker API caching, and native 10 m PNG transfer note — with zero deployment performed).
+  - Updated root `README.md` to reference `web/README.md` and `reports/frontend_qa.md`.
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** None recorded.
+- **Decisions & reasons:** None new (documentation handover only; zero code changes, zero deployments).
+
+
+---
+
+### F5.3 Project Documentation Sync & `ADR-026` (Frontend Hardening & Gate FG Readiness) (2027-01-02)
+- **What was done:**
+  - Updated `docs/tasks.md` header and frontend `FE-01`–`FE-13` section to reflect completion and live verification of all `12` in-scope frontend items (`FE-01`–`FE-08`, `FE-10`–`FE-13`; `FE-09` removed per `ADR-015 #12`) without touching any backend task ID, acceptance criterion, or Gate `G1`–`G3` record.
+  - Appended `ADR-026` to `docs/decisions.md` (append-only) locking the Phase F4–F5 frontend engineering choices and Gate FG readiness boundaries, and synced `progress.md`, `docs/FRONTEND_TASKS.md`, and `docs/journal.md`.
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** `T5.4` (three consecutive unattended scheduled daily runs at `15:17 UTC` on `main`) remains `0/3` as of `2027-01-02T07:37Z` (first scheduled trigger due `2027-01-02 15:17 UTC`), and `T3.3` public deployment remains postponed to Final Deployment after Gate FG (`ADR-019`).
+- **Decisions & reasons:**
+
+#### Decision: `ADR-026` — Frontend Verification Hardening & Phase F5 Handover Readiness (Gate FG)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Agent recorded `ADR-026` during `F5.3` (pending owner review of `PR #20` and **Gate FG** approval): lock Leaflet non-animated lifecycle (`BUG-01`), WCAG 2.2 AA `role="group"` rain SVG & `rem` typography (`BUG-02`/`BUG-03`), brand SVG favicon + `scrollbar-gutter: stable` + loading `min-height` reserves + lazy route/Leaflet code-splitting (`BUG-04`–`BUG-06`), honest documentation of host WebKit block (`ENV-01`) and `907.7 KB` native PNG mobile slow-4G cost (`PERF-01`) with zero backend changes, and pause public deployment until owner approves **Gate FG**.
+- **Why:** Preserves every non-design fix proven red -> green in Phase F4–F5, guarantees zero regressions in locked backend/modeling contracts, and gives the owner an honest, evidence-backed handover for Gate FG.
+- **Alternatives:** Installing `libavif16` via `sudo` in the sandbox (forbidden); converting backend native 10 m PNGs to WebP without owner approval (violates `ADR-017` and zero-backend-change scope); or deploying before Gate FG sign-off.
+- **Key numbers:** `14` Vitest files / `65 passed`; `42 passed` Playwright (`21/21` Chromium + `21/21` Firefox across all `5` specs, `0` axe WCAG 2.2 AA violations across `17` views); WebKit `not run` (missing host `libavif16`); Lighthouse A11y `100` (all `10`), BP `96–100` (all `10`), Desktop Perf `93–100` (all `5`), Mobile Perf `87–88` non-map / `65` Home & `57` Evidence (`907.7 KB` native PNG = `67.3–69.5%` bytes); backend Ruff `All checks passed!`, full local backend pytest `174 passed`; `npm audit --omit=optional` `0` vulnerabilities; `0` changes in `backend/` or `docs/openapi.json`; `T5.4` scheduled daily runs `0/3`.
+- **Problems:** None in `F5.3`; all `6` Phase F4 code bugs (`BUG-01`–`BUG-06`) and `3` Firefox harness quirks were resolved and re-verified in `F4.1`–`F5.1`.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** WebKit execution remains `not run` on this host (`libavif16` absent); simulated slow-4G mobile map routes stay `<85` due to the backend's `907.7 KB` native PNG (`ADR-017`); `T5.4` scheduled runs (`0/3`) and postponed `T3.3` public deploy remain open until after Gate FG.
+- **Plain Arabic sentence (for a non-specialist):** أكملنا توثيق واجهة الموقع وقرارات التحسين وسجل المهام بعد اجتياز جميع اختبارات المتصفحات والنظام الخلفي بنجاح، وأصبح المشروع جاهزاً لمراجعة صاحب المشروع واعتماد البوابة النهائية قبل النشر.
+
+
+---
+
+### F5.4 Gate FG Handover Package, 5-Minute Manual Test List, & Phase F5 PR (`PR #20`) (2027-01-02)
+- **What was done:**
+  - Added Section 9 (`Gate FG — 5-Minute Owner Manual Test List`) to `reports/frontend_qa.md` and created the visual handover summary artifact `gate_fg_handover.md` pairing the 5-minute manual checklist with the verified `360`/`390`/`1440 px` & river corridor screenshots (`phase_f4_screenshots.md`).
+  - Kept `F5.4` unchecked (`[ ]`) in `docs/FRONTEND_TASKS.md` and `Gate FG` set to `PENDING` in `progress.md` (`WAITING FOR MERGE: PR #20` & `WAITING FOR GATE FG APPROVAL`) until the owner completes manual verification and explicitly approves Gate FG.
+  - Confirmed zero changes in `backend/` or `docs/openapi.json`, zero deployment performed, pushed `develop`, and opened `PR #20` (`develop -> main`).
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** `T5.4` scheduled daily runs remain `0/3` (`2` passing manual runs; first cron trigger due `2027-01-02 15:17 UTC`). Open Gate FG items (`ENV-01` WebKit host `libavif16`, `PERF-01` mobile slow-4G `907.7 KB` native PNG) are surfaced transparently for the owner's decision.
+- **Decisions & reasons:** None new (awaiting owner's explicit **Gate FG** decision).
