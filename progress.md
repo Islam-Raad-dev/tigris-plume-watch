@@ -1,21 +1,21 @@
 # Progress
 ## Resume here
-- Task: Monorepo Restructure (`ADR-023`, pre-F1) | Status: WAITING FOR MERGE: PR #15
-- Last done step: Synced `develop` via `git merge --ff-only origin/main` (`4f7e1fe`, `PR #14` merged), restructured repository into monorepo via `git mv` (`backend/`, `docs/`, `design/`, root files, local `data/` untouched at root; neither `web/` nor `mobile/` created) with zero changes to `backend/src/`, models, thresholds, templates, or OpenAPI; updated CI, `daily-pipeline.yml`, `backend/alembic.ini`, `render.yaml`, `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (phase -> `frontend`), `README.md`, `backend/README.md`, and docs links; recorded `ADR-023` (monorepo + owner F0.2 decisions: zero API changes for `Q-01`–`Q-03` with inclusive `to` + `scene_id` dedupe for `Q-03`, offline banner without service worker caching, self-hosted Arabic font); verified fresh venv install, `ruff`, `174` `pytest`, OpenAPI SHA-256 unchanged, local `/api/v1/health`, Alembic on temp DB, and Docker build; opened `PR #15` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #15` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F1 (`F1.1`: scaffold `web/` with React + Vite + TypeScript, React Router, Leaflet, plain CSS variables, self-hosted `IBM Plex Sans Arabic`, lint, type check, unit tests, build, and CI job).
-- Uncommitted or running: Clean working tree once monorepo commit lands; `PR #15` open (`develop -> main`); **do not push to `develop` while PR #15 is open** and **do not start F1 yet**.
-- Waiting on owner: Review & merge `PR #15` (`develop -> main`) to unblock Phase F1 (`web/`).
+- Task: Phase F1 (`F1.1`–`F1.4`) | Status: WAITING FOR MERGE: PR #16
+- Last done step: Completed all Phase F1 tasks (`F1.1`–`F1.4`, `4` commits on `develop`): `web/` scaffold + separate Node 20 `web-lint-and-test` CI job (`ADR-024`), `design/DESIGN.md` CSS custom properties + self-hosted `IBM Plex Sans Arabic` (`arabic`+`latin` `400–700`, `0` external CDNs) + RTL desktop right-rail & mobile collapsible nav (`FE-10`) + Arabic `404` (`FE-12`), OpenAPI TypeScript codegen + CI drift check + zero-custom-header API client (`Q-04`) + inclusive-`to`/`scene_id`-dedupe pagination (`Q-03`) + loading/slow-wake/error/retry/offline handling (`FE-01`/`FE-02`/`FE-11`, no SW caching) + `13` real local API fixtures (`data/tpw.db`), and shared `StateBadge` (all 4 states icon+text), `AdvisoryBlock` (unchanged backend advisory under `"الإرشاد الموجه للمربي"`, `<bdi dir="ltr">` BiDi ISO date isolation, `"هذا لا يعني أن الماء آمن."` on `NORMAL`), `SceneDateAge`, and Western-digit Baghdad formatters; verified live screenshots at `390px` & `1440px` against local `uvicorn` (`data/tpw.db`) with `0` backend changes; opening `PR #16` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #16` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F2 (`F2.1`–`F2.3`: full Home status column for all 4 states/old image/rain unavailable, Home `CHECK_NOW` non-expired arrival windows, and interactive Leaflet map over native 10 m previews).
+- Uncommitted or running: Clean working tree once `F1.4` commits; `PR #16` open (`develop -> main`); **do not push to `develop` while PR #16 is open** and **do not start Phase F2 yet**.
+- Waiting on owner: Review `390px`/`1440px` screenshots & merge `PR #16` (`develop -> main`) to unblock Phase F2.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
 | F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
 | F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
-| Mono | DONE | 2027-01-02 | `PR #15` | Monorepo restructure (`ADR-023`, pre-F1) |
-| F1.1 | TODO | - | - | F1 |
-| F1.2 | TODO | - | - | F1 |
-| F1.3 | TODO | - | - | F1 |
-| F1.4 | TODO | - | - | F1 |
+| Mono | DONE | 2027-01-02 | `9f6bad8` | Monorepo restructure (`PR #15`, merged `d2170a6`) |
+| F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 (`PR #16`) |
+| F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`) |
+| F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`) |
+| F1.4 | DONE | 2027-01-02 | `PR #16` | F1 (`PR #16`) |
 | F2.1 | TODO | - | - | F2 |
 | F2.2 | TODO | - | - | F2 |
 | F2.3 | TODO | - | - | F2 |
@@ -50,6 +50,30 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F1.4 Shared Components, Formatters, Live Screenshots (`390px`/`1440px`), & Phase F1 PR (`PR #16`) (2027-01-02)
+- Done: Added `utils/format.ts` (Asia/Baghdad UTC+3 formatting, Western digits `0-9`, backend-matched Arabic age rules, null-safe percent/rainfall never formatting `null` as `0.0`), `utils/statePresentation.ts`, `StateBadge` (icon+text for all 4 states), `AdvisoryBlock` (unchanged backend text under `"الإرشاد الموجه للمربي"`, `<bdi dir="ltr">` BiDi ISO date isolation, mandatory `"هذا لا يعني أن الماء آمن."` on `NORMAL`), `SceneDateAge`, wired live `/api/v1/status` preview on `HomePage`, tightened ESLint to `--max-warnings=0`, verified all 4 states in unit tests, and captured/inspected live `390px` & `1440px` screenshots against local `uvicorn` (`data/tpw.db`).
+- Files: `web/src/utils/{format,statePresentation}.ts`, `web/src/components/{StateBadge,AdvisoryBlock,SceneDateAge}.tsx`, `web/src/pages/HomePage.tsx`, `web/src/styles/global.css`, `web/package.json`, `web/src/__tests__/{format.test.ts,sharedComponents.test.tsx,app.smoke.test.tsx,navigation.test.tsx}`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `7 passed (7)`, `24 passed (24)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` fonts); live local `uvicorn` + `vite preview` proxy `/api/v1/status` -> `200 STALE` + `390px`/`1440px` Home & `404` screenshots visually verified; backend `ruff check` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
+- Problems / open: Caught `react-refresh/only-export-components` warning on `StateBadge.tsx` (moved constants to `utils/statePresentation.ts` and enabled `--max-warnings=0`) and caught RTL BiDi reversal of embedded ISO dates inside `advisory.last_valid_image_ar` (`23-12-2026` -> fixed cleanly via `<bdi dir="ltr">` isolation while preserving 100% verbatim `textContent`). `WAITING FOR MERGE: PR #16`.
+
+### F1.3 Typed OpenAPI Client, Loading/Error/Slow-Wake/Offline Handling, & Real Fixtures (2027-01-02)
+- Done: Generated `web/src/api/openapi.generated.ts` from `docs/openapi.json` and added `npm run check:api-types` CI step; implemented typed `apiClient` (`client.ts`/`types.ts`) covering all `9` `/api/v1` endpoints with strictly zero custom request headers (`Q-04`), `ApiClientError` parsing, and `Q-03` inclusive `to` + `scene_id` deduplication; added `useApiResource` (loading, `4000ms` slow-wake, error/retry, never `NORMAL`), `useOnlineStatus` + `OfflineBanner` (`FE-11`, no service worker caching), `13` verbatim real local API fixtures (`data/tpw.db`, marked test data), and contract/state tests.
+- Files: `web/src/api/{openapi.generated,types,client}.ts`, `web/src/hooks/{useApiResource,useOnlineStatus}.ts`, `web/src/components/ApiStatePanels.tsx`, `web/src/App.tsx`, `web/src/test/fixtures/{README.md,realApiResponses.json,apiFixtures.ts}`, `web/src/__tests__/{openapi.contract,client.contract,apiStates}.test.{ts,tsx}`, `web/{package.json,tsconfig.app.json}`, `.github/workflows/ci.yml`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `5 passed (5)`, `16 passed (16)`; `npm run build` -> exit `0`; `docs/openapi.json` SHA-256 unchanged (`73e2b2f0...89bc0`); `git diff --stat -- backend/` -> empty.
+- Problems / open: None. Proceeding to `F1.4`.
+
+### F1.2 Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
+- Done: Implemented `design/DESIGN.md` `:root` CSS custom properties (`tokens.css`), flat border-separated RTL layout (`global.css`, zero shadows/gradients/cards, `prefers-reduced-motion`, `focus-visible`), self-hosted `@fontsource/ibm-plex-sans-arabic` (`arabic`+`latin` `400–700`, zero external CDN), inline accessible SVGs (`Icon.tsx`), desktop right-rail + mobile collapsible menu (`AppShell.tsx`, `FE-10` with `Escape` & route-change dismissal), React Router routes, Arabic `404` page (`FE-12`), and navigation/404 unit tests.
+- Files: `web/src/styles/{tokens,global}.css`, `web/src/components/{Icon,AppShell}.tsx`, `web/src/pages/{Home,Evidence,Replay,Eta,About,NotFound}Page.tsx`, `web/src/{App,main}.tsx`, `web/src/__tests__/{app.smoke,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `2 passed (2)`, `6 passed (6)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` files, `0` external CDN strings); headless Chrome screenshots at `390px` & `1440px` inspected visually.
+- Problems / open: Visual inspection caught desktop rail link `إعادة نيسان 2026` wrapping, `404` code badge stretching full width, and `.ltr-inline` breaking `10 m` across lines -> widened rail to `208px`, added `align-self: flex-start` and `white-space: nowrap`, and re-verified build/tests cleanly. Proceeding to `F1.3`.
+
+### F1.1 Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`d2170a6`, `PR #15` merged); scaffolded `web/` (React 19, Vite 6, strict TypeScript 5.9, React Router 7, Leaflet 1.9, self-hosted `@fontsource/ibm-plex-sans-arabic`, ESLint 9, Vitest 4, `jsdom` 29, Testing Library, `openapi-typescript`), configured Vite `/api` dev/preview proxy, `web/.env.example`, `.gitignore`, separate `web-lint-and-test` CI job in `.github/workflows/ci.yml` (backend Python jobs untouched), and recorded `ADR-024` dependency licences.
+- Files: `web/{package.json,package-lock.json,tsconfig*.json,vite.config.ts,eslint.config.js,.env.example,index.html,src/*}`, `.github/workflows/ci.yml`, `.gitignore`, `docs/{FRONTEND_TASKS,decisions,journal}.md`, `progress.md`
+- Verified by: `npm audit` -> `found 0 vulnerabilities` (`291` packages); `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `1 passed (1)`; `npm run build` -> exit `0`; `.venv/bin/ruff check --config backend/pyproject.toml backend` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
+- Problems / open: Upgraded initial `vitest@3.2.7`/`jsdom@26.1.0` to `vitest@4.1.12`/`jsdom@29.1.1` to eliminate `5` dev-only audit advisories. Remote CI green status will be verified on Phase F1 PR (`PR #16`). Proceeding to `F1.2`.
+
 ### Pre-F1 Monorepo Restructure & `ADR-023` Owner Audit Decisions (`PR #15`) (2027-01-02)
 - Done: Synced `develop` to `origin/main` (`4f7e1fe`, `PR #14` merged); moved backend (`src`, `tests`, `scripts`, `pyproject.toml`, `alembic.ini`, `Dockerfile`, `.dockerignore`) to `backend/` + added `backend/README.md`, moved `PRD.md`/`tasks.md`/`FRONTEND_PRD.md`/`FRONTEND_TASKS.md` to `docs/`, moved `DESIGN.md` to `design/` via `git mv` (root `data/` untouched; `web/` and `mobile/` not created); updated CI, `daily-pipeline.yml`, `render.yaml`, `backend/alembic.ini`, `backend/pyproject.toml` (`known-first-party`), `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (`frontend` phase), `README.md`, and docs links (`web/` replaces `frontend/`); recorded `ADR-023` (`Q-01`–`Q-03` in `web/` with inclusive `to` + `scene_id` dedupe, offline banner without SW caching, self-hosted Arabic font) and opened `PR #15`.
 - Files: `backend/*`, `docs/{PRD,tasks,FRONTEND_PRD,FRONTEND_TASKS,decisions,journal}.md`, `design/DESIGN.md`, `.github/workflows/{ci,daily-pipeline}.yml`, `render.yaml`, `AGENTS.md`, `README.md`, `reports/frontend_audit.md`, `progress.md`

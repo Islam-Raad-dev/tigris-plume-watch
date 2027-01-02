@@ -1021,3 +1021,72 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** Phase F1 (`web/` scaffold) is intentionally not started until the owner merges `PR #15` (`develop -> main`); `T3.3` public deploy (postponed) and `T5.4` (`0/3` scheduled runs) remain open as before.
 - **Plain Arabic sentence (for a non-specialist):** أعدنا تنظيم المشروع إلى مستودع موحد يفصل النظام الخلفي والوثائق والتصميم عن موقع الويب القادم دون تغيير أي منطق أو نموذج أو واجهة برمجية، وثبّتنا قرارات المرحلة القادمة مع التحقق الكامل بالاختبارات وبناء حاوية دوكر قبل بدء البرمجة.
+
+---
+
+### F1.1 — Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
+- **What was done:**
+  - Verified `PR #15` (`d2170a6`, monorepo restructure) merged on `main`, fast-forwarded `develop` via `git merge --ff-only origin/main`, and confirmed GitHub CI and manual `Daily Monitoring Pipeline` run `53222960045` are green (`0/3` scheduled runs yet; first scheduled run due `2027-01-02 15:17 UTC`).
+  - Scaffolded `web/` using the locked stack (`ADR-022`, `ADR-023`): React `19.3.1`, React DOM `19.3.1`, React Router `7.18.8`, Leaflet `1.9.4`, self-hosted `@fontsource/ibm-plex-sans-arabic` `6.0.1`, Vite `6.4.6`, strict TypeScript `5.9.3`, ESLint `9.39.5` + `typescript-eslint`, Vitest `4.1.12` + `jsdom` `29.1.1` + Testing Library, and `openapi-typescript` `7.13.0`.
+  - Added Vite dev/preview proxy (`/api -> http://127.0.0.1:8000`), `web/.env.example` (`VITE_API_BASE_URL=`), `<html lang="ar" dir="rtl">` in `web/index.html`, smoke unit test (`web/src/__tests__/app.smoke.test.tsx`), `web/` ignore rules in root `.gitignore` (keeping `!web/.env.example`), and a separate `web-lint-and-test` Node 20 CI job in `.github/workflows/ci.yml` while keeping the Python `3.11`/`3.12` backend jobs untouched.
+  - Recorded all `24` direct npm dependency versions and permissive licences in `docs/decisions.md` (`ADR-024`).
+- **Problems & errors (and how solved):**
+  - Initial `npm install` with `vitest@3.2.7` and `jsdom@26.1.0` passed all checks (`npm audit --omit=dev` had `0` issues) but reported `5` dev-only audit advisories (`tinypool`, `vitest`, `@vitest/mocker`, `jsdom`, `parse5`) -> verified Node 20 compatibility for `vitest@4.1.12` and `jsdom@29.1.1` (`vite ^6.0.0` supported) and upgraded both, achieving `found 0 vulnerabilities` across all `291` installed packages.
+- **Anomalies / unusual findings:**
+  - `npm` printed maintenance-mode deprecation notices for dev-only tools `openapi-typescript@7.13.0` and `eslint@9.39.5` (both work cleanly on Node 20 with `0` audit advisories); zero changes in `backend/`.
+- **Decisions & reasons:**
+
+#### Decision: ADR-024 — Frontend (`web/`) Direct Dependency Licences & Dedicated Web CI Job (`F1.1`)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Agent implemented owner's locked frontend stack (`ADR-022`, `ADR-023`) inside `web/` with Vite dev/preview `/api` proxy, a separate Node 20 `web-lint-and-test` job in `.github/workflows/ci.yml`, and recorded all `5` runtime (`OFL-1.1`, `BSD-2-Clause`, `MIT`) and `19` dev (`MIT`, `Apache-2.0`) direct dependency licences in `docs/decisions.md` (`ADR-024`).
+- **Why:** Complies with `AGENTS.md` §4 licence tracking, runs frontend quality checks (`lint`, `typecheck`, `test`, `build`) independently of backend Python jobs in CI, and eliminates dev-dependency audit advisories on Node 20.
+- **Alternatives:** Keeping `vitest@3`/`jsdom@26` with `5` dev audit advisories; adding Tailwind CSS or external font CDNs against `FRONTEND_PRD.md` §7/§9; or coupling web checks inside the Python CI matrix job.
+- **Key numbers:** `5` runtime deps (`0` vulnerabilities); `19` dev deps (`291` total packages, `found 0 vulnerabilities` in `npm audit`); `eslint` clean; `tsc -b --noEmit` clean; `vitest run` `1/1` passed; `vite build` exit `0`; backend `ruff check` `All checks passed!`; `0` bytes changed in `backend/`.
+- **Problems:** Dev-only audit advisories in `vitest@3.2.7` / `jsdom@26.1.0` — resolved by upgrading to Node 20-compatible `vitest@4.1.12` / `jsdom@29.1.1`.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** GitHub Actions CI green status for the new `web-lint-and-test` job will be verified on remote after pushing Phase F1 PR (`PR #16`); local execution of every CI step passed.
+- **Plain Arabic sentence (for a non-specialist):** أنشأنا الهيكل الأساسي لموقع الويب داخل مجلد منفصل مع أدوات الفحص والاختبار والبناء ووظيفة فحص تلقائي خاصة به دون تعديل أي ملف في النظام الخلفي، ووثّقنا تراخيص جميع الحزم المستخدمة مع خلوها من الثغرات الأمنية.
+
+---
+
+### F1.2 — Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
+- **What was done:**
+  - Defined every `design/DESIGN.md` color, typography, `8px` spacing, radius, and `120ms` motion token (with `prefers-reduced-motion: reduce`) as CSS custom properties in `web/src/styles/tokens.css`, paired with flat border-separated RTL styles in `web/src/styles/global.css` (zero gradients, zero drop shadows, zero decorative cards, visible `2px solid #0B4F5C` `:focus-visible` outline).
+  - Self-hosted `IBM Plex Sans Arabic` (`arabic` and `latin` subsets, weights `400`, `500`, `600`, `700` via `@fontsource/ibm-plex-sans-arabic` with clean Arabic system fallback, `0` external CDN requests) and replaced Stitch external Material Symbols fonts with crisp inline accessible SVGs (`web/src/components/Icon.tsx`).
+  - Built `web/src/components/AppShell.tsx` (skip link to `#main-content`, desktop right-side navigation rail, mobile `< 1024px` top bar and collapsible `#mobile-menu` with `>= 44px` touch targets, `aria-expanded`, `Escape` dismissal restoring button focus, and automatic close on route change covering `FE-10`), React Router routes (`/`, `/evidence`, `/evidence/:sceneId`, `/replay`, `/eta`, `/about`, `*`), and the Arabic `404` page (`web/src/pages/NotFoundPage.tsx`, `FE-12`).
+  - Added unit tests (`web/src/__tests__/navigation.test.tsx`, `web/src/__tests__/app.smoke.test.tsx`) and inspected rendered headless Chrome screenshots of Home and `404` at `390px` and `1440px`.
+- **Problems & errors (and how solved):**
+  - Visual inspection of the initial `1440px` and `390px` screenshots caught three minor polish issues: `إعادة نيسان 2026` wrapped onto two lines inside the `192px` desktop rail, the `خطأ 404` pill stretched across the flex-column header width, and `10 m` broke across a line wrap -> adjusted desktop rail width to `208px` with `white-space: nowrap` on nav links, added `align-self: flex-start` to `.not-found-code`, and added `white-space: nowrap` to `.ltr-inline`, then re-ran lint, typecheck, tests, and production build cleanly.
+- **Anomalies / unusual findings:**
+  - Importing only `arabic-{400..700}.css` and `latin-{400..700}.css` from `@fontsource/ibm-plex-sans-arabic` kept the self-hosted font payload to `8` `.woff2` files (`18.6–41.5 kB` each) without bundling unused Cyrillic or extended-Latin subsets.
+- **Decisions & reasons:** None new beyond `ADR-022`/`ADR-023` (implemented locked plain CSS custom properties, self-hosted `IBM Plex Sans Arabic`, inline SVGs, and `FE-10`/`FE-12` layout rules directly).
+
+---
+
+### F1.3 — Typed OpenAPI Client, Loading/Error/Slow-Wake/Offline Handling, & Real Local API Fixtures (2027-01-02)
+- **What was done:**
+  - Generated strict TypeScript API definitions (`web/src/api/openapi.generated.ts`, `1,125` lines) directly from `docs/openapi.json` via `openapi-typescript` and added `npm run check:api-types` both locally and in `.github/workflows/ci.yml` so CI automatically catches any schema drift.
+  - Built the single typed API client (`web/src/api/client.ts`, `web/src/api/types.ts`) wrapping all `9` read-only `/api/v1` endpoints using `VITE_API_BASE_URL` (empty default for Vite `/api` proxy), strictly simple `GET` requests with **zero custom request headers** (`ADR-018`, `Q-04`), structured `ApiClientError` parsing (`ApiErrorResponse` + safe Arabic fallback), and `Q-03` (`ADR-023`) inclusive `to` pagination + `scene_id` deduplication helpers (`getNextInclusiveToDate`, `mergeObservationsDeduped`).
+  - Built `useApiResource` (`4000ms` slow-wake detection for Render Free cold starts, abort cleanup, retry, never defaulting to `NORMAL`), `useOnlineStatus` (browser `online`/`offline` events with zero service worker caching per `ADR-023`), and `LoadingPanel`, `ErrorPanel`, and `OfflineBanner` (`web/src/components/ApiStatePanels.tsx`), wiring `OfflineBanner` into `App.tsx`.
+  - Ran local `uvicorn tpw.api.app:app` read-only against `data/tpw.db` (isolated temp preview cache dir, zero writes to `data/`) and captured `13` verbatim JSON responses (`/health`, `/status`, `/observations`, `/observations?valid=false`, `/observations/S2C_38SMB_20260405_0_L2A`, `/preview?format=json`, `/geometry/river`, `/rain` default & April slice, `/replay/april-2026`, `/eta`, plus `404` and `422` errors) into `web/src/test/fixtures/realApiResponses.json` with explicit `TEST DATA ONLY` provenance headers (`README.md` + `apiFixtures.ts`).
+  - Added `3` contract/state test suites (`openapi.contract.test.ts`, `client.contract.test.ts`, `apiStates.test.tsx`).
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:**
+  - Verified live local `data/tpw.db` `/api/v1/status` returns `STALE` (`2026-12-23` scene) while `/api/v1/replay/april-2026` supplies verbatim backend payloads for `CHECK_NOW` (`2026-04-05`), carried+rejected+expired-ETA `CHECK_NOW` (`2026-04-12`), `WATCH` (`2026-04-14`), and `NORMAL` (`2026-04-21`, with `non_safety_note_ar: "هذا لا يعني أن الماء آمن."`), giving real backend test coverage across all four states without inventing any payloads.
+- **Decisions & reasons:** None new beyond `ADR-018`/`ADR-022`/`ADR-023` (enforced zero custom headers, inclusive `to` + `scene_id` dedupe, offline banner without service worker caching, and CI OpenAPI type-drift check).
+
+---
+
+### F1.4 — Shared Components, Formatters, Live `390px`/`1440px` Screenshots, & Phase F1 PR (`PR #16`) (2027-01-02)
+- **What was done:**
+  - Implemented `web/src/utils/format.ts` (`Asia/Baghdad` UTC+3 date/time formatting strictly in Western digits `0-9`, Arabic age strings matching `backend/src/tpw/rules/advisory.py`, integer percentages, and null-safe rainfall formatting that renders `null`/non-finite values as `غير متوفرة`, never `0.0 ملم`) and `web/src/utils/statePresentation.ts`.
+  - Built shared operational components: `StateBadge` (icon + Arabic label + functional `design/DESIGN.md` tokens across all 4 states, never color alone), `AdvisoryBlock` (renders unchanged backend `advisory` fields under `advisory_heading_ar` `"الإرشاد الموجه للمربي"`, always renders `"هذا لا يعني أن الماء آمن."` on `NORMAL`, shows full backend `disclaimer_ar`, and wraps embedded ISO date/time substrings in `<bdi dir="ltr">` without altering a single character), and `SceneDateAge` (`<bdi dir="ltr">` Baghdad timestamp + Arabic age pill + explicit `NO_VALID_IMAGE_EVER` handling).
+  - Connected `HomePage` cleanly to live `apiClient.getStatus` via `useApiResource` (`LoadingPanel`, `ErrorPanel`, live status display + Phase F2 map placeholder), enforced `eslint . --max-warnings=0`, and added unit tests covering all 4 states (`format.test.ts`, `sharedComponents.test.tsx`) plus mocked Home status in `app.smoke.test.tsx` / `navigation.test.tsx` (zero network calls in tests).
+  - Verified live local integration (`uvicorn tpw.api.app:app` against `data/tpw.db` proxied via `vite preview` `/api`) and captured/inspected headless Chrome screenshots at `390px` and `1440px` for Home and `404`.
+- **Problems & errors (and how solved):**
+  - ESLint flagged `react-refresh/only-export-components` when `getStatePresentation` was exported alongside `StateBadge` -> extracted pure mapping into `web/src/utils/statePresentation.ts` and tightened `npm run lint` to `eslint . --max-warnings=0`.
+  - Visual inspection of the first live `1440px` and `390px` screenshots caught RTL BiDi reordering flipping `2026-12-23 11:00` into `23-12-2026 11:00` inside plain backend string `advisory.last_valid_image_ar`, plus slight flex-shrinking of the `16px` disclaimer info icon -> wrapped embedded ISO date/time tokens (`/\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?/g`) in `<bdi className="ltr-inline" dir="ltr">` (preserving 100% verbatim `textContent`), added `flex-shrink: 0` on the disclaimer icon wrapper, added a unit assertion verifying `<bdi dir="ltr">` date isolation on all 4 states, and re-captured & visually confirmed the fixed screenshots.
+- **Anomalies / unusual findings:**
+  - Verified GitHub Actions `daily-pipeline.yml` status (`T5.4`): `2` manual (`workflow_dispatch`) runs on `main` succeeded (`53187585411` on `2027-01-01T19:25:26Z` and `53222960045` on `2027-01-02T00:28:13Z`), and **`0/3` scheduled (`schedule`) runs** have fired yet (first scheduled run due `2027-01-02 15:17 UTC`).
+  - Verified `0` changes to `backend/` and `docs/openapi.json` SHA-256 unchanged (`73e2b2f0fa3b66f1d88bac3189be7f8781168bd083c23ff8c13336f921789bc0`).
+- **Decisions & reasons:** None new beyond `ADR-014`/`ADR-015`/`ADR-022`–`ADR-024` (isolating embedded ISO timestamps inside `<bdi dir="ltr">` directly implements `FRONTEND_PRD.md` §6 and `design/DESIGN.md` while keeping approved Arabic prose 100% verbatim).

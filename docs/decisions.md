@@ -279,3 +279,35 @@ Non-obvious choices are recorded here with date, decision, reason, and rejected 
   5. **`AGENTS.md` phase update:** Update `AGENTS.md` line 3 from `backend, data, AI` to `frontend` and align doc/command paths with the monorepo layout.
 - **Reason:** Separates `backend/`, future `web/`, and future `mobile/` cleanly before Phase F1 begins (avoiding noisy file moves after frontend code exists), keeps `git log --follow` history intact via `git mv`, eliminates same-date pagination edge cases via inclusive `to` + `scene_id` deduplication, eliminates stale-cache safety risk by avoiding service-worker API caching, and eliminates external font CDN fragility via self-hosted `IBM Plex Sans Arabic`.
 - **Rejected option:** Keeping backend files mixed at repository root alongside `frontend/`; creating an empty `mobile/` folder prematurely; adding `offset` or `M1` re-scoring to backend endpoints when `web/` can handle `Q-01`–`Q-03` safely; adding a caching service worker for `/api/v1/status`; or loading Arabic fonts only from Google Fonts CDN.
+
+## ADR-024: Frontend (`web/`) Direct Dependency Licences & Web CI Job (`F1.1`)
+- **Date:** 2027-01-02
+- **Decision:** Scaffold `web/` using the locked stack (`ADR-022`, `ADR-023`) with a dedicated `web-lint-and-test` GitHub Actions job in `.github/workflows/ci.yml` (`npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` on Node 20 alongside the unchanged Python `3.11`/`3.12` backend jobs), Vite dev/preview proxy (`/api -> http://127.0.0.1:8000`) for zero-custom-header local API access, and the following verified direct npm dependencies and permissive open-source licences (`AGENTS.md` §4):
+  - **Runtime (`dependencies`):**
+    - `@fontsource/ibm-plex-sans-arabic` (`6.0.1`) — `OFL-1.1` (self-hosted `IBM Plex Sans Arabic` font files)
+    - `leaflet` (`1.9.4`) — `BSD-2-Clause`
+    - `react` (`19.3.1`) — `MIT`
+    - `react-dom` (`19.3.1`) — `MIT`
+    - `react-router-dom` (`7.18.8`) — `MIT`
+  - **Development / Build / Test (`devDependencies`):**
+    - `@eslint/js` (`9.39.5`) — `MIT`
+    - `@testing-library/jest-dom` (`6.9.1`) — `MIT`
+    - `@testing-library/react` (`16.3.3`) — `MIT`
+    - `@testing-library/user-event` (`14.6.15`) — `MIT`
+    - `@types/leaflet` (`1.9.23`) — `MIT`
+    - `@types/node` (`22.20.8`) — `MIT`
+    - `@types/react` (`19.3.4`) — `MIT`
+    - `@types/react-dom` (`19.3.0`) — `MIT`
+    - `@vitejs/plugin-react` (`4.7.0`) — `MIT`
+    - `eslint` (`9.39.5`) — `MIT`
+    - `eslint-plugin-react-hooks` (`5.2.0`) — `MIT`
+    - `eslint-plugin-react-refresh` (`0.4.26`) — `MIT`
+    - `globals` (`16.5.0`) — `MIT`
+    - `jsdom` (`29.1.1`) — `MIT`
+    - `openapi-typescript` (`7.13.0`) — `MIT`
+    - `typescript` (`5.9.3`) — `Apache-2.0`
+    - `typescript-eslint` (`8.79.0`) — `MIT`
+    - `vite` (`6.4.6`) — `MIT`
+    - `vitest` (`4.1.12`) — `MIT`
+- **Reason:** Every runtime and build/test package carries an explicit permissive open-source licence (`MIT`, `BSD-2-Clause`, `Apache-2.0`, `OFL-1.1`), satisfies `npm audit` with `0` reported vulnerabilities, runs natively on Node 20, and avoids any non-commercial or unlicensed dependency (`AGENTS.md` §4).
+- **Rejected option:** Installing Tailwind CSS or external icon-font CDNs against `FRONTEND_PRD.md` §7/§9; keeping `vitest@3`/`jsdom@26` with known dev-dependency audit advisories when Node 20-compatible `vitest@4.1.12`/`jsdom@29.1.1` clear `npm audit` cleanly; or mixing web commands into the Python CI matrix job.
