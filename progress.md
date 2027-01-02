@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F5.4 | Status: READY
-- Last done step: Completed `F5.3` — updated `docs/tasks.md` (`FE-01`–`FE-13` status), appended `ADR-026` to `docs/decisions.md`, updated `progress.md`, and logged `ADR-026` in `docs/journal.md`.
-- Next exact step (with command): Complete `F5.4` (Gate FG 5-minute manual test list + screenshot review guide in `reports/frontend_qa.md` & `gate_fg_handover.md`), mark `WAITING FOR MERGE: PR #20` & `WAITING FOR GATE FG`, commit `F5.4`, push `develop`, open `PR #20`, watch CI, and stop.
-- Uncommitted or running: Committing `F5.3` on `develop`.
-- Waiting on owner: Nothing until `PR #20` opens for Gate FG review.
+- Task: F5.4 (Gate FG) | Status: WAITING FOR MERGE: PR #20 (WAITING FOR GATE FG APPROVAL)
+- Last done step: Completed `F5.1` (`37457c3`), `F5.2` (`769a883`), `F5.3` (`13dc747`), and added the `F5.4` Gate FG 5-minute manual test list (`reports/frontend_qa.md` §9 & `gate_fg_handover.md`); all automated suites green (`65/65` Vitest, `42/42` Playwright Chromium+Firefox, `174/174` local backend pytest, `0` npm audit vulnerabilities, `0` backend/OpenAPI diffs); opened `PR #20` (`develop -> main`).
+- Next exact step (with command): Wait for owner to run the 5-minute Gate FG manual check, review & merge `PR #20`, and give explicit **Gate FG** approval (after merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, record Gate FG approval, then proceed to Final Deployment per `ADR-019`).
+- Uncommitted or running: None (`WAITING FOR MERGE: PR #20`).
+- Waiting on owner: Review & merge `PR #20`, execute the 5-minute Gate FG manual test list (`reports/frontend_qa.md` §9) + screenshots (`phase_f4_screenshots.md`), confirm `ENV-01`/`PERF-01`, and approve **Gate FG**.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -31,8 +31,8 @@
 | F4.6 | DONE | 2027-01-02 | `377e219` | F4 (`PR #19`, merged `e1f990d`) |
 | F5.1 | DONE | 2027-01-02 | `37457c3` | F5 |
 | F5.2 | DONE | 2027-01-02 | `769a883` | F5 |
-| F5.3 | DONE | 2027-01-02 | pending | F5 |
-| F5.4 | TODO | - | - | F5 (Gate FG) |
+| F5.3 | DONE | 2027-01-02 | `13dc747` | F5 |
+| F5.4 | IN PROGRESS (WAITING ON OWNER) | 2027-01-02 | pending | F5 (`PR #20`, Gate FG) |
 
 ## Backend Board (Backend & Modeling Closed per `ADR-021`, `PR #13` merged `f0b2b5f`)
 | Task | Status | Date | Commit | PR |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F5.4 Gate FG Handover Package, 5-Minute Manual Test List, & Phase F5 PR (`PR #20`) (2027-01-02)
+- Done: Added the 5-minute owner manual test checklist & Gate FG sign-off prompt to `reports/frontend_qa.md` §9 and artifact `gate_fg_handover.md` (linking all `52` `360`/`390`/`1440 px` + corridor alignment screenshots in `phase_f4_screenshots.md`), kept `F5.4` open (`[ ]`) and `Gate FG` `PENDING` awaiting explicit owner approval, verified `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` empty, pushed `develop`, and opened `PR #20` (`develop -> main`).
+- Files: `reports/frontend_qa.md`, `progress.md`, `docs/journal.md`
+- Verified by: Full `F5.1` suite green on unchanged code (`65/65` Vitest, `42/42` Playwright Chromium+Firefox, `174/174` local backend pytest, `0` npm audit vulnerabilities, Ruff/ESLint/tsc clean, `0` backend/OpenAPI diffs); `F5.2`–`F5.4` are docs-only; CI verified on `PR #20`.
+- Problems / open: `WAITING FOR MERGE: PR #20` and explicit owner **Gate FG** approval (noting `ENV-01` WebKit host `libavif16`, `PERF-01` mobile slow-4G `907.7 KB` PNG, `T5.4` `0/3` scheduled daily runs, and postponed `T3.3` Final Deployment).
+
 ### F5.3 Sync Project Docs (`docs/tasks.md`, `progress.md`, `docs/journal.md`, `docs/decisions.md` / `ADR-026`) (2027-01-02)
 - Done: Updated `docs/tasks.md` frontend status summary (`FE-01`–`FE-08`, `FE-10`–`FE-13` implemented & verified; `FE-09` removed; backend tasks/gates unchanged), appended `ADR-026` to `docs/decisions.md` locking Phase F4–F5 technical hardening & Gate FG readiness, and updated `progress.md` and `docs/journal.md` (with full decision fields + Arabic presentation sentence).
 - Files: `docs/{tasks,decisions,FRONTEND_TASKS,journal}.md`, `progress.md`

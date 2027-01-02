@@ -224,3 +224,30 @@ All `design/DESIGN.md` visual tokens (palette, `IBM Plex Sans Arabic`, `8 px` gr
 | Full backend `174`-test suite (`F5.1`) | `.venv/bin/pytest -c backend/pyproject.toml backend/tests --no-header --tb=short -q` | **`174 passed`** (`[100%]`, exit `0`; `47` upstream Starlette/rasterio deprecation warnings) | **PASS** |
 | Zero backend / OpenAPI diff | `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` | Empty (`0` files changed) | **PASS** |
 | Scheduled daily pipeline (`T5.4`) | `gh run list --workflow daily-pipeline.yml --limit 5` | `2` passing manual (`workflow_dispatch`) runs (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled trigger `2027-01-02 15:17 UTC`) | **INFO** (`IN PROGRESS`) |
+
+---
+
+## 9. Gate FG — 5-Minute Owner Manual Test List (`F5.4`)
+
+**How to start locally (2 terminals, ~30 seconds):**
+```bash
+# Terminal 1 (from repo root):
+uvicorn tpw.api.app:app --host 127.0.0.1 --port 8000
+
+# Terminal 2:
+cd web && npm run dev
+```
+Open `http://localhost:5173` in Chrome/Firefox (and resize to `390 px` mobile width in DevTools for mobile checks).
+
+| Step | Time | What to Do | What You Should See (Pass Criterion) |
+|---|---:|---|---|
+| **1. Home & Map (`/`)** | `1 min` | Open `/`. Inspect the status banner, metrics, farmer advisory heading, and interactive satellite map. Click `+`, `-`, `إعادة الضبط`, and `ممر النهر`; then focus the map and press arrow keys / `+` / `0`. | Shows live local status (`لا توجد صورة حديثة` on `2026-12-23`), Baghdad timestamp + age, rain-unavailable callout (never `0.0 ملم`), unchanged advisory under `"الإرشاد الموجه للمربي"`, real 10 m Sentinel-2 image (no external map tiles, no plume outline, no rain toggle), and aligned river corridor polygons toggling cleanly. |
+| **2. Evidence & Rain Chart (`/evidence`)** | `1 min` | Click `الأدلة`. Scroll to `أمطار حمرين`, inspect the hatched missing days (`2026-12-27..2027-01-02`), switch to `30 يوماً حتى تاريخ المشهد`, then click `2026-04-05` and `2026-04-12` (`SKIP_CLOUD_SCL`) in the archive list. | Only the opened scene's preview PNG loads; missing rain days look visibly hatched (`غير متوفرة — ليست 0 ملم`), never `0`; `2026-04-05` shows `93%` in neutral teal (not `CHECK_NOW` red); `2026-04-12` shows cloud rejection reason and `غير متوفرة` for plume width (never `0%`). |
+| **3. April 2026 Replay (`/replay`)** | `1 min` | Click `إعادة نيسان 2026`. Verify `السابق` is disabled on `2026-04-01`; press `ArrowLeft` / `التالي` to step; click day `5` (`2026-04-05`), day `12` (`2026-04-12`), day `21` (`2026-04-21`), and day `30` (`2026-04-30`, `التالي` disabled). On day `5`, click `معاينة الصورة الفضائية المعتمدة لهذا اليوم`. | Historical banner clearly visible; day `5` shows `CHECK_NOW` + active arrival windows (`الصويرة`–`الكوت`) + dark plume map only after clicking preview button; day `12` & `30` keep carried `CHECK_NOW` alongside the rejected-image icon + reason; day `21` (`وضع اعتيادي`) shows `"هذا لا يعني أن الماء آمن."`. |
+| **4. Arrival Time & About (`/eta`, `/about`)** | `1 min` | Click `زمن الوصول`, then `عن المشروع`. | `/eta` shows `الصويرة` (`17.5–29.2 ساعة`) to `الكوت` (`60.7–101.1 ساعة`) in **hours only** with uncalibrated disclaimer and zero arrival dates. `/about` discloses single event (`نيسان 2026`), 5-round AI labels (not ground truth), replay notice, v1 no-alerts scope, and verified `2018–2026` metrics without `"false alarm"`/`"إنذار كاذب"`. |
+| **5. Mobile, Refresh, 404, & API-Down** | `1 min` | Resize to `390 px` (or `360 px`), open/close `القائمة` (press `Escape`), refresh `/evidence/S2C_38SMB_20260405_0_L2A`, visit `/does-not-exist`, and optionally stop Terminal 1 + refresh `/` then restart + click `إعادة المحاولة`. | Zero horizontal scroll on any page; mobile menu closes on `Escape`; direct URL refresh works; `/does-not-exist` renders Arabic `404` with working Home link; stopping the API shows Arabic error alert (never `وضع اعتيادي`) and recovers cleanly on Retry. |
+
+### Open Items for Owner Sign-Off at Gate FG
+1. **`ENV-01` (WebKit on host):** Playwright WebKit could not launch locally due to missing host `libavif16` (`not run` on this machine; Chromium `21/21` and Firefox `21/21` passed). Accept as-is or run on a machine/CI with `libavif16`?
+2. **`PERF-01` (Mobile slow-4G native 10 m PNG):** Desktop Lighthouse passes all targets (`93–100` Perf, `100` A11y, `96–100` BP), and non-map mobile passes (`87–88` Perf). Mobile slow-4G on `/` (`65`) and `/evidence` (`57`) reflects the `907.7 KB` native 10 m lossless PNG (`ADR-017`, `0` backend changes). Keep lossless PNG per `ADR-017`?
+3. **Gate FG decision:** Approve **Gate FG** (closing the Frontend phase and proceeding to Final Deployment after `ADR-019` Render pricing/bandwidth checks), or request changes first?

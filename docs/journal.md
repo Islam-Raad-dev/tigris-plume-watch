@@ -1372,3 +1372,15 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** WebKit execution remains `not run` on this host (`libavif16` absent); simulated slow-4G mobile map routes stay `<85` due to the backend's `907.7 KB` native PNG (`ADR-017`); `T5.4` scheduled runs (`0/3`) and postponed `T3.3` public deploy remain open until after Gate FG.
 - **Plain Arabic sentence (for a non-specialist):** أكملنا توثيق واجهة الموقع وقرارات التحسين وسجل المهام بعد اجتياز جميع اختبارات المتصفحات والنظام الخلفي بنجاح، وأصبح المشروع جاهزاً لمراجعة صاحب المشروع واعتماد البوابة النهائية قبل النشر.
+
+
+---
+
+### F5.4 Gate FG Handover Package, 5-Minute Manual Test List, & Phase F5 PR (`PR #20`) (2027-01-02)
+- **What was done:**
+  - Added Section 9 (`Gate FG — 5-Minute Owner Manual Test List`) to `reports/frontend_qa.md` and created the visual handover summary artifact `gate_fg_handover.md` pairing the 5-minute manual checklist with the verified `360`/`390`/`1440 px` & river corridor screenshots (`phase_f4_screenshots.md`).
+  - Kept `F5.4` unchecked (`[ ]`) in `docs/FRONTEND_TASKS.md` and `Gate FG` set to `PENDING` in `progress.md` (`WAITING FOR MERGE: PR #20` & `WAITING FOR GATE FG APPROVAL`) until the owner completes manual verification and explicitly approves Gate FG.
+  - Confirmed zero changes in `backend/` or `docs/openapi.json`, zero deployment performed, pushed `develop`, and opened `PR #20` (`develop -> main`).
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** `T5.4` scheduled daily runs remain `0/3` (`2` passing manual runs; first cron trigger due `2027-01-02 15:17 UTC`). Open Gate FG items (`ENV-01` WebKit host `libavif16`, `PERF-01` mobile slow-4G `907.7 KB` native PNG) are surfaced transparently for the owner's decision.
+- **Decisions & reasons:** None new (awaiting owner's explicit **Gate FG** decision).
