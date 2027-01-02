@@ -4,7 +4,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 
 ## Phase F0: Audit (PR 1)
 - [x] F0.1 Read all sources in PRD section 0. Run backend tests and the API locally. **Done when:** test count and OpenAPI file are recorded.
-- [ ] F0.2 Write `reports/frontend_audit.md`: endpoint per screen and state, API gaps, design vs PRD conflicts, missing states, mapping of FE-01..FE-13 to these tasks. **Done when:** every screen and state has a data source or is listed as a gap. If there are gaps, stop and ask.
+- [x] F0.2 Write `reports/frontend_audit.md`: endpoint per screen and state, API gaps, design vs PRD conflicts, missing states, mapping of FE-01..FE-13 to these tasks. **Done when:** every screen and state has a data source or is listed as a gap. If there are gaps, stop and ask.
 
 ## Phase F1: Foundation (PR 2)
 - [ ] F1.1 Scaffold `frontend/` with lint, type check, unit tests, build, and CI job. **Done when:** CI is green.

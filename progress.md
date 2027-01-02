@@ -1,16 +1,16 @@
 # Progress
 ## Resume here
-- Task: F0.2 (Phase F0: Audit — PR 1) | Status: IN PROGRESS
-- Last done step: Completed `F0.1` — read all `FRONTEND_PRD.md` §0 sources (`docs/decisions.md`, `FRONTEND_PRD.md`, `src/tpw/api/*`, `src/tpw/rules/*`, `src/tpw/config.py`, `docs/openapi.json`, `DESIGN.md`, `design/tailwind.config.js`, all `22` `design/screens/` HTML files, `docs/frontend_api_needs.md`, `tasks.md` `FE-01`..`FE-13`), ran `.venv/bin/ruff check .` + `.venv/bin/pytest -q` (`174` passed across `18` test files), verified `docs/openapi.json` (`60,509` bytes, `2,313` lines, `9` paths, `22` schemas, `openapi_identical_to_live_app=True`), and verified live local `uvicorn` on all `9` `/api/v1` endpoints + CORS + structured errors.
-- Next exact step (with command): Write `reports/frontend_audit.md` (`F0.2`), update `FRONTEND_TASKS.md`/`progress.md`/`docs/journal.md`, commit `F0.2`, push `develop`, and open Phase F0 PR (`PR #14`, `develop -> main`), then stop and wait for owner merge and any gap/conflict decisions.
-- Uncommitted or running: `F0.1` updates ready to commit on `develop`.
-- Waiting on owner: None until Phase F0 PR (`PR #14`) and `reports/frontend_audit.md` are opened.
+- Task: F0.2 (Phase F0: Audit — PR 1 Complete) | Status: WAITING FOR MERGE: PR #14
+- Last done step: Completed `F0.2` — authored `reports/frontend_audit.md` verifying backend/Gate G3 state, mapping all `6` screens and `15` required states to verified `/api/v1` endpoints/fields (`0` blocking API gaps, `6` non-blocking quirks `Q-01`–`Q-06` with zero-backend-change solutions), documenting `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`), listing all missing states, mapping `FE-01`..`FE-13` (`FE-09` removed per `ADR-015`) to `F0`–`F5`, and recording the live local API reference snapshot for `F1.3`/`F4.6`; updated `FRONTEND_TASKS.md`, `progress.md`, and `docs/journal.md`, verified checks clean, and opened Phase F0 `PR #14` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review/merge `PR #14` (`develop -> main`) and confirm the 3 audit checklist items in `reports/frontend_audit.md` §9. After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then start Phase F1 (`F1.1`: scaffold `frontend/` with React + Vite + TypeScript, React Router, Leaflet, plain CSS variables, lint, type check, unit tests, build, and CI job).
+- Uncommitted or running: Clean working tree once `F0.2` commits; `PR #14` open (`develop -> main`); **do not push to `develop` while PR #14 is open**.
+- Waiting on owner: (1) Review & merge `PR #14` (`develop -> main`); (2) Confirm the 3 `reports/frontend_audit.md` §9 items (zero backend API changes for `Q-01`–`Q-03`, `FE-11` offline banner scope, and whether to leave `AGENTS.md` line 3 untouched).
 
 ## Frontend Board (`FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
-| F0.1 | DONE | 2027-01-02 | pending (`F0.1`) | F0 (PR #14) |
-| F0.2 | IN PROGRESS | 2027-01-02 | - | F0 (PR #14) |
+| F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`) |
+| F0.2 | DONE | 2027-01-02 | `PR #14` | F0 (`PR #14`) |
 | F1.1 | TODO | - | - | F1 |
 | F1.2 | TODO | - | - | F1 |
 | F1.3 | TODO | - | - | F1 |
@@ -49,6 +49,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F0.2 Frontend Audit Report (`reports/frontend_audit.md`) & Phase F0 PR (`PR #14`) (2027-01-02)
+- Done: Wrote `reports/frontend_audit.md` covering backend/G3 repo verification (honestly reporting `T3.3` postponed & `T5.4` `0/3`), all `9` verified `/api/v1` endpoints, complete data-source mapping for all `6` screens and `15` required states, `0` blocking API gaps + `6` non-blocking quirks (`Q-01`–`Q-06`), `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`), missing states inventory, full `FE-01`..`FE-13` (`FE-09` removed) to `F0`–`F5` mapping, and `F4.6` reference API snapshot; marked `F0.2` done and opened `PR #14` (`develop -> main`).
+- Files: `reports/frontend_audit.md`, `FRONTEND_TASKS.md`, `progress.md`, `docs/journal.md`
+- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `git diff --stat origin/main..HEAD` -> docs/reports only (`0` backend code/model/rule/OpenAPI/frontend changes); `F0.1` backend `.venv/bin/pytest -q` -> `174` passed (`0` Python files changed since); live `uvicorn` verified all `9` endpoints + CORS + errors.
+- Problems / open: `WAITING FOR MERGE: PR #14` and owner confirmation on `reports/frontend_audit.md` §9 (zero backend edits for `Q-01`–`Q-03`, `FE-11` offline banner scope, `AGENTS.md` line 3 wording). No frontend code started until `PR #14` merges.
+
 ### F0.1 Read All PRD §0 Sources, Run Backend Tests, & Verify Local API (2027-01-02)
 - Done: Read all `FRONTEND_PRD.md` §0 sources (`docs/decisions.md`, `FRONTEND_PRD.md`, `src/tpw/api/{app,schemas,services,preview}.py`, `src/tpw/rules/*`, `src/tpw/config.py`, `docs/openapi.json`, `DESIGN.md`, `design/tailwind.config.js`, all `22` `design/screens/` HTML exports, `docs/frontend_api_needs.md`, `tasks.md` `FE-01`..`FE-13`), ran full backend lint/tests, verified OpenAPI schema parity, and exercised all `9` `/api/v1` endpoints + CORS + error responses against local `uvicorn` on `data/tpw.db` (zero DB/cache writes).
 - Files: `FRONTEND_TASKS.md`, `progress.md`, `docs/journal.md`
