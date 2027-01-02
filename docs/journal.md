@@ -1384,3 +1384,26 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Problems & errors (and how solved):** None.
 - **Anomalies / unusual findings:** `T5.4` scheduled daily runs remain `0/3` (`2` passing manual runs; first cron trigger due `2027-01-02 15:17 UTC`). Open Gate FG items (`ENV-01` WebKit host `libavif16`, `PERF-01` mobile slow-4G `907.7 KB` native PNG) are surfaced transparently for the owner's decision.
 - **Decisions & reasons:** None new (awaiting owner's explicit **Gate FG** decision).
+
+
+---
+
+### F5.4 Gate FG Owner Approval (`ADR-027`) & Closure of Frontend Phase (`PR #21`) (2027-01-02)
+- **What was done:**
+  - Synced `develop` via fast-forward merge to merged `PR #20` (`07f1df2`).
+  - Recorded the owner's explicit **Gate FG APPROVAL** (`ADR-027`) after completing the 5-minute manual test (`reports/frontend_qa.md` §9), accepting `ENV-01` (WebKit not run on dev host) and `PERF-01` (keep native 10 m lossless PNG per `ADR-017`) as documented known limitations.
+  - Marked `F5.4` complete (`[x]`) in `docs/FRONTEND_TASKS.md`, updated the Frontend status notes in `docs/tasks.md` (backend tasks/gates untouched), recorded `Gate FG` = `APPROVED` and closed the Frontend phase in `progress.md`, appended `ADR-027` to `docs/decisions.md` and this entry to `docs/journal.md`, and opened `PR #21` (`develop -> main`) without deploying.
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** `T5.4` (three consecutive unattended scheduled daily runs at `15:17 UTC` on `main`) remains `0/3` as of `2027-01-02T08:30Z` (`2` passing manual runs; first scheduled cron trigger due `2027-01-02 15:17 UTC`). `T3.3` public deployment remains postponed to Final Deployment after owner go-ahead and `ADR-019` Render pricing check.
+- **Decisions & reasons:**
+
+#### Decision: `ADR-027` — Owner Approval of Gate FG & Closure of Frontend Phase (`F5.4`)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Owner (`Islam`) completed the Gate FG manual verification, merged `PR #20` (`07f1df2`), explicitly **approved Gate FG** (`F5.4`), formally closed the **Frontend** phase (`F0`–`F5`), and accepted **`ENV-01`** (WebKit not run on the Linux dev host due to missing `libavif16`) and **`PERF-01`** (keep backend native 10 m lossless PNG previews per `ADR-017` despite slow-4G mobile Lighthouse `<85` on map routes) as known limitations. No deployment is executed yet.
+- **Why:** All `12` in-scope frontend requirements (`FE-01`–`FE-08`, `FE-10`–`FE-13`), automated frontend and backend test suites, accessibility audits, truth/data audits, and the owner's live manual check passed with zero backend/OpenAPI changes; preserving lossless native 10 m PNGs maintains visual water-clarity fidelity for specialists (`ADR-017`).
+- **Alternatives:** Forcing host OS library installs via `sudo` for local WebKit; switching backend preview PNGs to lossy WebP (violates `ADR-017` and zero-backend-change constraint); or deploying immediately without a separate explicit deployment step and `ADR-019` Render pricing check.
+- **Key numbers:** `PR #20` merged (`07f1df2`, `7/7` CI checks green); `65/65` Vitest unit/contract tests; `42/42` Playwright E2E/a11y/responsive/data checks (`21/21` Chromium + `21/21` Firefox, `0` axe WCAG 2.2 AA violations across `17` views); WebKit `not run` (`ENV-01`); Lighthouse A11y `100` (all `10`), BP `96–100` (all `10`), Desktop Perf `93–100` (all `5`), Mobile Perf `87–88` non-map / `65` Home & `57` Evidence (`907.7 KB` lossless PNG = `67.3–69.5%` bytes, `PERF-01`); `174/174` local backend pytest; `0` npm audit vulnerabilities; `0` changes in `backend/` or `docs/openapi.json`; `T5.4` scheduled daily runs `0/3`.
+- **Problems:** None recorded during Gate FG approval.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** `ENV-01` (WebKit not run on dev host lacking `libavif16`) and `PERF-01` (mobile slow-4G transfer cost of the `907.7 KB` native 10 m lossless PNG per `ADR-017`) are formally accepted as known limitations; `T5.4` unattended scheduled runs (`0/3`) continue on `main`; public deployment (`T3.3` + static `web/dist/`) remains paused until Final Deployment.
+- **Plain Arabic sentence (for a non-specialist):** بعد الفحص اليدوي للموقع، اعتمد صاحب المشروع البوابة النهائية للواجهة وأغلق مرحلة الواجهة رسمياً مع توثيق القيود المعروفة بشفافية، وأصبح المشروع جاهزاً لمرحلة النشر النهائي عند طلب صاحب المشروع.
