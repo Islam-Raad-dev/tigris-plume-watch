@@ -63,6 +63,8 @@ from tpw.process.features import FEATURE_VERSION_F3
 SEEDS_STABILITY: tuple[int, ...] = (42, 43, 44, 45, 46)
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -70,7 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--report-md",
         type=Path,
-        default=Path("reports/g1_evaluation.md"),
+        default=REPO_ROOT / "reports" / "g1_evaluation.md",
         help="Output Gate G1 report path (default: reports/g1_evaluation.md).",
     )
     return parser

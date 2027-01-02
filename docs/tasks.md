@@ -1,6 +1,6 @@
 # Tasks: backend, data, AI
 
-> **Frontend phase (started 2027-01-02, `ADR-022`):** Gate G3 (`T5.5`, `ADR-021`) passed and `PR #13` merged (`f0b2b5f`). Active frontend requirements and execution tasks live in [FRONTEND_PRD.md](FRONTEND_PRD.md) and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`).
+> **Frontend phase (started 2027-01-02, `ADR-022`; monorepo layout `ADR-023`):** Gate G3 (`T5.5`, `ADR-021`) passed and `PR #13` merged (`f0b2b5f`). Active frontend requirements and execution tasks live in [FRONTEND_PRD.md](FRONTEND_PRD.md) and [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`, targeting `web/`).
 
 Day 1 = 2026-12-27. Status lives in `progress.md`, not here. Do tasks in order unless dependencies allow otherwise. `OWNER` = needs the human. References like P6 point to `PRD.md` sections. The `PR` column groups tasks into one pull request (AGENTS.md section 9).
 
@@ -64,7 +64,7 @@ Days 11-15 specialist Web UI and PWA (current website ships without alerts), 16 
 
 ## Frontend: missing screens and states
 
-*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`–`ADR-019` & `docs/frontend_api_needs.md`. Now governed by [FRONTEND_PRD.md](FRONTEND_PRD.md) and scheduled via [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`, started `2027-01-02` under `ADR-022`). Backend task IDs, acceptance criteria, and gates (`G1`–`G3`) above are unchanged.*
+*Verified against all 22 chosen Stitch screens under `design/screens/` (`11` desktop + `11` mobile) and updated to match `ADR-015`–`ADR-019` & `docs/frontend_api_needs.md`. Now governed by [FRONTEND_PRD.md](FRONTEND_PRD.md) and scheduled via [FRONTEND_TASKS.md](FRONTEND_TASKS.md) (`F0`–`F5`, targeting `web/` per `ADR-023`). Backend task IDs, acceptance criteria, and gates (`G1`–`G3`) above are unchanged.*
 
 | ID | Missing Screen or State | Verified Against `design/screens/` | Scope / Notes (`ADR-015`) |
 |---|---|---|---|

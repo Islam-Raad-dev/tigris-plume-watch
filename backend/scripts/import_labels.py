@@ -20,6 +20,8 @@ from tpw.process.labels import (
 )
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,13 +29,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--labels-csv",
         type=Path,
-        default=Path("data/label_pack/labels_ai.csv"),
+        default=REPO_ROOT / "data" / "label_pack" / "labels_ai.csv",
         help="Path to filled labels CSV (default: data/label_pack/labels_ai.csv per ADR-005)",
     )
     parser.add_argument(
         "--blind-key",
         type=Path,
-        default=Path("data/label_pack/_blind_key.json"),
+        default=REPO_ROOT / "data" / "label_pack" / "_blind_key.json",
         help="Path to _blind_key.json generated in T1.5",
     )
     parser.add_argument(
@@ -51,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--report-md",
         type=Path,
-        default=Path("reports/labels_summary.md"),
+        default=REPO_ROOT / "reports" / "labels_summary.md",
         help="Output Markdown summary report path",
     )
     return parser

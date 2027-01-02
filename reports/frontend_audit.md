@@ -179,3 +179,10 @@ No blocking API gap was found, so **no backend modification is proposed**. Befor
 1. **Zero backend API changes confirmed?** Confirm proceeding with frontend-side handling of `Q-01` (full calendar axis showing omitted/null/trailing-outdated rain days as visibly missing), `Q-02` (optical width-vs-50% indicator on Evidence without inferring `CHECK_NOW` on arbitrary past scenes), and `Q-03` (date-cursor pagination on Evidence) — leaving `docs/openapi.json` and all backend code untouched.
 2. **Offline banner (`FE-11`) scope:** Confirm implementing browser offline detection + explicit cached-timestamp warning banner (without aggressive service-worker caching of `/api/v1/status`, so cached `NORMAL` can never appear live).
 3. **`AGENTS.md` line 3 wording:** Leave untouched, or update the phase sentence (`backend, data, AI` -> `frontend`) after Phase F0 merges?
+
+### Owner Resolution Addendum (`ADR-023`, 2027-01-02)
+- All three items above were resolved by the owner after `PR #14` merged (`4f7e1fe`), recorded in `docs/decisions.md` (`ADR-023`):
+  1. **Zero backend API changes for `Q-01`–`Q-03`:** Handle all three in `web/` (replacing `frontend/`); specifically for `Q-03` (`/api/v1/observations` pagination), use an **inclusive `to` date and deduplicate by `scene_id`**.
+  2. **Offline banner (`FE-11`):** Implement browser offline banner **without service worker caching**.
+  3. **Typography:** Use a **self-hosted Arabic font** (`IBM Plex Sans Arabic`) in `web/`.
+  4. **Monorepo & `AGENTS.md`:** Repo restructured into `backend/`, future `web/` (Phase F1), `docs/` (`PRD.md`, `tasks.md`, `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `decisions.md`, `journal.md`, `frontend_api_needs.md`, `openapi.json`, `progress-archive.md`), `design/` (`DESIGN.md`, `screens/`, `tailwind.config.js`), and root files (`data/` stays at root); `AGENTS.md` line 3 updated to `frontend`.

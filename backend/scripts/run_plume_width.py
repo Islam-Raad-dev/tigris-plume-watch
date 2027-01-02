@@ -44,6 +44,8 @@ from tpw.process.screening import (
 )
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--report-md",
         type=Path,
-        default=Path("reports/plume_width_t24.md"),
+        default=REPO_ROOT / "reports" / "plume_width_t24.md",
         help="Markdown report output path.",
     )
     parser.add_argument(

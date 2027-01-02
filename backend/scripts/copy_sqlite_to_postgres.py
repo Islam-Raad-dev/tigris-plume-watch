@@ -5,8 +5,10 @@ Reads the target connection string from an environment variable (never CLI flags
 database passwords are never recorded in shell history or process listings.
 
 Usage:
-    TPW_TARGET_DATABASE_URL="postgresql://..." python scripts/copy_sqlite_to_postgres.py --dry-run
-    TPW_TARGET_DATABASE_URL="postgresql://..." python scripts/copy_sqlite_to_postgres.py
+    TPW_TARGET_DATABASE_URL="postgresql://..." \\
+        python backend/scripts/copy_sqlite_to_postgres.py --dry-run
+    TPW_TARGET_DATABASE_URL="postgresql://..." \\
+        python backend/scripts/copy_sqlite_to_postgres.py
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ from tpw.config import configure_logging
 from tpw.db.migrate_data import copy_sqlite_to_target
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
 
 
 def _parse_args() -> argparse.Namespace:
@@ -30,7 +34,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--source",
         type=Path,
-        default=Path("data/tpw.db"),
+        default=REPO_ROOT / "data" / "tpw.db",
         help="Path to local source SQLite file (opened strictly read-only).",
     )
     parser.add_argument(

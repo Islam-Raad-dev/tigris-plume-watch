@@ -51,7 +51,8 @@ from tpw.pipeline.daily import (
 from tpw.process.features import F3_REQUIRED_BANDS, FEATURE_VERSION_F3
 from tpw.process.screening import build_confluence_water_polygons
 
-ROOT = Path(__file__).resolve().parents[1]
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _write_synthetic_scene_bands(
@@ -978,7 +979,7 @@ def test_cli_entrypoint_exits_nonzero_on_failure_and_writes_summary(tmp_path: Pa
     proc = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts" / "run_daily_job.py"),
+            str(BACKEND_ROOT / "scripts" / "run_daily_job.py"),
             "--as-of-date",
             "2027-01-01",
             "--summary-file",
@@ -1004,7 +1005,7 @@ def test_cli_entrypoint_exits_nonzero_on_failure_and_writes_summary(tmp_path: Pa
 
 
 def test_daily_workflow_yaml_contract_schedule_secrets_and_visible_failure() -> None:
-    wf_path = ROOT / ".github" / "workflows" / "daily-pipeline.yml"
+    wf_path = REPO_ROOT / ".github" / "workflows" / "daily-pipeline.yml"
     assert wf_path.is_file()
     content = wf_path.read_text(encoding="utf-8")
 
@@ -1019,7 +1020,7 @@ def test_daily_workflow_yaml_contract_schedule_secrets_and_visible_failure() -> 
 
     # Secret wiring & zero secret leaks or external web-service dependency
     assert "${{ secrets.TPW_DATABASE_URL }}" in content
-    assert "python scripts/run_daily_job.py" in content
+    assert "python backend/scripts/run_daily_job.py" in content
     assert "postgresql://" not in content
     assert "neon.tech" not in content
     assert "onrender.com" not in content

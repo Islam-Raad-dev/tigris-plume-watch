@@ -6,8 +6,8 @@ never prints secrets, logs every run into `job_run`, and exits non-zero on any f
 GitHub Actions notifies the operator via built-in workflow failure emails.
 
 Usage:
-    python scripts/run_daily_job.py
-    python scripts/run_daily_job.py --as-of-date 2027-01-01 --trigger workflow_dispatch
+    python backend/scripts/run_daily_job.py
+    python backend/scripts/run_daily_job.py --as-of-date 2027-01-01 --trigger workflow_dispatch
 """
 
 from __future__ import annotations

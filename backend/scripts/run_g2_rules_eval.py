@@ -66,6 +66,8 @@ from tpw.rules import (
 )
 
 logger = logging.getLogger(__name__)
+_SCRIPT_PARENT = Path(__file__).resolve().parents[1]
+REPO_ROOT = _SCRIPT_PARENT.parent if _SCRIPT_PARENT.name == "backend" else _SCRIPT_PARENT
 
 WIDTH_SWEEP_2018_2025: tuple[float, ...] = (
     0.00,
@@ -89,7 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--report-md",
         type=Path,
-        default=Path("reports/g2_rules_evaluation.md"),
+        default=REPO_ROOT / "reports" / "g2_rules_evaluation.md",
         help="Output markdown report path (default: reports/g2_rules_evaluation.md).",
     )
     return parser
