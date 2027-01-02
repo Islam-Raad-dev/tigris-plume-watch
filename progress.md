@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
 - Task: Phase F2 (`F2.1`–`F2.3`) | Status: WAITING FOR MERGE: PR #17
-- Last done step: Completed all Phase F2 tasks (`F2.1`–`F2.3`, `3` commits on `develop`): full Home status column for all four operational states (`CHECK_NOW`, `WATCH`, `NORMAL` with `"هذا لا يعني أن الماء آمن."`, `STALE` + `NO_VALID_IMAGE_EVER`), combined old-image `WATCH + STALE`, rain unavailable (non-active & sticky-active), rejected pass, and offline cached-timestamp note (`F2.1`); Home arrival windows strictly for non-expired `CHECK_NOW` with expired non-safety notice (`F2.2`); and interactive Leaflet `RiverMap` over backend native 10 m true-color previews + static `/api/v1/geometry/river` polygons with zoom, pan, reset, keyboard support, scene date pill, corridor toggle, lazy view-only fetch, zero third-party tiles, zero plume outline, and retryable failure state (`F2.3`); captured & visually verified `390px` and `1440px` screenshots across all `10` states with explicit data provenance; opening `PR #17` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review `390px`/`1440px` screenshots and merge `PR #17` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F3 (`F3.1`–`F3.4`: Evidence scene archive & detail, Hamrin rain chart with visibly missing days, April 2026 interactive replay, Arrival Time hours-only, and About).
-- Uncommitted or running: Clean working tree once `F2.3` commits; `PR #17` open (`develop -> main`); **do not push to `develop` while PR #17 is open** and **do not start Phase F3 yet**.
-- Waiting on owner: Review Phase F2 screenshots & merge `PR #17` (`develop -> main`) to unblock Phase F3.
+- Last done step: Fixed PR #17 review bug on `develop`: `RiverMap` preview PNG retry now uses a per-attempt `retry` query parameter (`apiClient.getPreviewImageUrl(sceneId, retryAttempt)` -> `?retry=1`, `?retry=2`, resetting cleanly when `sceneId` changes), removes the failed overlay element on image error, and avoids redundant remounts on `riverGeometry` updates; added TDD regression test (`riverMap.test.tsx`, failed before fix, passed after) and verified real Chrome recovery (`HTTP 503` -> click Retry -> `HTTP 200 image/png` `?retry=1` `609×718` `929,133 B`) with `0` backend changes; pushed fix commit to `PR #17` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #17` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F3 (`F3.1`–`F3.4`).
+- Uncommitted or running: Clean working tree once fix commit lands; `PR #17` open (`develop -> main`); **do not push further to `develop` while PR #17 is open** and **do not start Phase F3 yet**.
+- Waiting on owner: Review map preview retry fix & merge `PR #17` (`develop -> main`) to unblock Phase F3.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### PR #17 Review Fix — RiverMap Preview PNG Retry Request (`F2.3`) (2027-01-02)
+- Done: Fixed owner-reported bug where clicking Retry after an `HTTP 503` preview PNG failure remounted `L.imageOverlay` with the identical URL and sent no fresh request: added optional `retryAttempt` query param (`?retry=1`, `?retry=2`, ...) to `apiClient.getPreviewImageUrl`, scoped retry state per `sceneId` in `RiverMap.tsx`, removed failed overlay on `error`, decoupled image overlay effect from `riverGeometry`, and added TDD regression tests (`riverMap.test.tsx`, `client.contract.test.ts`).
+- Files: `web/src/api/client.ts`, `web/src/components/RiverMap.tsx`, `web/src/__tests__/{riverMap.test.tsx,client.contract.test.ts}`, `docs/journal.md`, `progress.md`
+- Verified by: Pre-fix `npx vitest run src/__tests__/riverMap.test.tsx` -> `1 failed` (`expected ?retry=1, received identical URL`); post-fix `check:api-types` OK, `lint` clean, `typecheck` clean, `npm run test` -> `10 passed (10)`, `42 passed (42)`, `npm run build` OK; real Chrome CDP test (`HTTP 503` -> click Retry -> `GET /preview?retry=1` -> `HTTP 200 image/png` `929,133 B`, `609×718`, alert cleared) -> `PASSED`; `git diff --stat origin/main..HEAD -- backend/` -> empty.
+- Problems / open: `WAITING FOR MERGE: PR #17`.
+
 ### F2.3 Interactive Leaflet River Map, Failure State, All-State Screenshots, & Phase F2 PR (`PR #17`) (2027-01-02)
 - Done: Built interactive `RiverMap` component (`web/src/components/RiverMap.tsx`) over backend native 10 m true-color preview PNGs + static `/api/v1/geometry/river` polygons (`zoom`, `pan`, `reset`, corridor toggle, full keyboard arrows/`+`/`-`/`0`, scene date pill, lazy view-only fetch, zero third-party tiles, zero plume outline, zero rain layer toggle, retryable metadata & image failure states), wired into `HomePage`, added `5` unit tests (`riverMap.test.tsx`), and captured/inspected `390px` & `1440px` screenshots across all `10` states.
 - Files: `web/src/components/{RiverMap,Icon}.tsx`, `web/src/pages/HomePage.tsx`, `web/src/main.tsx`, `web/src/styles/global.css`, `web/src/__tests__/{riverMap,app.smoke,navigation,homeStatus}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

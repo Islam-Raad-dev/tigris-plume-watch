@@ -1131,3 +1131,17 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Verified `daily-pipeline.yml` (`T5.4`) status: `2` manual (`workflow_dispatch`) runs on `main` passed (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled run due `2027-01-02 15:17 UTC`).
   - Zero changes in `backend/` or `docs/openapi.json`; `11` native 10 m previews already precomputed inside local `data/tpw.db` rendered instantaneously locally.
 - **Decisions & reasons:** None new beyond `ADR-015`–`ADR-017` and `ADR-022`–`ADR-024`.
+
+---
+
+### PR #17 Review Fix — `RiverMap` Preview PNG Retry Forces Fresh Request (`F2.3`) (2027-01-02)
+- **What was done:**
+  - Reproduced owner's PR #17 review finding: when `GET /api/v1/observations/{scene_id}/preview` failed (`HTTP 503`), clicking the map Retry button remounted `L.imageOverlay` with the exact same URL, letting the browser reuse the failed load instead of issuing a fresh request.
+  - Added TDD regression test in `web/src/__tests__/riverMap.test.tsx` FIRST and confirmed it failed against the unfixed code (`Expected ".../preview?retry=1"`, `Received ".../preview"`).
+  - Updated `apiClient.getPreviewImageUrl(sceneId, retryAttempt?)` (`web/src/api/client.ts`) to append `?retry=<n>` when `retryAttempt > 0` (leaving initial load URL unchanged and requiring zero backend changes and zero custom headers), scoped retry counter per `sceneId` in `web/src/components/RiverMap.tsx`, removed the failed `L.imageOverlay` inside `handleError` so no broken `<img>` icon lingers in the map canvas, and removed `riverGeometry` from the image-overlay effect dependency list to avoid redundant reloads.
+  - Verified in a real Chromium browser (headless Chrome + CDP against production `web/dist/` and live local `uvicorn` on `data/tpw.db`): initial `GET /api/v1/observations/S2A_38SMB_20261223_1_L2A/preview` returned `503` showing the alert + Retry button; after recovery, clicking Retry sent a new `GET /api/v1/observations/S2A_38SMB_20261223_1_L2A/preview?retry=1` returning `200 image/png` (`929,133` bytes), cleared the alert, and rendered the `609×718` satellite image cleanly.
+- **Problems & errors (and how solved):**
+  - During the browser visual check of the `503` failure screenshot, noticed the failed `<img>` overlay left a browser broken-image icon over the map canvas -> removed the failed overlay inside `handleError` and re-verified cleanly.
+  - Typing `imageOverlayFactory` in `riverMap.test.tsx` hit `TS2493` / unused-param lint before switching to a typed `vi.fn<(url: string, ...) => ...>()` generic, resolving both `tsc` and `eslint --max-warnings=0`.
+- **Anomalies / unusual findings:** Unmodified FastAPI backend cleanly accepts the extra `?retry=1` query parameter on `GET /api/v1/observations/{scene_id}/preview` and returns the full native 10 m PNG (`200 image/png`, `929,133` bytes).
+- **Decisions & reasons:** None new (bug fix on `PR #17` strictly within `web/`, zero backend/OpenAPI changes).

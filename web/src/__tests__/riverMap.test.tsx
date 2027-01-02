@@ -59,7 +59,9 @@ const leafletMockState = vi.hoisted(() => {
   const tileLayerMock = vi.fn();
   const mapFactory = vi.fn(() => mapMock);
   const geoJSONFactory = vi.fn(() => geoJsonLayer);
-  const imageOverlayFactory = vi.fn(() => imageOverlayLayer);
+  const imageOverlayFactory = vi.fn<
+    (url: string, bounds: unknown, options?: unknown) => typeof imageOverlayLayer
+  >(() => imageOverlayLayer);
   const latLngBoundsFactory = vi.fn(() => ({
     pad: vi.fn(() => 'padded-bounds'),
   }));
@@ -279,6 +281,72 @@ describe('Interactive RiverMap over backend 10 m previews (F2.3, FE-07, PRD §8)
     await waitFor(() => {
       expect(metaSpy).toHaveBeenCalledTimes(2);
       expect(leafletMockState.imageOverlayFactory).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('uses a distinct retry query parameter on each image retry so the browser sends a fresh request', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue(realApiFixtures.previewMetaApr05);
+
+    const { rerender } = render(
+      <RiverMap
+        sceneId="S2C_38SMB_20260405_0_L2A"
+        sceneAcquiredAt={realApiFixtures.previewMetaApr05.acquired_at}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(leafletMockState.imageOverlayFactory).toHaveBeenCalledTimes(1);
+    });
+    const firstUrl = leafletMockState.imageOverlayFactory.mock.calls[0]?.[0];
+    expect(firstUrl).toBe('/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview');
+
+    // First failure -> click Retry -> must request a new URL with retry=1
+    act(() => {
+      leafletMockState.emitImageEvent('error');
+    });
+    await user.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
+    await waitFor(() => {
+      expect(leafletMockState.imageOverlayFactory).toHaveBeenCalledTimes(2);
+    });
+    const secondUrl = leafletMockState.imageOverlayFactory.mock.calls[1]?.[0];
+    expect(secondUrl).toBe('/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview?retry=1');
+    expect(secondUrl).not.toBe(firstUrl);
+
+    // Second failure -> click Retry -> must request another distinct URL with retry=2
+    act(() => {
+      leafletMockState.emitImageEvent('error');
+    });
+    await user.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
+    await waitFor(() => {
+      expect(leafletMockState.imageOverlayFactory).toHaveBeenCalledTimes(3);
+    });
+    const thirdUrl = leafletMockState.imageOverlayFactory.mock.calls[2]?.[0];
+    expect(thirdUrl).toBe('/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview?retry=2');
+    expect(thirdUrl).not.toBe(secondUrl);
+
+    act(() => {
+      leafletMockState.emitImageEvent('load');
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    // Switching to another scene resets the retry counter back to clean URL
+    vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue({
+      ...realApiFixtures.previewMetaApr05,
+      scene_id: 'S2A_38SMB_20260414_0_L2A',
+    });
+    rerender(
+      <RiverMap
+        sceneId="S2A_38SMB_20260414_0_L2A"
+        sceneAcquiredAt="2026-04-14T07:51:00Z"
+      />,
+    );
+    await waitFor(() => {
+      expect(leafletMockState.imageOverlayFactory).toHaveBeenLastCalledWith(
+        '/api/v1/observations/S2A_38SMB_20260414_0_L2A/preview',
+        expect.anything(),
+        expect.anything(),
+      );
     });
   });
 

@@ -254,10 +254,11 @@ export function createApiClient(options: ApiClientOptions = {}) {
       );
     },
 
-    getPreviewImageUrl(sceneId: string): string {
+    getPreviewImageUrl(sceneId: string, retryAttempt?: number): string {
       return buildApiUrl(
         baseUrl,
         `/api/v1/observations/${encodeURIComponent(sceneId)}/preview`,
+        retryAttempt !== undefined && retryAttempt > 0 ? { retry: retryAttempt } : undefined,
       );
     },
 

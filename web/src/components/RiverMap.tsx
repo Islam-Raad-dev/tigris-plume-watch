@@ -102,9 +102,13 @@ export function RiverMap({
 
   const [showCorridor, setShowCorridor] = useState(true);
   const [imageState, setImageState] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
-  const [imageRetryCount, setImageRetryCount] = useState(0);
+  const [imageRetry, setImageRetry] = useState<{ sceneId: string | null; count: number }>({
+    sceneId: null,
+    count: 0,
+  });
   const [zoomLevel, setZoomLevel] = useState<number>(13);
   const [announcement, setAnnouncement] = useState<string>('');
+  const effectiveImageRetryCount = imageRetry.sceneId === sceneId ? imageRetry.count : 0;
 
   const riverResource = useApiResource(
     (signal) => apiClient.getRiverGeometry(signal),
@@ -239,8 +243,8 @@ export function RiverMap({
     }
 
     setImageState('loading');
-    const imageUrl = apiClient.getPreviewImageUrl(sceneId);
-    const bounds = toLeafletBounds(previewMeta, riverGeometry);
+    const imageUrl = apiClient.getPreviewImageUrl(sceneId, effectiveImageRetryCount);
+    const bounds = toLeafletBounds(previewMeta, null);
     const overlay = L.imageOverlay(imageUrl, bounds, {
       alt: `معاينة فضائية بالألوان الحقيقية بدقة 10 أمتار للمشهد ${sceneId}`,
       interactive: false,
@@ -250,6 +254,10 @@ export function RiverMap({
       setImageState('loaded');
     };
     const handleError = () => {
+      overlay.remove();
+      if (imageLayerRef.current === overlay) {
+        imageLayerRef.current = null;
+      }
       setImageState('error');
     };
 
@@ -271,7 +279,7 @@ export function RiverMap({
         imageLayerRef.current = null;
       }
     };
-  }, [sceneId, previewMeta, riverGeometry, imageRetryCount]);
+  }, [sceneId, previewMeta, effectiveImageRetryCount]);
 
   const handleZoomIn = useCallback(() => {
     const map = mapInstanceRef.current;
@@ -314,7 +322,10 @@ export function RiverMap({
       previewResource.retry();
     }
     if (imageState === 'error') {
-      setImageRetryCount((count) => count + 1);
+      setImageRetry((prev) => ({
+        sceneId,
+        count: (prev.sceneId === sceneId ? prev.count : 0) + 1,
+      }));
     }
   }, [riverResource, previewResource, sceneId, imageState]);
 
