@@ -1,9 +1,9 @@
 # Progress
 ## Resume here
-- Task: F4.4 | Status: READY
-- Last done step: Completed `F4.3` — built `web/e2e/responsive.spec.ts`, verified `0` horizontal overflow across all `5` PRD widths (`360`, `390`, `768`, `1024`, `1440 px`), captured & inspected `52` PNGs (`phase_f4_screenshots.md`), visually & geometrically verified exact river corridor alignment on `4` real Sentinel-2 previews, documented every difference vs `design/` in `reports/frontend_qa.md`, and archived older log entries (`T4.1`–`F1.3`) to `docs/progress-archive.md`.
-- Next exact step (with command): Run Playwright cross-browser suite on Chromium, Firefox, AND WebKit (`e2e/e2e.spec.ts`), and run Lighthouse on production `vite preview` build reporting map-image cost separately (`FRONTEND_PRD.md` §10).
-- Uncommitted or running: Committing `F4.3` on `develop`.
+- Task: F4.5 | Status: READY
+- Last done step: Completed `F4.4` — ran Chromium (`12/12` pass), Firefox (`12/12` pass), WebKit (`not run`, blocked by missing host `libavif16`), and Lighthouse `12.8.2` across all `5` routes (mobile + desktop); caught and fixed `BUG-04` (favicon 404), `BUG-05` (CLS `0.765 -> 0.000`), and `BUG-06` (Leaflet/route code-splitting, `0` Rollup warnings), proving all `3` red -> green via `perfHealth.spec.ts`.
+- Next exact step (with command): Run `F4.5` line-by-line truth audit tracing every visible sentence and number across `web/src/pages/*` and `web/src/components/*` to `/api/v1/*`, approved templates, or repo reports, and verifying every `FRONTEND_PRD.md` §6 rule line by line.
+- Uncommitted or running: Committing `F4.4` on `develop`.
 - Waiting on owner: Nothing; executing Phase F4 (`F4.1`–`F4.6`) on `develop` -> one PR to `main` then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
@@ -25,8 +25,8 @@
 | F3.4 | DONE | 2027-01-02 | `6c36a0d` | F3 (`PR #18`, merged `480091b`) |
 | F4.1 | DONE | 2027-01-02 | `ee93479` | F4 |
 | F4.2 | DONE | 2027-01-02 | `8ee27f2` | F4 |
-| F4.3 | DONE | 2027-01-02 | pending | F4 |
-| F4.4 | TODO | - | - | F4 |
+| F4.3 | DONE | 2027-01-02 | `8b89b52` | F4 |
+| F4.4 | DONE | 2027-01-02 | pending | F4 |
 | F4.5 | TODO | - | - | F4 |
 | F4.6 | TODO | - | - | F4 |
 | F5.1 | TODO | - | - | F5 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F4.4 Lighthouse Performance & Cross-Browser Verification (`BUG-04`–`BUG-06`) (2027-01-02)
+- Done: Ran cross-browser Playwright checks (Chromium `12/12` pass, Firefox `12/12` pass, WebKit blocked/not run on host missing `libavif16`) and Lighthouse `12.8.2` across all `5` routes (`mobile` + `desktop`, breaking out the `907.7 KB` native 10 m PNG separately); caught and fixed `BUG-04` (`web/public/favicon.svg` + `<link rel="icon">` eliminating 404 console error), `BUG-05` (`scrollbar-gutter: stable` + reserved loading `min-height` cutting CLS from `0.765` to `0.000`), and `BUG-06` (`React.lazy` for `EvidencePage`/`ReplayPage`/`RiverMap` + `manualChunks` separating `vendor-leaflet` `149.7 kB` + `leaflet.css`, eliminating Rollup `>500 kB` warning), each proven red -> green in `web/e2e/perfHealth.spec.ts`.
+- Files: `web/public/favicon.svg`, `web/index.html`, `web/src/{App,main}.tsx`, `web/src/components/{RiverMap,HamrinRainChart}.tsx`, `web/src/pages/{HomePage,EvidencePage,ReplayPage}.tsx`, `web/src/styles/global.css`, `web/vite.config.ts`, `web/e2e/{perfHealth,e2e}.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Pre-fix `perfHealth.spec.ts` -> `3 failed`; post-fix `npm run lint` clean, `npm run typecheck` clean, `npm run test` -> `14 passed (14)`, `65 passed (65)`, `npm run build` -> exit `0` (`0` chunk warnings); Playwright Chromium+Firefox -> **`24 passed (1.7m)`**; Lighthouse post-fix -> A11y **`100`** (all `10`), BP **`96–100`** (all `10`), Desktop Perf **`93–100`** (all `5`), Mobile Perf **`87–88`** non-map / `65` Home & `57` Evidence (`67–69.5%` bytes = `907.7 KB` native PNG per `ADR-017`).
+- Problems / open: WebKit blocked on host (`missing libavif16`, recorded honestly as `not run`); mobile slow-4G map routes `<85` due to `907.7 KB` backend PNG (`PERF-01`, reported separately per PRD §10). Proceeding to `F4.5`.
+
 ### F4.3 Responsive Screenshots (`360`/`390`/`1440 px`), Design Diff, & River Corridor Alignment (2027-01-02)
 - Done: Added `web/e2e/responsive.spec.ts` verifying `0` horizontal overflow across all `5` PRD widths (`360`, `390`, `768`, `1024`, `1440 px`), captured & visually inspected `52` PNGs (`phase_f4_screenshots.md`, clearly labeled live API vs test data), verified river corridor alignment geometrically & visually (`ON`/`OFF` pairs on `2026-12-23`, `2026-04-05`, `2026-04-14`, `2026-04-22` confirming exact Tigris channel fit), documented every difference vs `design/` in `reports/frontend_qa.md`, and archived `T4.1`–`F1.3` to `docs/progress-archive.md`.
 - Files: `web/e2e/responsive.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal,progress-archive}.md`, `progress.md`

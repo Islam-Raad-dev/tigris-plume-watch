@@ -1281,3 +1281,22 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Comparing `design/screens/latency/Latency.png` with our rendered `/eta` revealed that Stitch's original static mockup suffered from an RTL BiDi reversal (`29.2 - 17.5 ساعة`), whereas our `<bdi dir="ltr">` rendering displays the true chronological low-to-high range (`17.5–29.2 ساعة`).
   - Visual inspection of `corridor_align_20260405_on.png` confirms the static upstream (`#385B6E`) and downstream (`#0B4F5C`) corridor polygons align tightly to the actual Tigris channel banks on Sentinel-2 10 m imagery, cleanly framing the dark April 5, 2026 plume downstream of the Diyala mouth.
 - **Decisions & reasons:** None new (`0` design changes proposed; all PRD/ADR layouts matched cleanly).
+
+
+---
+
+### F4.4 Lighthouse Performance & Cross-Browser Verification (`BUG-04`, `BUG-05`, `BUG-06`) (2027-01-02)
+- **What was done:**
+  - Executed Playwright E2E across all `3` configured browser engines (`chromium`, `firefox`, `webkit`) against production `vite preview` + live local `uvicorn` (`data/tpw.db`).
+  - Executed Lighthouse `12.8.2` across all `5` routes (`/`, `/evidence`, `/replay`, `/eta`, `/about`) in both mobile (simulated slow-4G) and desktop presets, extracting total transfer bytes vs native 10 m map preview PNG bytes (`907.7 KB`) separately per `FRONTEND_PRD.md` §10.
+  - Added `web/e2e/perfHealth.spec.ts` proving three pre-fix Lighthouse/performance bugs RED (`BUG-04` missing favicon 404, `BUG-05` `0.765` mobile Home CLS / `0.287` desktop RTL scrollbar shift / `0.440` Evidence CLS, `BUG-06` `528,421 B` monolithic JS bundling Leaflet on `/eta`), applied zero-design-change fixes (`web/public/favicon.svg`, `<link rel="icon">`, `scrollbar-gutter: stable`, realistic loading-panel `min-height`, `React.lazy` on `EvidencePage`/`ReplayPage`/`RiverMap` + `manualChunks` in `web/vite.config.ts` moving `leaflet.css` into `RiverMap.tsx`), verified all `65` Vitest tests, `24/24` Chromium+Firefox Playwright tests, and re-measured Lighthouse post-fix.
+- **Problems & errors (and how solved):**
+  - **`BUG-04` (`404 /favicon.ico`):** Dropped Lighthouse Best Practices to `93` on map pages (`< 95` target) -> added brand SVG favicon + `<link rel="icon">`, raising BP to `100` on `/about`/`/eta`/`/replay` and `96` on `/`/`/evidence` (all `>= 95`).
+  - **`BUG-05` (CLS `0.287–0.765`):** RTL vertical scrollbar appearing on `html` shifted desktop Home by `0.287`, and short loading panels caused mobile Home (`0.765`) and Evidence (`0.440`) shifts -> added `scrollbar-gutter: stable` and loading `min-height` reserves, dropping CLS to `0.000` on Home desktop/mobile and Evidence desktop/mobile and raising Desktop Perf to `93` on both `/` and `/evidence`.
+  - **`BUG-06` (Monolithic `528 kB` JS bundle):** Loaded Leaflet even on `/eta` and `/about` -> lazy-loaded `EvidencePage`, `ReplayPage`, and `RiverMap` (keeping `HomePage`, `EtaPage`, `AboutPage`, `NotFoundPage` eager so existing unit tests and Home FCP stayed fast) and split `vendor-leaflet` (`149.7 kB`) + `vendor-react` (`262.4 kB`) -> cleared Rollup `>500 kB` warning and raised mobile Perf on `/about`/`/eta`/`/replay` to `87–88` (`>= 85`).
+  - **Firefox rapid-navigation race in `e2e.spec.ts`:** Tightened Test #3 and Test #9 with `{ waitUntil: 'networkidle' }` and Test #6 with an explicit slow-wake promise gate + `.leaflet-image-layer` wait before offline toggle so all `12/12` Chromium and `12/12` Firefox tests pass deterministically.
+- **Anomalies / unusual findings:**
+  - **WebKit (`ENV-01`):** Failed to launch on this Linux host (`missing libavif16`; `sudo apt-get install libavif16` required). Recorded honestly as `not run (blocked on host)` without attempting host package installs.
+  - **Mobile slow-4G map routes (`PERF-01`):** `/` mobile (`65`–`78`) and `/evidence` mobile (`57`) remain below `85` strictly because the backend's native 10 m lossless PNG (`907.7 KB`, `67.3–69.5%` of total transfer weight per `ADR-017`) is the mobile LCP element over simulated `1.6 Mbps` 4G. Reported separately per `FRONTEND_PRD.md` §10 (`0` backend changes).
+  - **Leaflet `image-aspect-ratio` (`96` BP on map pages):** `609×718` (`0.85`) PNG renders at `535×640` (`0.84`, `1.4%` delta) due to Web Mercator `EPSG:3857` bounds projection; kept exact georeferenced bounds to preserve river corridor alignment (`F4.3`).
+- **Decisions & reasons:** None new (non-design performance/best-practices hardening only; zero backend/OpenAPI changes).

@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { apiClient } from '../api/client';
 import type { PreviewMetadataResponse, RiverGeometryResponse } from '../api/types';

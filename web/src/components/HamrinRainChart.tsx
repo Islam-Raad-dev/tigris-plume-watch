@@ -146,7 +146,7 @@ export function HamrinRainChart({
     MARGIN_TOP + PLOT_HEIGHT - (Math.max(0, mm) / yMax) * PLOT_HEIGHT;
 
   return (
-    <section className="evidence-section" aria-labelledby="evidence-rain-heading">
+    <section className="evidence-section rain-section" aria-labelledby="evidence-rain-heading">
       <div className="evidence-section__header">
         <div>
           <h2 id="evidence-rain-heading" className="section-heading">

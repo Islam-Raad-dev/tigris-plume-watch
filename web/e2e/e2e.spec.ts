@@ -146,7 +146,7 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
     await page.route('**/api/v1/status', (route) =>
       route.fulfill({ json: fixtures.checkNowActive }),
     );
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'فحص ميداني فوري' })).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 2, name: 'نطاقات زمن الوصول التقديرية' }),
@@ -160,7 +160,7 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
     await page.route('**/api/v1/status', (route) =>
       route.fulfill({ json: fixtures.checkNowExpired }),
     );
-    await page.reload();
+    await page.reload({ waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'فحص ميداني فوري' })).toBeVisible();
     await expect(
       page.getByRole('region', { name: 'حالة نطاقات زمن الوصول التقديرية', exact: true }),
@@ -172,7 +172,7 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
 
     // 3. WATCH -> no arrival windows on Home
     await page.route('**/api/v1/status', (route) => route.fulfill({ json: fixtures.watch }));
-    await page.reload();
+    await page.reload({ waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'حالة ترقّب' })).toBeVisible();
     await expect(
       page.getByRole('region', { name: 'نطاقات زمن الوصول التقديرية', exact: true }),
@@ -181,7 +181,7 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
 
     // 4. NORMAL -> mandatory "هذا لا يعني أن الماء آمن." visible, no arrival windows
     await page.route('**/api/v1/status', (route) => route.fulfill({ json: fixtures.normal }));
-    await page.reload();
+    await page.reload({ waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'وضع اعتيادي' })).toBeVisible();
     await expect(page.getByText('هذا لا يعني أن الماء آمن.')).toBeVisible();
     await expect(
@@ -193,7 +193,7 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
     await page.route('**/api/v1/status', (route) =>
       route.fulfill({ json: fixtures.watchWithOldImage }),
     );
-    await page.reload();
+    await page.reload({ waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'حالة ترقّب' })).toBeVisible();
     await expect(page.getByText('تنبيه إضافي: لا توجد صورة فضائية حديثة')).toBeVisible();
     await page.unroute('**/api/v1/status');
@@ -202,7 +202,7 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
     await page.route('**/api/v1/status', (route) =>
       route.fulfill({ json: fixtures.normalRainUnavailable }),
     );
-    await page.reload();
+    await page.reload({ waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'وضع اعتيادي' })).toBeVisible();
     await expect(page.getByText('بيانات أمطار حمرين غير متوفرة أو غير محدّثة')).toBeVisible();
     await expect(page.getByText('0.0 ملم')).toHaveCount(0);
@@ -292,18 +292,25 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
   }) => {
     const errors = attachErrorCollector(page);
 
+    let releaseStatus!: () => void;
+    const statusGate = new Promise<void>((resolve) => {
+      releaseStatus = resolve;
+    });
+
     await page.route('**/api/v1/status', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 4400));
+      await statusGate;
       await route.continue();
     });
 
     await page.goto('/');
     await expect(page.getByRole('status', { name: 'جارٍ تحميل الحالة الحالية للنهر...' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'وضع اعتيادي' })).toHaveCount(0);
-    await expect(page.getByText(/الاستضافة المجانية تدخل وضع السكون/)).toBeVisible({ timeout: 6000 });
+    await expect(page.getByText(/الاستضافة المجانية تدخل وضع السكون/)).toBeVisible({ timeout: 7000 });
+    releaseStatus();
     await expect(page.getByRole('heading', { level: 1, name: 'لا توجد صورة حديثة' })).toBeVisible({
       timeout: 8000,
     });
+    await expect(page.locator('.leaflet-image-layer')).toBeVisible();
     await page.unroute('**/api/v1/status');
 
     // Offline banner (FE-11)
@@ -445,26 +452,28 @@ test.describe('F4.1 End-to-End Verification (real local API + role/name interact
       { path: '/eta', heading: 'زمن الوصول' },
       { path: '/about', heading: 'عن المشروع' },
     ]) {
-      await page.goto(routeCheck.path);
+      await page.goto(routeCheck.path, { waitUntil: 'networkidle' });
       await expect(page.getByRole('heading', { level: 1, name: routeCheck.heading })).toBeVisible();
-      await page.reload();
+      await page.reload({ waitUntil: 'networkidle' });
       await expect(page.getByRole('heading', { level: 1, name: routeCheck.heading })).toBeVisible();
     }
 
     // Unknown scene_id -> 404 panel on Evidence
-    await page.goto('/evidence/SCENE_DOES_NOT_EXIST_404');
+    await page.goto('/evidence/SCENE_DOES_NOT_EXIST_404', { waitUntil: 'networkidle' });
     await expect(
       page.getByRole('heading', { level: 2, name: 'المشهد المطلوب غير موجود' }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'عرض أحدث مشهد متاح' }).click();
     await expect(page).toHaveURL(/\/evidence$/);
+    await page.waitForLoadState('networkidle');
 
     // Unknown top-level route -> 404 page with working link back to Home
-    await page.goto('/unknown-page-404');
+    await page.goto('/unknown-page-404', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'الصفحة غير موجودة' })).toBeVisible();
     await page.getByRole('link', { name: 'العودة إلى الرئيسية' }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'لا توجد صورة حديثة' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
 
     errors.assertClean();
   });

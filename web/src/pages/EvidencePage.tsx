@@ -245,6 +245,7 @@ export function EvidencePage() {
         ) : (
           <>
             {/* Selected / Latest Scene Detail */}
+            <div className="evidence-detail-slot">
             {!selectedSceneId && observationsResource.status === 'loading' ? (
               <LoadingPanel
                 label="جارٍ تحميل أحدث مشهد فضائي وقائمة الأدلة..."
@@ -298,6 +299,7 @@ export function EvidencePage() {
             ) : detailResource.status === 'success' && detailResource.data ? (
               <EvidenceSceneDetail detail={detailResource.data} />
             ) : null}
+            </div>
 
             <hr className="divider" />
 

@@ -11,6 +11,7 @@ html {
   font-family: var(--font-sans);
   background-color: var(--color-surface);
   color: var(--color-on-surface);
+  scrollbar-gutter: stable;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
@@ -816,6 +817,19 @@ button:disabled {
   border: 1px solid var(--color-outline-subtle);
   border-radius: var(--radius-sm);
   background-color: var(--color-surface);
+}
+
+/* Reserve vertical space during async loading to prevent CLS jumps (BUG-05) */
+.home-status-col .loading-panel {
+  min-height: 760px;
+}
+
+.evidence-detail-slot .loading-panel {
+  min-height: 920px;
+}
+
+.rain-section .loading-panel {
+  min-height: 520px;
 }
 
 .loading-panel__header {
