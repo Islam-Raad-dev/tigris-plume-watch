@@ -1021,3 +1021,28 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
 - **Mistakes:** None recorded.
 - **Anomalies and limitations:** Phase F1 (`web/` scaffold) is intentionally not started until the owner merges `PR #15` (`develop -> main`); `T3.3` public deploy (postponed) and `T5.4` (`0/3` scheduled runs) remain open as before.
 - **Plain Arabic sentence (for a non-specialist):** أعدنا تنظيم المشروع إلى مستودع موحد يفصل النظام الخلفي والوثائق والتصميم عن موقع الويب القادم دون تغيير أي منطق أو نموذج أو واجهة برمجية، وثبّتنا قرارات المرحلة القادمة مع التحقق الكامل بالاختبارات وبناء حاوية دوكر قبل بدء البرمجة.
+
+---
+
+### F1.1 — Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
+- **What was done:**
+  - Verified `PR #15` (`d2170a6`, monorepo restructure) merged on `main`, fast-forwarded `develop` via `git merge --ff-only origin/main`, and confirmed GitHub CI and manual `Daily Monitoring Pipeline` run `53222960045` are green (`0/3` scheduled runs yet; first scheduled run due `2027-01-02 15:17 UTC`).
+  - Scaffolded `web/` using the locked stack (`ADR-022`, `ADR-023`): React `19.3.1`, React DOM `19.3.1`, React Router `7.18.8`, Leaflet `1.9.4`, self-hosted `@fontsource/ibm-plex-sans-arabic` `6.0.1`, Vite `6.4.6`, strict TypeScript `5.9.3`, ESLint `9.39.5` + `typescript-eslint`, Vitest `4.1.12` + `jsdom` `29.1.1` + Testing Library, and `openapi-typescript` `7.13.0`.
+  - Added Vite dev/preview proxy (`/api -> http://127.0.0.1:8000`), `web/.env.example` (`VITE_API_BASE_URL=`), `<html lang="ar" dir="rtl">` in `web/index.html`, smoke unit test (`web/src/__tests__/app.smoke.test.tsx`), `web/` ignore rules in root `.gitignore` (keeping `!web/.env.example`), and a separate `web-lint-and-test` Node 20 CI job in `.github/workflows/ci.yml` while keeping the Python `3.11`/`3.12` backend jobs untouched.
+  - Recorded all `24` direct npm dependency versions and permissive licences in `docs/decisions.md` (`ADR-024`).
+- **Problems & errors (and how solved):**
+  - Initial `npm install` with `vitest@3.2.7` and `jsdom@26.1.0` passed all checks (`npm audit --omit=dev` had `0` issues) but reported `5` dev-only audit advisories (`tinypool`, `vitest`, `@vitest/mocker`, `jsdom`, `parse5`) -> verified Node 20 compatibility for `vitest@4.1.12` and `jsdom@29.1.1` (`vite ^6.0.0` supported) and upgraded both, achieving `found 0 vulnerabilities` across all `291` installed packages.
+- **Anomalies / unusual findings:**
+  - `npm` printed maintenance-mode deprecation notices for dev-only tools `openapi-typescript@7.13.0` and `eslint@9.39.5` (both work cleanly on Node 20 with `0` audit advisories); zero changes in `backend/`.
+- **Decisions & reasons:**
+
+#### Decision: ADR-024 — Frontend (`web/`) Direct Dependency Licences & Dedicated Web CI Job (`F1.1`)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Agent implemented owner's locked frontend stack (`ADR-022`, `ADR-023`) inside `web/` with Vite dev/preview `/api` proxy, a separate Node 20 `web-lint-and-test` job in `.github/workflows/ci.yml`, and recorded all `5` runtime (`OFL-1.1`, `BSD-2-Clause`, `MIT`) and `19` dev (`MIT`, `Apache-2.0`) direct dependency licences in `docs/decisions.md` (`ADR-024`).
+- **Why:** Complies with `AGENTS.md` §4 licence tracking, runs frontend quality checks (`lint`, `typecheck`, `test`, `build`) independently of backend Python jobs in CI, and eliminates dev-dependency audit advisories on Node 20.
+- **Alternatives:** Keeping `vitest@3`/`jsdom@26` with `5` dev audit advisories; adding Tailwind CSS or external font CDNs against `FRONTEND_PRD.md` §7/§9; or coupling web checks inside the Python CI matrix job.
+- **Key numbers:** `5` runtime deps (`0` vulnerabilities); `19` dev deps (`291` total packages, `found 0 vulnerabilities` in `npm audit`); `eslint` clean; `tsc -b --noEmit` clean; `vitest run` `1/1` passed; `vite build` exit `0`; backend `ruff check` `All checks passed!`; `0` bytes changed in `backend/`.
+- **Problems:** Dev-only audit advisories in `vitest@3.2.7` / `jsdom@26.1.0` — resolved by upgrading to Node 20-compatible `vitest@4.1.12` / `jsdom@29.1.1`.
+- **Mistakes:** None recorded.
+- **Anomalies and limitations:** GitHub Actions CI green status for the new `web-lint-and-test` job will be verified on remote after pushing Phase F1 PR (`PR #16`); local execution of every CI step passed.
+- **Plain Arabic sentence (for a non-specialist):** أنشأنا الهيكل الأساسي لموقع الويب داخل مجلد منفصل مع أدوات الفحص والاختبار والبناء ووظيفة فحص تلقائي خاصة به دون تعديل أي ملف في النظام الخلفي، ووثّقنا تراخيص جميع الحزم المستخدمة مع خلوها من الثغرات الأمنية.

@@ -1,19 +1,19 @@
 # Progress
 ## Resume here
-- Task: Monorepo Restructure (`ADR-023`, pre-F1) | Status: WAITING FOR MERGE: PR #15
-- Last done step: Synced `develop` via `git merge --ff-only origin/main` (`4f7e1fe`, `PR #14` merged), restructured repository into monorepo via `git mv` (`backend/`, `docs/`, `design/`, root files, local `data/` untouched at root; neither `web/` nor `mobile/` created) with zero changes to `backend/src/`, models, thresholds, templates, or OpenAPI; updated CI, `daily-pipeline.yml`, `backend/alembic.ini`, `render.yaml`, `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (phase -> `frontend`), `README.md`, `backend/README.md`, and docs links; recorded `ADR-023` (monorepo + owner F0.2 decisions: zero API changes for `Q-01`–`Q-03` with inclusive `to` + `scene_id` dedupe for `Q-03`, offline banner without service worker caching, self-hosted Arabic font); verified fresh venv install, `ruff`, `174` `pytest`, OpenAPI SHA-256 unchanged, local `/api/v1/health`, Alembic on temp DB, and Docker build; opened `PR #15` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #15` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F1 (`F1.1`: scaffold `web/` with React + Vite + TypeScript, React Router, Leaflet, plain CSS variables, self-hosted `IBM Plex Sans Arabic`, lint, type check, unit tests, build, and CI job).
-- Uncommitted or running: Clean working tree once monorepo commit lands; `PR #15` open (`develop -> main`); **do not push to `develop` while PR #15 is open** and **do not start F1 yet**.
-- Waiting on owner: Review & merge `PR #15` (`develop -> main`) to unblock Phase F1 (`web/`).
+- Task: F1.2 | Status: IN PROGRESS
+- Last done step: Completed `F1.1` scaffold in `web/` (React 19 + Vite 6 + strict TS + React Router 7 + Leaflet 1.9 + self-hosted `@fontsource/ibm-plex-sans-arabic` + ESLint + Vitest 4 + jsdom 29 + `openapi-typescript`), added `web-lint-and-test` CI job in `.github/workflows/ci.yml`, updated `.gitignore`, recorded `ADR-024` dependency licences, and verified `npm audit` (`0` vulnerabilities), `lint`, `typecheck`, `test` (`1/1`), `build`, and backend `ruff`.
+- Next exact step (with command): Implement `F1.2` (`design/DESIGN.md` CSS custom properties, self-hosted `IBM Plex Sans Arabic`, RTL shell, desktop right-rail & mobile collapsible nav covering `FE-10`, routes, `404` page covering `FE-12`, and unit tests), then run `cd web && npm run lint && npm run typecheck && npm run test && npm run build`.
+- Uncommitted or running: Staging and committing `F1.1` before starting `F1.2`.
+- Waiting on owner: None.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
 | F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
 | F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
-| Mono | DONE | 2027-01-02 | `PR #15` | Monorepo restructure (`ADR-023`, pre-F1) |
-| F1.1 | TODO | - | - | F1 |
-| F1.2 | TODO | - | - | F1 |
+| Mono | DONE | 2027-01-02 | `9f6bad8` | Monorepo restructure (`PR #15`, merged `d2170a6`) |
+| F1.1 | DONE | 2027-01-02 | `pending` | F1 |
+| F1.2 | IN PROGRESS | 2027-01-02 | - | F1 |
 | F1.3 | TODO | - | - | F1 |
 | F1.4 | TODO | - | - | F1 |
 | F2.1 | TODO | - | - | F2 |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F1.1 Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`d2170a6`, `PR #15` merged); scaffolded `web/` (React 19, Vite 6, strict TypeScript 5.9, React Router 7, Leaflet 1.9, self-hosted `@fontsource/ibm-plex-sans-arabic`, ESLint 9, Vitest 4, `jsdom` 29, Testing Library, `openapi-typescript`), configured Vite `/api` dev/preview proxy, `web/.env.example`, `.gitignore`, separate `web-lint-and-test` CI job in `.github/workflows/ci.yml` (backend Python jobs untouched), and recorded `ADR-024` dependency licences.
+- Files: `web/{package.json,package-lock.json,tsconfig*.json,vite.config.ts,eslint.config.js,.env.example,index.html,src/*}`, `.github/workflows/ci.yml`, `.gitignore`, `docs/{FRONTEND_TASKS,decisions,journal}.md`, `progress.md`
+- Verified by: `npm audit` -> `found 0 vulnerabilities` (`291` packages); `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `1 passed (1)`; `npm run build` -> exit `0`; `.venv/bin/ruff check --config backend/pyproject.toml backend` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
+- Problems / open: Upgraded initial `vitest@3.2.7`/`jsdom@26.1.0` to `vitest@4.1.12`/`jsdom@29.1.1` to eliminate `5` dev-only audit advisories. Remote CI green status will be verified on Phase F1 PR (`PR #16`). Proceeding to `F1.2`.
+
 ### Pre-F1 Monorepo Restructure & `ADR-023` Owner Audit Decisions (`PR #15`) (2027-01-02)
 - Done: Synced `develop` to `origin/main` (`4f7e1fe`, `PR #14` merged); moved backend (`src`, `tests`, `scripts`, `pyproject.toml`, `alembic.ini`, `Dockerfile`, `.dockerignore`) to `backend/` + added `backend/README.md`, moved `PRD.md`/`tasks.md`/`FRONTEND_PRD.md`/`FRONTEND_TASKS.md` to `docs/`, moved `DESIGN.md` to `design/` via `git mv` (root `data/` untouched; `web/` and `mobile/` not created); updated CI, `daily-pipeline.yml`, `render.yaml`, `backend/alembic.ini`, `backend/pyproject.toml` (`known-first-party`), `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (`frontend` phase), `README.md`, and docs links (`web/` replaces `frontend/`); recorded `ADR-023` (`Q-01`–`Q-03` in `web/` with inclusive `to` + `scene_id` dedupe, offline banner without SW caching, self-hosted Arabic font) and opened `PR #15`.
 - Files: `backend/*`, `docs/{PRD,tasks,FRONTEND_PRD,FRONTEND_TASKS,decisions,journal}.md`, `design/DESIGN.md`, `.github/workflows/{ci,daily-pipeline}.yml`, `render.yaml`, `AGENTS.md`, `README.md`, `reports/frontend_audit.md`, `progress.md`

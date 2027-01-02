@@ -2,7 +2,14 @@
 .env
 .env.*
 !.env.example
+!web/.env.example
 .agents/mcp_config.json
+
+# web (Node.js / Vite)
+web/node_modules/
+web/dist/
+web/.vite/
+web/coverage/
 
 # python
 .venv/

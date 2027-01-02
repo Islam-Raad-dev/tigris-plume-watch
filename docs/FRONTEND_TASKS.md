@@ -7,7 +7,7 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 - [x] F0.2 Write `reports/frontend_audit.md`: endpoint per screen and state, API gaps, design vs PRD conflicts, missing states, mapping of FE-01..FE-13 to these tasks. **Done when:** every screen and state has a data source or is listed as a gap. If there are gaps, stop and ask.
 
 ## Phase F1: Foundation (PR 2)
-- [ ] F1.1 Scaffold `web/` with lint, type check, unit tests, build, and CI job. **Done when:** CI is green.
+- [x] F1.1 Scaffold `web/` with lint, type check, unit tests, build, and CI job. **Done when:** CI is green.
 - [ ] F1.2 Design tokens, self-hosted Arabic font with fallback (`ADR-023`), RTL layout, navigation, 404. **Done when:** matches `design/DESIGN.md` at 390 and 1440 px.
 - [ ] F1.3 Typed API client, loading/error/retry/slow-wake handling, fixtures copied from real API responses (clearly marked test data). **Done when:** contract tests pass.
 - [ ] F1.4 Shared components: state badge (icon + text), advisory block, scene date and age, formatting for dates and numbers. **Done when:** unit tests cover all four states.
