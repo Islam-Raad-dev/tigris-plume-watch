@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { apiClient } from '../api/client';
 import type { PreviewMetadataResponse, RiverGeometryResponse } from '../api/types';
@@ -160,6 +161,9 @@ export function RiverMap({
       zoomControl: false,
       attributionControl: false,
       keyboard: false,
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
       minZoom: DEFAULT_MIN_ZOOM,
       maxZoom: DEFAULT_MAX_ZOOM,
       maxBounds: paddedBounds,
@@ -168,7 +172,7 @@ export function RiverMap({
       zoomDelta: 0.5,
     });
 
-    map.fitBounds(FALLBACK_BOUNDS, { padding: [16, 16] });
+    map.fitBounds(FALLBACK_BOUNDS, { padding: [16, 16], animate: false });
     setZoomLevel(map.getZoom());
 
     const handleZoomEnd = () => {
@@ -177,7 +181,9 @@ export function RiverMap({
     map.on('zoomend', handleZoomEnd);
 
     const handleWindowResize = () => {
-      map.invalidateSize();
+      if (mapInstanceRef.current === map) {
+        map.invalidateSize({ animate: false });
+      }
     };
     window.addEventListener('resize', handleWindowResize);
 
@@ -186,6 +192,9 @@ export function RiverMap({
     return () => {
       window.removeEventListener('resize', handleWindowResize);
       map.off('zoomend', handleZoomEnd);
+      if (typeof map.stop === 'function') {
+        map.stop();
+      }
       map.remove();
       mapInstanceRef.current = null;
       riverLayerRef.current = null;
@@ -202,7 +211,7 @@ export function RiverMap({
     map.setMinZoom(minZoom);
     map.setMaxZoom(maxZoom);
     map.setMaxBounds(L.latLngBounds(activeBounds).pad(0.6));
-    map.fitBounds(activeBounds, { padding: [16, 16] });
+    map.fitBounds(activeBounds, { padding: [16, 16], animate: false });
     setZoomLevel(map.getZoom());
   }, [activeBounds, minZoom, maxZoom]);
 

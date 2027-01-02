@@ -1224,3 +1224,105 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Verified `daily-pipeline.yml` (`T5.4`) status: `2` manual (`workflow_dispatch`) runs on `main` passed (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled run due `2027-01-02 15:17 UTC`).
   - Zero changes in `backend/` or `docs/openapi.json`; `vite build` noted main JS bundle (`527.11 kB` raw / `155.23 kB` gzip) crossed Rollup's `500 kB` informational warning (candidate for route/Leaflet lazy splitting in Phase F4 `F4.4` performance pass).
 - **Decisions & reasons:** None new (`ADR-015`–`ADR-018`, `ADR-022`–`ADR-024` followed strictly; zero backend changes; zero deployment).
+
+
+---
+
+### F4.1 Playwright End-to-End Suite & Leaflet Unmount Fix (`BUG-01`, `ADR-025`) (2027-01-02)
+- **What was done:**
+  - Synced `develop` to `origin/main` (`480091b`, `PR #18` merged), verified `F3.1`–`F3.4` checked off in `docs/FRONTEND_TASKS.md`, ran a live local API preflight confirming `HTTP 200` on all `10` `/api/v1/*` routes backed by `data/tpw.db`, and verified `daily-pipeline.yml` (`2` passing manual runs, `0/3` unattended scheduled runs yet).
+  - Installed `@playwright/test@1.66.1` (`Apache-2.0`) and `@axe-core/playwright@4.13.0` (`MPL-2.0`) in `web/` (`npm audit --omit=optional` -> `0` vulnerabilities), downloaded Chromium, Firefox, and WebKit binaries to Playwright's cache, and recorded both licences in `ADR-025` (`docs/decisions.md`).
+  - Configured `web/playwright.config.ts` (`chromium`, `firefox`, `webkit` projects running against `vite preview` + local API proxy, with `reuseExistingServer: false` and `NO_PROXY: '127.0.0.1,localhost'`), updated `web/vite.config.ts` (exclude `e2e/**` from Vitest), `web/tsconfig.node.json`, `web/eslint.config.js`, `web/package.json`, and `.gitignore` (`web/test-results/`, `web/playwright-report/`).
+  - Authored `web/e2e/fixtures.ts` and `web/e2e/e2e.spec.ts` (`9` end-to-end tests clicking all controls strictly by accessible role and name via `getByRole`) covering desktop/mobile navigation, interactive 10 m satellite map controls & keyboard pan/zoom, all Home states (`CHECK_NOW` active/expired, `WATCH`, `NORMAL`, `WATCH+STALE`, rain unavailable), API `503` recovery, preview PNG `503` retry (`?retry=1`), slow-wake loading & offline banner, April 2026 replay stepping from `2026-04-01` to `2026-04-30` (including `Apr 12`/`Apr 30` rejected images, lazy view-only preview, and `Q-06` `STALE` vs missing day), Evidence view-only previews, missing rain days, filters & empty archive, direct URL refresh on every screen, and Arabic `404` on unknown routes/scenes.
+  - Caught and fixed **`BUG-01`** in `web/src/components/RiverMap.tsx` (disabling Leaflet animations + `animate: false` on `fitBounds`/`invalidateSize` + `ResizeObserver` mount guard + `map.stop()` before `map.remove()`), re-verified all `65` unit tests + `9/9` Chromium E2E tests passing, and initialized `reports/frontend_qa.md`.
+- **Problems & errors (and how solved):**
+  - **Sandbox localhost proxy interference:** `HTTP_PROXY`/`HTTPS_PROXY` responded to Playwright's `webServer` probe and blocked `127.0.0.1:4175` -> set `reuseExistingServer: false`, `NO_PROXY: '127.0.0.1,localhost'`, and unset proxy env vars in E2E shell invocations.
+  - **Real frontend runtime bug (`BUG-01`):** `e2e/e2e.spec.ts` Test #1 failed BEFORE the fix with an uncaught Chromium page error `Cannot read properties of undefined (reading '_leaflet_pos')` when unmounting `RiverMap` immediately after viewport resize (`invalidateSize` / Leaflet transition callback running after `map.remove()`) -> disabled Leaflet's animations (`zoomAnimation: false`, `fadeAnimation: false`, `markerZoomAnimation: false`), added `{ animate: false }` on `fitBounds`/`invalidateSize`, guarded `ResizeObserver` with `mapInstanceRef.current === map`, and called `map.stop()` before `map.remove()`. Re-running Test #1 passed cleanly with `0` page errors.
+  - **Test HTTP-cache masking on preview `503` check:** Running preview `503` interception after `page.reload()` in the same test reused Chromium's cached `2026-12-23` PNG -> split preview `503` recovery into its own isolated test (`Test #5`), cleanly verifying `HTTP 503` -> Arabic map alert -> click `إعادة المحاولة` -> `?retry=1` -> `609 px` image loaded.
+- **Anomalies / unusual findings:**
+  - `npx playwright install` printed a host warning that `libavif16` is absent on the container OS (no root/host packages installed; Firefox and WebKit execution will be tested directly and reported verbatim in `F4.4`).
+- **Decisions & reasons:**
+
+#### Decision: `ADR-025` — Record Phase F4 Dev-Dependency Licences (`@playwright/test`, `@axe-core/playwright`) & Disable Leaflet Animations in `RiverMap` (`BUG-01`)
+- **Date:** 2027-01-02
+- **What was decided and by whom:** Agent added `@playwright/test@1.66.1` (`Apache-2.0`) and `@axe-core/playwright@4.13.0` (`MPL-2.0`) as `web/` devDependencies per `FRONTEND_TASKS.md` `F4.1`–`F4.4` (recorded in `docs/decisions.md` `ADR-025`), and fixed `BUG-01` in `web/src/components/RiverMap.tsx` by disabling Leaflet zoom/fade animations and calling `map.stop()` before `map.remove()`.
+- **Why:** Required to run real cross-browser E2E and automated axe WCAG 2.2 AA verification (`F4.1`–`F4.4`) with explicit licence tracking (`AGENTS.md` §4), while eliminating an uncaught Leaflet unmount crash (`_leaflet_pos`) reproduced by `F4.1` Test #1 and matching `DESIGN.md`'s zero-decorative-animation standard.
+- **Alternatives:** Ignoring `_leaflet_pos` errors in Playwright (rejected — real browser crash); keeping default Leaflet transitions with fragile `setTimeout` guards (rejected — unnecessary animation and still race-prone).
+- **Key numbers:** `npm audit --omit=optional` -> `0` vulnerabilities; `npm run lint` -> `0` errors / `0` warnings; `npm run typecheck` -> exit `0`; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` -> exit `0` (`dist/assets/index-*.js` `528.42 kB` / `155.44 kB` gzip); Chromium Playwright `e2e/e2e.spec.ts` -> **`9 passed (25.5s)`** (`0` console/page errors); `0` changes in `backend/` or `docs/openapi.json`.
+- **Problems:** `BUG-01` (`_leaflet_pos` unmount error), sandbox proxy interference, and Chromium HTTP cache masking on reload — all resolved cleanly.
+- **Mistakes:** Initial `e2e.spec.ts` draft matched two Arabic strings loosely (`'تعذّر تحميل حالة الرصد'` vs `'تعذّر تحميل حالة النهر'`, and substring region name without `exact: true`) -> corrected test locators to match actual component labels cleanly.
+- **Anomalies and limitations:** Only Chromium ran in `F4.1`; Firefox and WebKit cross-browser runs are scheduled for `F4.4` (host missing `libavif16` warning noted).
+- **Plain Arabic sentence (for a non-specialist):** أضفنا اختبارات متصفح حقيقية تغطي جميع شاشات الموقع وحالاته وأخطائه، واكتشفنا أثناءها خللاً برمجياً في إغلاق الخريطة التفاعلية وأصلحناه مع إثبات نجاح جميع الاختبارات التسعة دون أي خطأ.
+
+
+---
+
+### F4.2 Accessibility Verification (`axe`, Keyboard, Focus Order, `200%` Zoom, Reduced Motion; `BUG-02` & `BUG-03`) (2027-01-02)
+- **What was done:**
+  - Authored `web/e2e/a11y.spec.ts` (and exported shared `attachErrorCollector` from `web/e2e/fixtures.ts`) covering: (1) `@axe-core/playwright` WCAG 2.2 AA scans across `17` screen/state views (Home desktop/mobile/menu-open/`CHECK_NOW`/`WATCH`/`NORMAL`/API error, Evidence live/`Apr 5`/`Apr 12`/empty, Replay `Apr 1`/`Apr 5`+map/`Apr 12`, ETA, About, 404); (2) keyboard-only navigation, visible skip link (`تخطّي إلى المحتوى الرئيسي`), logical Tab focus order across brand + 5 nav links with visible focus rings, map keyboard controls without focus traps, Replay RTL arrow/Home/End keys, and mobile menu Escape focus restoration; (3) `200%` zoom (`720px` viewport) AND `200%` browser text size (`root font-size: 200%`, WCAG 1.4.4) with zero horizontal overflow across all `5` routes; and (4) `prefers-reduced-motion: reduce` (`--motion-duration: 0ms`, all `transitionDuration` `0s`).
+  - Ran the pre-fix baseline first, proving two real accessibility bugs (`BUG-02` and `BUG-03`), applied minimal non-design fixes to `web/src/components/HamrinRainChart.tsx` and `web/src/styles/tokens.css`, rebuilt, and verified all `65` unit tests and `4/4` Playwright accessibility tests pass with `0` violations of any severity across all `17` views.
+- **Problems & errors (and how solved):**
+  - **`BUG-02` (Serious WCAG 4.1.2 `nested-interactive`):** Axe flagged `<svg class="rain-chart-svg" role="img">` on all `3` Evidence views because focusable `<rect role="button" tabindex="0">` day slots were nested inside `role="img"` -> changed `<svg role="img">` to `role="group"` in `web/src/components/HamrinRainChart.tsx`, preserving the full Arabic `aria-label` and interactive day slots (`0` axe violations across all `17` views after fix).
+  - **`BUG-03` (Serious WCAG 1.4.4 Resize Text):** Setting root `font-size: 200%` left `body` stuck at `15px` because `web/src/styles/tokens.css` defined typography sizes and line-heights in fixed `px` -> converted `--text-*-size` and `--text-*-line` to exact `rem` equivalents (`value / 16`, pixel-identical at `16px` default root, zero design change). Re-running Test #3 confirmed `bodyFontPx >= 28px` and `0` horizontal overflow across all `5` routes.
+- **Anomalies / unusual findings:** `14` of `17` screen/state views passed axe with `0` critical/serious/moderate/minor violations even before any `F4.2` fix; the only pre-fix axe rule violation across the entire application was `BUG-02` on the rain chart SVG.
+- **Decisions & reasons:** None new (strict WCAG 2.2 AA compliance fixes with zero visual change at `100%` default browser zoom).
+
+
+---
+
+### F4.3 Responsive Screenshots (`360`/`390`/`1440 px`), Design Diff, & River Corridor Alignment (2027-01-02)
+- **What was done:**
+  - Authored `web/e2e/responsive.spec.ts` verifying zero horizontal overflow (`scrollWidth <= clientWidth + 1`) across all `5` `FRONTEND_PRD.md` §10 widths (`360`, `390`, `768`, `1024`, `1440 px`), capturing `52` screenshots at `360`, `390`, and `1440 px` (saved outside the git repo to artifact review `phase_f4_screenshots.md`, clearly distinguishing live local API views from test-data states), and checking river corridor geometry & visual alignment (`ON`/`OFF` pairs) across `4` real Sentinel-2 10 m previews (`2026-12-23`, `2026-04-05`, `2026-04-14`, `2026-04-22`).
+  - Visually inspected captured screenshots side by side against `design/screens/` (`RiverMap.png`, `Evidence.png`, `AprilReplay.png`, `Latency.png`, `About.png`) and recorded the complete difference list in `reports/frontend_qa.md` §4 (`0` unintended regressions; all differences trace directly to `C-01`–`C-13`, `FE-01`–`FE-13`, and fixing `Latency.png`'s reversed RTL BiDi hour range).
+  - Archived older log entries (`T4.1`–`F1.3`) from `progress.md` to `docs/progress-archive.md` per `AGENTS.md` §8.
+- **Problems & errors (and how solved):**
+  - Initial `responsive.spec.ts` draft expected `2` SVG paths in `.leaflet-overlay-pane` rather than `3` (`upstream` polygon + `downstream` polygon + `confluence` point marker from `/api/v1/geometry/river`) -> updated assertion to `3` and re-ran cleanly (`3 passed (34.5s)`).
+- **Anomalies / unusual findings:**
+  - Comparing `design/screens/latency/Latency.png` with our rendered `/eta` revealed that Stitch's original static mockup suffered from an RTL BiDi reversal (`29.2 - 17.5 ساعة`), whereas our `<bdi dir="ltr">` rendering displays the true chronological low-to-high range (`17.5–29.2 ساعة`).
+  - Visual inspection of `corridor_align_20260405_on.png` confirms the static upstream (`#385B6E`) and downstream (`#0B4F5C`) corridor polygons align tightly to the actual Tigris channel banks on Sentinel-2 10 m imagery, cleanly framing the dark April 5, 2026 plume downstream of the Diyala mouth.
+- **Decisions & reasons:** None new (`0` design changes proposed; all PRD/ADR layouts matched cleanly).
+
+
+---
+
+### F4.4 Lighthouse Performance & Cross-Browser Verification (`BUG-04`, `BUG-05`, `BUG-06`) (2027-01-02)
+- **What was done:**
+  - Executed Playwright E2E across all `3` configured browser engines (`chromium`, `firefox`, `webkit`) against production `vite preview` + live local `uvicorn` (`data/tpw.db`).
+  - Executed Lighthouse `12.8.2` across all `5` routes (`/`, `/evidence`, `/replay`, `/eta`, `/about`) in both mobile (simulated slow-4G) and desktop presets, extracting total transfer bytes vs native 10 m map preview PNG bytes (`907.7 KB`) separately per `FRONTEND_PRD.md` §10.
+  - Added `web/e2e/perfHealth.spec.ts` proving three pre-fix Lighthouse/performance bugs RED (`BUG-04` missing favicon 404, `BUG-05` `0.765` mobile Home CLS / `0.287` desktop RTL scrollbar shift / `0.440` Evidence CLS, `BUG-06` `528,421 B` monolithic JS bundling Leaflet on `/eta`), applied zero-design-change fixes (`web/public/favicon.svg`, `<link rel="icon">`, `scrollbar-gutter: stable`, realistic loading-panel `min-height`, `React.lazy` on `EvidencePage`/`ReplayPage`/`RiverMap` + `manualChunks` in `web/vite.config.ts` moving `leaflet.css` into `RiverMap.tsx`), verified all `65` Vitest tests, `24/24` Chromium+Firefox Playwright tests, and re-measured Lighthouse post-fix.
+- **Problems & errors (and how solved):**
+  - **`BUG-04` (`404 /favicon.ico`):** Dropped Lighthouse Best Practices to `93` on map pages (`< 95` target) -> added brand SVG favicon + `<link rel="icon">`, raising BP to `100` on `/about`/`/eta`/`/replay` and `96` on `/`/`/evidence` (all `>= 95`).
+  - **`BUG-05` (CLS `0.287–0.765`):** RTL vertical scrollbar appearing on `html` shifted desktop Home by `0.287`, and short loading panels caused mobile Home (`0.765`) and Evidence (`0.440`) shifts -> added `scrollbar-gutter: stable` and loading `min-height` reserves, dropping CLS to `0.000` on Home desktop/mobile and Evidence desktop/mobile and raising Desktop Perf to `93` on both `/` and `/evidence`.
+  - **`BUG-06` (Monolithic `528 kB` JS bundle):** Loaded Leaflet even on `/eta` and `/about` -> lazy-loaded `EvidencePage`, `ReplayPage`, and `RiverMap` (keeping `HomePage`, `EtaPage`, `AboutPage`, `NotFoundPage` eager so existing unit tests and Home FCP stayed fast) and split `vendor-leaflet` (`149.7 kB`) + `vendor-react` (`262.4 kB`) -> cleared Rollup `>500 kB` warning and raised mobile Perf on `/about`/`/eta`/`/replay` to `87–88` (`>= 85`).
+  - **Firefox rapid-navigation race in `e2e.spec.ts`:** Tightened Test #3 and Test #9 with `{ waitUntil: 'networkidle' }` and Test #6 with an explicit slow-wake promise gate + `.leaflet-image-layer` wait before offline toggle so all `12/12` Chromium and `12/12` Firefox tests pass deterministically.
+- **Anomalies / unusual findings:**
+  - **WebKit (`ENV-01`):** Failed to launch on this Linux host (`missing libavif16`; `sudo apt-get install libavif16` required). Recorded honestly as `not run (blocked on host)` without attempting host package installs.
+  - **Mobile slow-4G map routes (`PERF-01`):** `/` mobile (`65`–`78`) and `/evidence` mobile (`57`) remain below `85` strictly because the backend's native 10 m lossless PNG (`907.7 KB`, `67.3–69.5%` of total transfer weight per `ADR-017`) is the mobile LCP element over simulated `1.6 Mbps` 4G. Reported separately per `FRONTEND_PRD.md` §10 (`0` backend changes).
+  - **Leaflet `image-aspect-ratio` (`96` BP on map pages):** `609×718` (`0.85`) PNG renders at `535×640` (`0.84`, `1.4%` delta) due to Web Mercator `EPSG:3857` bounds projection; kept exact georeferenced bounds to preserve river corridor alignment (`F4.3`).
+- **Decisions & reasons:** None new (non-design performance/best-practices hardening only; zero backend/OpenAPI changes).
+
+
+---
+
+### F4.5 Line-by-Line Truth Audit & `FRONTEND_PRD.md` §6 Verification (2027-01-02)
+- **What was done:**
+  - Audited every visible Arabic/English sentence, label, disclosure, and numeric value across all `23` frontend source files (`web/src/pages/*.tsx`, `web/src/components/*.tsx`, `web/src/utils/*.ts`) using both an automated scan script and direct manual verification against `/api/v1/*`, `backend/src/tpw/rules/advisory.py`, `backend/src/tpw/config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, and `docs/decisions.md`.
+  - Verified all `7` bullets of `docs/FRONTEND_PRD.md` §6 (lines `44–50`) line by line and documented the complete screen-by-screen traceability matrix in `reports/frontend_qa.md` §6.
+- **Problems & errors (and how solved):** None — `0` unsupported claims, `0` invented numbers, `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"` occurrences, and `100%` exact numeric parity with repo reports (`ALL_MATCHED`).
+- **Anomalies / unusual findings:** Verified even subtle figures like Sentinel-2's `2–5` day revisit cadence trace verbatim to `reports/final_evaluation_ar.md:109`, `30–60` s free-hosting cold-wake traces to `reports/frontend_audit.md:81` / `ADR-018`, and `20%` missing-rain limit traces to `ADR-014` (`>= 80%` coverage).
+- **Decisions & reasons:** None new (docs-only audit pass; zero code changes required).
+
+
+---
+
+### F4.6 Live API vs UI Data Check, Final `reports/frontend_qa.md`, & Phase F4 PR (`PR #19`) (2027-01-02)
+- **What was done:**
+  - Authored `web/e2e/dataCheck.spec.ts` (zero mocks) fetching raw JSON directly from live local `uvicorn` (`data/tpw.db`) on `/api/v1/replay/april-2026`, `/api/v1/observations/{id}`, `/api/v1/status`, `/api/v1/observations?limit=1`, and `/api/v1/eta`, and verifying verbatim field-by-field parity on the rendered UI for **`2026-04-04`**, **`2026-04-05`**, **`2026-04-14`**, **`2026-04-22`**, **`2026-04-30`**, and the **latest scene (`2026-12-23`, `S2A_38SMB_20261223_1_L2A`)**.
+  - Finalized `reports/frontend_qa.md` with Section 0 listing all `6` fixed bugs (`BUG-01`–`BUG-06`, each proven red -> green) and `2` honest open findings (`ENV-01` WebKit missing `libavif16` on host, `PERF-01` `907.7 KB` native PNG mobile slow-4G LCP trade-off) first, followed by exact commands, real outputs, pass/fail, and `not run` markers for every `F4.1`–`F4.6` check.
+  - Executed the final consolidated verification run (`check:api-types`, `lint`, `typecheck`, `65/65` Vitest, `vite build`, `21/21` Playwright Chromium across all `5` spec files, backend `ruff`, `test_api.py` `17/17`, zero backend/OpenAPI diff, and refreshed `daily-pipeline.yml` status), updated `progress.md` with `WAITING FOR MERGE: PR #19`, pushed `develop`, and opened `PR #19` (`develop -> main`).
+- **Problems & errors (and how solved):**
+  - Initial `dataCheck.spec.ts` referenced `reject_reason_code` / `cloud_pct` instead of OpenAPI's `reject_reason` / `cloud` and used `.replay-detail` instead of `section[aria-labelledby="replay-day-heading"]` -> corrected immediately against `openapi.generated.ts` and `ReplayPage.tsx`, and all `21/21` Playwright Chromium tests passed in `1.7m`.
+- **Anomalies / unusual findings:**
+  - `gh run list --workflow daily-pipeline.yml --limit 5` shows `2` passing manual (`workflow_dispatch`) runs (`53187585411`, `53222960045`) and **`0/3` unattended scheduled runs** yet (first scheduled trigger `2027-01-02 15:17 UTC`).
+  - Zero changes to `backend/` or `docs/openapi.json`; zero deployments; zero design changes made.
+- **Decisions & reasons:** None new (`ADR-025` already recorded in `F4.1`; awaiting owner review & merge of `PR #19` before Phase F5).

@@ -2,6 +2,52 @@
 
 Older task log entries moved from `progress.md` per `AGENTS.md` §8.
 
+### F1.3 Typed API Client, Loading/Error/Slow-Wake, Offline Banner, & Real Fixtures (2027-01-02)
+- Done: Generated `web/src/api/openapi.generated.ts` from `docs/openapi.json` and added `npm run check:api-types` CI step; implemented typed `apiClient` (`client.ts`/`types.ts`) covering all `9` `/api/v1` endpoints with strictly zero custom request headers (`Q-04`), `ApiClientError` parsing, and `Q-03` inclusive `to` + `scene_id` deduplication; added `useApiResource` (loading, `4000ms` slow-wake, error/retry, never `NORMAL`), `useOnlineStatus` + `OfflineBanner` (`FE-11`, no service worker caching), `13` verbatim real local API fixtures (`data/tpw.db`, marked test data), and contract/state tests.
+- Files: `web/src/api/{openapi.generated,types,client}.ts`, `web/src/hooks/{useApiResource,useOnlineStatus}.ts`, `web/src/components/ApiStatePanels.tsx`, `web/src/App.tsx`, `web/src/test/fixtures/{README.md,realApiResponses.json,apiFixtures.ts}`, `web/src/__tests__/{openapi.contract,client.contract,apiStates}.test.{ts,tsx}`, `web/{package.json,tsconfig.app.json}`, `.github/workflows/ci.yml`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `5 passed (5)`, `16 passed (16)`; `npm run build` -> exit `0`; `docs/openapi.json` SHA-256 unchanged (`73e2b2f0...89bc0`); `git diff --stat -- backend/` -> empty.
+- Problems / open: None.
+
+### F1.2 Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
+- Done: Implemented `design/DESIGN.md` `:root` CSS custom properties (`tokens.css`), flat border-separated RTL layout (`global.css`, zero shadows/gradients/cards, `prefers-reduced-motion`, `focus-visible`), self-hosted `@fontsource/ibm-plex-sans-arabic` (`arabic`+`latin` `400–700`, zero external CDN), inline accessible SVGs (`Icon.tsx`), desktop right-rail + mobile collapsible menu (`AppShell.tsx`, `FE-10` with `Escape` & route-change dismissal), React Router routes, Arabic `404` page (`FE-12`), and navigation/404 unit tests.
+- Files: `web/src/styles/{tokens,global}.css`, `web/src/components/{Icon,AppShell}.tsx`, `web/src/pages/{Home,Evidence,Replay,Eta,About,NotFound}Page.tsx`, `web/src/{App,main}.tsx`, `web/src/__tests__/{app.smoke,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `2 passed (2)`, `6 passed (6)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` files, `0` external CDN strings); headless Chrome screenshots at `390px` & `1440px` inspected visually.
+- Problems / open: Fixed desktop rail wrap, 404 badge width, and `.ltr-inline` nowrap cleanly.
+
+### F1.1 Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`d2170a6`, `PR #15` merged); scaffolded `web/` (React 19, Vite 6, strict TypeScript 5.9, React Router 7, Leaflet 1.9, self-hosted `@fontsource/ibm-plex-sans-arabic`, ESLint 9, Vitest 4, `jsdom` 29, Testing Library, `openapi-typescript`), configured Vite `/api` dev/preview proxy, `web/.env.example`, `.gitignore`, separate `web-lint-and-test` CI job in `.github/workflows/ci.yml` (backend Python jobs untouched), and recorded `ADR-024` dependency licences.
+- Files: `web/{package.json,package-lock.json,tsconfig*.json,vite.config.ts,eslint.config.js,.env.example,index.html,src/*}`, `.github/workflows/ci.yml`, `.gitignore`, `docs/{FRONTEND_TASKS,decisions,journal}.md`, `progress.md`
+- Verified by: `npm audit` -> `found 0 vulnerabilities` (`291` packages); `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `1 passed (1)`; `npm run build` -> exit `0`; `.venv/bin/ruff check --config backend/pyproject.toml backend` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
+- Problems / open: Upgraded `vitest@4.1.12`/`jsdom@29.1.1` for 0 audit advisories.
+
+### Pre-F1 Monorepo Restructure & `ADR-023` Owner Audit Decisions (`PR #15`) (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`4f7e1fe`, `PR #14` merged); moved backend to `backend/`, docs to `docs/`, `DESIGN.md` to `design/` via `git mv`; updated CI, `daily-pipeline.yml`, `render.yaml`, Alembic, Ruff, tests, `AGENTS.md` (`frontend` phase), `README.md`, and docs links; recorded `ADR-023` and merged via `PR #15`.
+- Verified by: Fresh venv install, Ruff clean, `174 passed`, OpenAPI identical, local API `200`, Alembic temp DB `0005`, Docker build `13/13` exit `0`.
+
+### F0.2 Frontend Audit Report (`reports/frontend_audit.md`) & Phase F0 PR (`PR #14`) (2027-01-02)
+- Done: Wrote `reports/frontend_audit.md` (`9` `/api/v1` endpoints, `6` screens, `15` states, `0` blocking gaps, `Q-01`–`Q-06`, `C-01`–`C-13`, `FE-01`–`FE-13` mapping, `F4.6` baseline); merged via `PR #14`.
+
+### F0.1 Read All PRD §0 Sources, Run Backend Tests, & Verify Local API (2027-01-02)
+- Done: Read all `FRONTEND_PRD.md` §0 sources, verified backend `174 passed`, `docs/openapi.json` identical, and live `uvicorn` `HTTP 200` on all `9` endpoints.
+
+### F0 Start — Sync `develop`, Commit Frontend PRD/Tasks, & Record `ADR-022` (2027-01-02)
+- Done: Synced `develop` to `f0b2b5f`, added `FRONTEND_PRD.md`/`FRONTEND_TASKS.md`, linked from `PRD.md`/`tasks.md`, recorded `ADR-022`.
+
+### T5.5 Gate G3 Owner Approval & Formal Closure of Backend & Modeling Phase (`PR #13`) (2027-01-01)
+- Done: Recorded owner's explicit Gate G3 approval (`ADR-021`) and closed Backend & Modeling phase via `PR #13` (`f0b2b5f`).
+
+### T5.3 Arabic Final Evaluation Report & Independent Pre-G3 Review (`PR9` / `PR #12`) (2027-01-01)
+- Done: Verified live exact eval parity, wrote `reports/final_evaluation_ar.md`, resolved independent Pre-G3 review findings, merged `PR #12` (`3567882`).
+
+### T5.2 Clean-Clone Reproduction of Data Sample, Evaluation, & API (`PR9`) (2027-01-01)
+- Done: Verified clean-clone reproduction in `/tmp/tpw_clean_clone_t52` across April 1–10, 2026 sample and live `uvicorn` endpoints.
+
+### T5.1 End-to-End Failure Tests (`PR9`, zero false `NORMAL`) (2027-01-01)
+- Done: Added `18` offline failure tests (`tests/test_failure_modes.py`) and hardened all-`None` Open-Meteo guard (`0` false `NORMAL`).
+
+### T4.1 Closure — Live Manual Run Verification on `main` & Branch Sync (2027-01-01)
+- Done: Verified manual GitHub Actions run `53187585411` (`2m 18s`, `success`) against live Neon PostgreSQL, marked `T4.1` `DONE`, tracked `T5.4` in parallel.
+
 ### T3.2 Follow-up Fixes & T3.3 Hosting/Persistence Research Only (2026-12-28)
 - Done: Fixed preview temp-file race with unique `tempfile.NamedTemporaryFile` (`preview.py`) and enforced `ADR-013`/`ADR-014` availability rule (`>=14/17` valid & `<=2d` fresh, sticky `>=100 mm`) on `rolling_17d_mm` (`services.py`, `schemas.py`, `docs/openapi.json`) with 2 TDD tests; completed T3.3 research-only report (`reports/t33_hosting_research.md`) comparing verified free hosts, DB persistence, `100 MB` LRU preview cache cap, same-origin vs CORS, and real API memory/latency benchmarks (zero deploy, zero accounts, no PR yet).
 - Files: `src/tpw/api/{preview,schemas,services}.py`, `docs/{openapi.json,journal.md}`, `tests/test_api.py`, `reports/t33_hosting_research.md`, `progress.md`

@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: Phase F3 (`F3.1`–`F3.4`) | Status: WAITING FOR MERGE: PR #18
-- Last done step: Completed `F3.4` (Arrival Time hours-only screen backed by `/api/v1/eta` + About screen with method, sources, optional non-blocking `/api/v1/health` live summary, mandatory AI-label/single-event/replay/no-alerts disclosures, verified `T5.3` metrics with exact dataset & period, and scientific limits), verified all `4` Phase F3 screens against real local `uvicorn` (`data/tpw.db`) with `20` screenshots (`390px` & `1440px`, `0` overflow, `0` console errors, view-only preview loading confirmed), ran full checks (`check:api-types`, `lint`, `typecheck`, `14` test files / `65` tests, `vite build`, backend `ruff`, zero `backend/` diff), and opened `PR #18` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #18` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F4 (`F4.1`–`F4.6`).
-- Uncommitted or running: Clean working tree once `F3.4` commits; `PR #18` open (`develop -> main`); **do not push to `develop` while PR #18 is open** (except owner-requested fixes).
-- Waiting on owner: Review Phase F3 (`PR #18`, `F3.1`–`F3.4`) + screenshots (`phase_f3_screenshots.md`) and merge `PR #18` (`develop -> main`) to unblock Phase F4.
+- Task: F4.6 (Phase F4 complete) | Status: WAITING FOR MERGE: PR #19
+- Last done step: Completed all `6` Phase F4 verification tasks (`F4.1`–`F4.6`), fixed `6` small frontend bugs (`BUG-01`–`BUG-06`, each proven red -> green), finalized `reports/frontend_qa.md` and `phase_f4_screenshots.md`, verified `21/21` Playwright Chromium + `12/12` Firefox + `65/65` Vitest + Lighthouse + `F4.6` live API vs UI data check (`0` backend/OpenAPI changes), and opened `PR #19` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #19`, then `git switch develop && git fetch origin && git merge --ff-only origin/main` and start Phase F5 (`F5.1`–`F5.4`, Gate FG).
+- Uncommitted or running: None (`WAITING FOR MERGE: PR #19`).
+- Waiting on owner: Review & merge `PR #19` (`Phase F4: Verification`), review open `ENV-01` (WebKit host `libavif16`) & `PERF-01` (`907.7 KB` native PNG mobile slow-4G note), and confirm start of Phase F5.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -19,16 +19,16 @@
 | F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`, merged `a700dff`) |
 | F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`, merged `a700dff`) |
 | F2.3 | DONE | 2027-01-02 | `c31d6f8` (+`0dd5551`) | F2 (`PR #17`, merged `a700dff`) |
-| F3.1 | DONE | 2027-01-02 | `7899114` | F3 (`PR #18`) |
-| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`) |
-| F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`) |
-| F3.4 | DONE | 2027-01-02 | `PR #18` | F3 (`PR #18`) |
-| F4.1 | TODO | - | - | F4 |
-| F4.2 | TODO | - | - | F4 |
-| F4.3 | TODO | - | - | F4 |
-| F4.4 | TODO | - | - | F4 |
-| F4.5 | TODO | - | - | F4 |
-| F4.6 | TODO | - | - | F4 |
+| F3.1 | DONE | 2027-01-02 | `7899114` | F3 (`PR #18`, merged `480091b`) |
+| F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`, merged `480091b`) |
+| F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`, merged `480091b`) |
+| F3.4 | DONE | 2027-01-02 | `6c36a0d` | F3 (`PR #18`, merged `480091b`) |
+| F4.1 | DONE | 2027-01-02 | `ee93479` | F4 |
+| F4.2 | DONE | 2027-01-02 | `8ee27f2` | F4 |
+| F4.3 | DONE | 2027-01-02 | `8b89b52` | F4 |
+| F4.4 | DONE | 2027-01-02 | `c06bbf2` | F4 |
+| F4.5 | DONE | 2027-01-02 | `3f27d3c` | F4 |
+| F4.6 | DONE | 2027-01-02 | pending | F4 (`PR #19`) |
 | F5.1 | TODO | - | - | F5 |
 | F5.2 | TODO | - | - | F5 |
 | F5.3 | TODO | - | - | F5 |
@@ -50,6 +50,42 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F4.6 Live API vs UI Data Check, Final `reports/frontend_qa.md`, & Phase F4 PR (`PR #19`) (2027-01-02)
+- Done: Added `web/e2e/dataCheck.spec.ts` (zero mocks; compares live local `uvicorn` JSON on `data/tpw.db` verbatim against rendered UI on `/replay`, `/evidence`, `/`, and `/eta` for `2026-04-04`, `2026-04-05`, `2026-04-14`, `2026-04-22`, `2026-04-30`, and latest scene `2026-12-23`), completed `reports/frontend_qa.md` with exact commands, real results, pass/fail, and honest `not run` entries, ran final consolidated verification suite, and opened `PR #19` (`develop -> main`).
+- Files: `web/e2e/dataCheck.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` OK; `npm run lint` clean; `npm run typecheck` clean; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` exit `0` (`0` warnings); Playwright Chromium full suite -> **`21 passed (1.7m)`** (`0` console/page errors, `100%` exact API-vs-UI match across all `6` dates/scenes); Firefox -> `12 passed`; backend `ruff check` -> `All checks passed!`; `test_api.py` -> `17 passed`; `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` -> empty.
+- Problems / open: WebKit blocked on host (`missing libavif16`, recorded as `not run`); mobile slow-4G Lighthouse on map routes `<85` due to `907.7 KB` native PNG (`PERF-01`, reported separately per PRD §10); `daily-pipeline.yml` (`T5.4`) still `0/3` unattended scheduled runs (first due `2027-01-02 15:17 UTC`). `WAITING FOR MERGE: PR #19`.
+
+### F4.5 Line-by-Line Truth Audit & `FRONTEND_PRD.md` §6 Verification (2027-01-02)
+- Done: Audited all `23` frontend source files (`web/src/{pages,components,utils}/`) via automated regex + cross-check script and manual line-by-line reading against `/api/v1/*`, `backend/src/tpw/rules/advisory.py`, `backend/src/tpw/config.py`, `reports/final_evaluation_ar.md`, `reports/labels_summary.md`, `reports/g2_rules_evaluation.md`, `docs/decisions.md`, and `docs/FRONTEND_PRD.md` §6 (lines 44–50); wrote full traceability matrix into `reports/frontend_qa.md` §6.
+- Files: `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Automated scan across `23` files -> `0` Eastern Arabic digits, `0` `"false alarm"`/`"إنذار كاذب"`, `0` Telegram/Firebase references, `100%` water-safety/cage/fish-death/alert mentions are strict disclaimers or negations, `ALL_MATCHED` on every `AboutPage` metric/date/ratio vs repo reports (`1,001`/`861`, `3,282`/`0`, `200`/`220`/`19`/`21`/`57`/`25.9%`/`278/400`/`69.5%`, `23`/`5`/`7`/`0.78`/`15/19`/`0/21`/`0.682`/`0.789`/`0.652`/`N=150`/`N=200`, `2–5`d, `17.5–29.2` to `60.7–101.1` h).
+- Problems / open: Zero content/truth violations found. Proceeding to `F4.6`.
+
+### F4.4 Lighthouse Performance & Cross-Browser Verification (`BUG-04`–`BUG-06`) (2027-01-02)
+- Done: Ran cross-browser Playwright checks (Chromium `12/12` pass, Firefox `12/12` pass, WebKit blocked/not run on host missing `libavif16`) and Lighthouse `12.8.2` across all `5` routes (`mobile` + `desktop`, breaking out the `907.7 KB` native 10 m PNG separately); caught and fixed `BUG-04` (`web/public/favicon.svg` + `<link rel="icon">` eliminating 404 console error), `BUG-05` (`scrollbar-gutter: stable` + reserved loading `min-height` cutting CLS from `0.765` to `0.000`), and `BUG-06` (`React.lazy` for `EvidencePage`/`ReplayPage`/`RiverMap` + `manualChunks` separating `vendor-leaflet` `149.7 kB` + `leaflet.css`, eliminating Rollup `>500 kB` warning), each proven red -> green in `web/e2e/perfHealth.spec.ts`.
+- Files: `web/public/favicon.svg`, `web/index.html`, `web/src/{App,main}.tsx`, `web/src/components/{RiverMap,HamrinRainChart}.tsx`, `web/src/pages/{HomePage,EvidencePage,ReplayPage}.tsx`, `web/src/styles/global.css`, `web/vite.config.ts`, `web/e2e/{perfHealth,e2e}.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Pre-fix `perfHealth.spec.ts` -> `3 failed`; post-fix `npm run lint` clean, `npm run typecheck` clean, `npm run test` -> `14 passed (14)`, `65 passed (65)`, `npm run build` -> exit `0` (`0` chunk warnings); Playwright Chromium+Firefox -> **`24 passed (1.7m)`**; Lighthouse post-fix -> A11y **`100`** (all `10`), BP **`96–100`** (all `10`), Desktop Perf **`93–100`** (all `5`), Mobile Perf **`87–88`** non-map / `65` Home & `57` Evidence (`67–69.5%` bytes = `907.7 KB` native PNG per `ADR-017`).
+- Problems / open: WebKit blocked on host (`missing libavif16`, recorded honestly as `not run`); mobile slow-4G map routes `<85` due to `907.7 KB` backend PNG (`PERF-01`, reported separately per PRD §10). Proceeding to `F4.5`.
+
+### F4.3 Responsive Screenshots (`360`/`390`/`1440 px`), Design Diff, & River Corridor Alignment (2027-01-02)
+- Done: Added `web/e2e/responsive.spec.ts` verifying `0` horizontal overflow across all `5` PRD widths (`360`, `390`, `768`, `1024`, `1440 px`), captured & visually inspected `52` PNGs (`phase_f4_screenshots.md`, clearly labeled live API vs test data), verified river corridor alignment geometrically & visually (`ON`/`OFF` pairs on `2026-12-23`, `2026-04-05`, `2026-04-14`, `2026-04-22` confirming exact Tigris channel fit), documented every difference vs `design/` in `reports/frontend_qa.md`, and archived `T4.1`–`F1.3` to `docs/progress-archive.md`.
+- Files: `web/e2e/responsive.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal,progress-archive}.md`, `progress.md`
+- Verified by: `npm run lint` clean, `npm run typecheck` clean; Chromium `e2e/responsive.spec.ts` against live local `uvicorn` (`data/tpw.db`) -> **`3 passed (34.5s)`**, `52` PNGs saved, `0` horizontal overflow, `0` console/page errors, `3/3` `/geometry/river` features strictly inside real preview bounds.
+- Problems / open: Zero visual regressions or unapproved design divergences found; all differences vs older Stitch exports trace cleanly to PRD/ADR rules (`C-01`–`C-13`) or BiDi fix (`Latency.png`). Proceeding to `F4.4`.
+
+### F4.2 Accessibility Verification (`axe`, Keyboard, Focus Order, `200%` Zoom, Reduced Motion; `BUG-02` & `BUG-03`) (2027-01-02)
+- Done: Added `web/e2e/a11y.spec.ts` scanning `17` screen/state views with `@axe-core/playwright` (WCAG 2.2 AA), keyboard-only navigation/skip link/focus order/visible outlines/no traps/mobile Escape focus return, `720px` (200% zoom) + `200%` root text scaling across all `5` routes, and `prefers-reduced-motion: reduce`; caught and fixed `BUG-02` (`HamrinRainChart.tsx` `role="img"` -> `role="group"` for `nested-interactive`) and `BUG-03` (`tokens.css` typography `px` -> exact `rem` for WCAG 1.4.4 Resize Text), and updated `reports/frontend_qa.md`.
+- Files: `web/e2e/{a11y.spec.ts,fixtures.ts}`, `web/src/components/HamrinRainChart.tsx`, `web/src/styles/tokens.css`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: Pre-fix `a11y.spec.ts` -> `2 failed` (proving `BUG-02` `nested-interactive` & `BUG-03` `bodyFontPx=15`); post-fix `npm run lint` clean, `npm run typecheck` clean, `npm run test` -> `14 passed (14)`, `65 passed (65)`, `npm run build` exit `0`, `a11y.spec.ts` -> **`4 passed (32.8s)`** (`0` critical/serious/moderate/minor axe violations across all `17` views).
+- Problems / open: None open; both `F4.2` accessibility bugs fixed with zero design change (`rem` tokens are pixel-identical at `16px` default root). Proceeding to `F4.3`.
+
+### F4.1 Playwright End-to-End Suite & Leaflet Unmount Fix (`BUG-01`) (2027-01-02)
+- Done: Installed `@playwright/test@1.66.1` (`Apache-2.0`) + `@axe-core/playwright@4.13.0` (`MPL-2.0`) (`ADR-025`, `0` audit vulnerabilities), configured `web/playwright.config.ts` (`chromium`/`firefox`/`webkit` against `vite preview`), wrote `9` role/name E2E tests (`web/e2e/e2e.spec.ts`) covering navigation (`1440px`/`390px`), map controls, all operational states, API down, preview `503` retry, slow-wake & offline, full Apr 1–30 replay, Evidence view-only previews & missing rain days, direct URL refreshes, and `404`; caught and fixed `BUG-01` (`RiverMap.tsx` Leaflet `_leaflet_pos` unmount crash), and initialized `reports/frontend_qa.md`.
+- Files: `web/playwright.config.ts`, `web/e2e/{e2e.spec.ts,fixtures.ts}`, `web/src/components/RiverMap.tsx`, `web/{package.json,package-lock.json,vite.config.ts,tsconfig.node.json,eslint.config.js}`, `.gitignore`, `reports/frontend_qa.md`, `docs/{decisions,FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` -> exit `0`; Chromium E2E against live local `uvicorn` (`data/tpw.db`) -> pre-fix failed on `BUG-01` (`_leaflet_pos`), post-fix **`9 passed (25.5s)`** (`0` console/page errors).
+- Problems / open: Sandbox `HTTP_PROXY` intercepted `127.0.0.1` -> unset proxy vars + `NO_PROXY="127.0.0.1,localhost"` and set `reuseExistingServer: false`; isolated preview `503` test into its own test to avoid Chromium HTTP cache reuse; `npx playwright install` warned host lacks `libavif16` (to be tested honestly on Firefox/WebKit in `F4.4`). Proceeding to `F4.2`.
+
 ### F3.4 Arrival Time (Hours Only), About, Live Verification, & Phase F3 PR (`PR #18`) (2027-01-02)
 - Done: Implemented `EtaPage.tsx` (hours-only `GET /api/v1/eta` table `الصويرة`–`الكوت`, verbatim `disclaimer_ar`, zero arrival dates, loading/error retry) and `AboutPage.tsx` (method, sources, optional non-blocking `/api/v1/health` live counts, mandatory AI-label/single-event/replay/no-alerts disclosures, verified `T5.3`/`labels_summary` metrics with exact dataset & period, zero `"false alarm"`/`"إنذار كاذب"` wording, scientific limits), added `5` unit tests (`etaAndAbout.test.tsx`), verified all F3 screens live against local `uvicorn` (`data/tpw.db`), captured/inspected `20` screenshots (`390px` & `1440px`, `phase_f3_screenshots.md`), and polished mobile About table stacking, ETA row header shading, rain threshold label pill, and Replay date label.
 - Files: `web/src/pages/{EtaPage,AboutPage,ReplayPage}.tsx`, `web/src/components/{HamrinRainChart,SceneDateAge}.tsx`, `web/src/styles/global.css`, `web/src/__tests__/{etaAndAbout,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
@@ -104,79 +140,7 @@
 - Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `7 passed (7)`, `24 passed (24)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` fonts); live local `uvicorn` + `vite preview` proxy `/api/v1/status` -> `200 STALE` + `390px`/`1440px` Home & `404` screenshots visually verified; backend `ruff check` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
 - Problems / open: Caught `react-refresh/only-export-components` warning on `StateBadge.tsx` (moved constants to `utils/statePresentation.ts` and enabled `--max-warnings=0`) and caught RTL BiDi reversal of embedded ISO dates inside `advisory.last_valid_image_ar` (`23-12-2026` -> fixed cleanly via `<bdi dir="ltr">` isolation while preserving 100% verbatim `textContent`). `WAITING FOR MERGE: PR #16`.
 
-### F1.3 Typed OpenAPI Client, Loading/Error/Slow-Wake/Offline Handling, & Real Fixtures (2027-01-02)
-- Done: Generated `web/src/api/openapi.generated.ts` from `docs/openapi.json` and added `npm run check:api-types` CI step; implemented typed `apiClient` (`client.ts`/`types.ts`) covering all `9` `/api/v1` endpoints with strictly zero custom request headers (`Q-04`), `ApiClientError` parsing, and `Q-03` inclusive `to` + `scene_id` deduplication; added `useApiResource` (loading, `4000ms` slow-wake, error/retry, never `NORMAL`), `useOnlineStatus` + `OfflineBanner` (`FE-11`, no service worker caching), `13` verbatim real local API fixtures (`data/tpw.db`, marked test data), and contract/state tests.
-- Files: `web/src/api/{openapi.generated,types,client}.ts`, `web/src/hooks/{useApiResource,useOnlineStatus}.ts`, `web/src/components/ApiStatePanels.tsx`, `web/src/App.tsx`, `web/src/test/fixtures/{README.md,realApiResponses.json,apiFixtures.ts}`, `web/src/__tests__/{openapi.contract,client.contract,apiStates}.test.{ts,tsx}`, `web/{package.json,tsconfig.app.json}`, `.github/workflows/ci.yml`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
-- Verified by: `npm run check:api-types` -> in sync; `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `5 passed (5)`, `16 passed (16)`; `npm run build` -> exit `0`; `docs/openapi.json` SHA-256 unchanged (`73e2b2f0...89bc0`); `git diff --stat -- backend/` -> empty.
-- Problems / open: None. Proceeding to `F1.4`.
-
-### F1.2 Design Tokens, Self-Hosted Arabic Font, RTL Layout, Navigation, & 404 (2027-01-02)
-- Done: Implemented `design/DESIGN.md` `:root` CSS custom properties (`tokens.css`), flat border-separated RTL layout (`global.css`, zero shadows/gradients/cards, `prefers-reduced-motion`, `focus-visible`), self-hosted `@fontsource/ibm-plex-sans-arabic` (`arabic`+`latin` `400–700`, zero external CDN), inline accessible SVGs (`Icon.tsx`), desktop right-rail + mobile collapsible menu (`AppShell.tsx`, `FE-10` with `Escape` & route-change dismissal), React Router routes, Arabic `404` page (`FE-12`), and navigation/404 unit tests.
-- Files: `web/src/styles/{tokens,global}.css`, `web/src/components/{Icon,AppShell}.tsx`, `web/src/pages/{Home,Evidence,Replay,Eta,About,NotFound}Page.tsx`, `web/src/{App,main}.tsx`, `web/src/__tests__/{app.smoke,navigation}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
-- Verified by: `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `2 passed (2)`, `6 passed (6)`; `npm run build` -> exit `0` (`8` self-hosted `.woff2` files, `0` external CDN strings); headless Chrome screenshots at `390px` & `1440px` inspected visually.
-- Problems / open: Visual inspection caught desktop rail link `إعادة نيسان 2026` wrapping, `404` code badge stretching full width, and `.ltr-inline` breaking `10 m` across lines -> widened rail to `208px`, added `align-self: flex-start` and `white-space: nowrap`, and re-verified build/tests cleanly. Proceeding to `F1.3`.
-
-### F1.1 Scaffold `web/` Application, Tooling, & Web CI Job (2027-01-02)
-- Done: Synced `develop` to `origin/main` (`d2170a6`, `PR #15` merged); scaffolded `web/` (React 19, Vite 6, strict TypeScript 5.9, React Router 7, Leaflet 1.9, self-hosted `@fontsource/ibm-plex-sans-arabic`, ESLint 9, Vitest 4, `jsdom` 29, Testing Library, `openapi-typescript`), configured Vite `/api` dev/preview proxy, `web/.env.example`, `.gitignore`, separate `web-lint-and-test` CI job in `.github/workflows/ci.yml` (backend Python jobs untouched), and recorded `ADR-024` dependency licences.
-- Files: `web/{package.json,package-lock.json,tsconfig*.json,vite.config.ts,eslint.config.js,.env.example,index.html,src/*}`, `.github/workflows/ci.yml`, `.gitignore`, `docs/{FRONTEND_TASKS,decisions,journal}.md`, `progress.md`
-- Verified by: `npm audit` -> `found 0 vulnerabilities` (`291` packages); `npm run lint` -> clean; `npm run typecheck` -> clean; `npm run test` -> `1 passed (1)`; `npm run build` -> exit `0`; `.venv/bin/ruff check --config backend/pyproject.toml backend` -> `All checks passed!`; `git diff --stat -- backend/` -> empty.
-- Problems / open: Upgraded initial `vitest@3.2.7`/`jsdom@26.1.0` to `vitest@4.1.12`/`jsdom@29.1.1` to eliminate `5` dev-only audit advisories. Remote CI green status will be verified on Phase F1 PR (`PR #16`). Proceeding to `F1.2`.
-
-### Pre-F1 Monorepo Restructure & `ADR-023` Owner Audit Decisions (`PR #15`) (2027-01-02)
-- Done: Synced `develop` to `origin/main` (`4f7e1fe`, `PR #14` merged); moved backend (`src`, `tests`, `scripts`, `pyproject.toml`, `alembic.ini`, `Dockerfile`, `.dockerignore`) to `backend/` + added `backend/README.md`, moved `PRD.md`/`tasks.md`/`FRONTEND_PRD.md`/`FRONTEND_TASKS.md` to `docs/`, moved `DESIGN.md` to `design/` via `git mv` (root `data/` untouched; `web/` and `mobile/` not created); updated CI, `daily-pipeline.yml`, `render.yaml`, `backend/alembic.ini`, `backend/pyproject.toml` (`known-first-party`), `backend/scripts/*` defaults, `backend/tests/*`, `AGENTS.md` (`frontend` phase), `README.md`, and docs links (`web/` replaces `frontend/`); recorded `ADR-023` (`Q-01`–`Q-03` in `web/` with inclusive `to` + `scene_id` dedupe, offline banner without SW caching, self-hosted Arabic font) and opened `PR #15`.
-- Files: `backend/*`, `docs/{PRD,tasks,FRONTEND_PRD,FRONTEND_TASKS,decisions,journal}.md`, `design/DESIGN.md`, `.github/workflows/{ci,daily-pipeline}.yml`, `render.yaml`, `AGENTS.md`, `README.md`, `reports/frontend_audit.md`, `progress.md`
-- Verified by: Fresh venv `pip install -e "./backend[dev]"` -> OK; `ruff check --config backend/pyproject.toml backend` & `(cd backend && ruff check .)` -> `All checks passed!`; fresh venv `(cd backend && pytest --no-header --tb=short)` -> `174 passed, 47 warnings in 290.95s` + root path tests `8 passed`; `docs/openapi.json` SHA-256 `73e2b2f0...89bc0` unchanged & live-identical; local `uvicorn` `/api/v1/health` -> `200` (`1001` scenes/`861` valid); Alembic on temp DB (root + `backend/`) -> `0005_add_job_run_table (head)` (`10` tables); `docker build -f backend/Dockerfile backend` -> `13/13` exit `0` + container FastAPI import OK; `git diff --stat -- backend/src` -> empty; `0` broken markdown links.
-- Problems / open: Caught Ruff `I001` when invoked from repo root with `--config backend/pyproject.toml` (fixed via `known-first-party = ["tpw"]`) and `E501` in `copy_sqlite_to_postgres.py` docstring (wrapped cleanly). `WAITING FOR MERGE: PR #15`; F1 not started.
-
-### F0.2 Frontend Audit Report (`reports/frontend_audit.md`) & Phase F0 PR (`PR #14`) (2027-01-02)
-- Done: Wrote `reports/frontend_audit.md` covering backend/G3 repo verification (honestly reporting `T3.3` postponed & `T5.4` `0/3`), all `9` verified `/api/v1` endpoints, complete data-source mapping for all `6` screens and `15` required states, `0` blocking API gaps + `6` non-blocking quirks (`Q-01`–`Q-06`), `13` Stitch-vs-PRD conflicts (`C-01`–`C-13`), missing states inventory, full `FE-01`..`FE-13` (`FE-09` removed) to `F0`–`F5` mapping, and `F4.6` reference API snapshot; marked `F0.2` done and opened `PR #14` (`develop -> main`).
-- Files: `reports/frontend_audit.md`, `FRONTEND_TASKS.md`, `progress.md`, `docs/journal.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `git diff --stat origin/main..HEAD` -> docs/reports only (`0` backend code/model/rule/OpenAPI/frontend changes); `F0.1` backend `.venv/bin/pytest -q` -> `174` passed (`0` Python files changed since); live `uvicorn` verified all `9` endpoints + CORS + errors.
-- Problems / open: `WAITING FOR MERGE: PR #14` and owner confirmation on `reports/frontend_audit.md` §9 (zero backend edits for `Q-01`–`Q-03`, `FE-11` offline banner scope, `AGENTS.md` line 3 wording). No frontend code started until `PR #14` merges.
-
-### F0.1 Read All PRD §0 Sources, Run Backend Tests, & Verify Local API (2027-01-02)
-- Done: Read all `FRONTEND_PRD.md` §0 sources (`docs/decisions.md`, `FRONTEND_PRD.md`, `src/tpw/api/{app,schemas,services,preview}.py`, `src/tpw/rules/*`, `src/tpw/config.py`, `docs/openapi.json`, `DESIGN.md`, `design/tailwind.config.js`, all `22` `design/screens/` HTML exports, `docs/frontend_api_needs.md`, `tasks.md` `FE-01`..`FE-13`), ran full backend lint/tests, verified OpenAPI schema parity, and exercised all `9` `/api/v1` endpoints + CORS + error responses against local `uvicorn` on `data/tpw.db` (zero DB/cache writes).
-- Files: `FRONTEND_TASKS.md`, `progress.md`, `docs/journal.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `174` passed (`18` files, `[100%]`, `47` upstream warnings, exit `0`); `docs/openapi.json` (`60,509` B, `2,313` lines, SHA-256 `73e2b2f0...89bc0`, `9` paths, `22` schemas) -> `openapi_identical_to_live_app=True`; live local `uvicorn` (`TPW_CORS_ORIGINS=http://localhost:5173`, isolated temp preview dir) -> `HTTP 200` on all `9` endpoints (`/health`, `/status`=`STALE`, `/observations`, `/observations/{id}`, `/preview?format=json`, `/preview` PNG `892,106` B `PRECOMPUTED` + `X-TPW-*` headers, `/geometry/river`, `/rain`, `/replay/april-2026`, `/eta`) + `404 OBSERVATION_NOT_FOUND`, `422 INVALID_DATE_RANGE`, `404 PREVIEW_UNAVAILABLE`.
-- Problems / open: First local `uvicorn` smoke script timed out after `10 s` under parallel `pytest` load (resolved with longer startup wait) and queried a guessed `S2A` scene ID for `2026-04-05` before reading the real `S2C_38SMB_20260405_0_L2A` ID from `/observations`. Proceeding to `F0.2` (`reports/frontend_audit.md`).
-
-### F0 Start — Sync `develop`, Commit Frontend PRD/Tasks, & Record `ADR-022` (2027-01-02)
-- Done: Verified `PR #13` (`T5.5` / Gate G3) merged on GitHub (`f0b2b5f`), fast-forwarded `develop` to `origin/main`, verified backend state (reporting `T3.3` postponed public deploy & `T5.4` `0/3` scheduled runs honestly as `IN PROGRESS` per `ADR-019`/`ADR-021`), added `FRONTEND_PRD.md` and `FRONTEND_TASKS.md`, linked both from `PRD.md` and `tasks.md`, recorded `ADR-022` (Frontend phase start + `FRONTEND_PRD.md` §9 stack: React + Vite + TypeScript + React Router + Leaflet + plain CSS variables), archived `T2.5`–`T3.2` logs to `docs/progress-archive.md`, and logged `ADR-022` in `docs/journal.md`.
-- Files: `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`, `PRD.md`, `tasks.md`, `docs/{decisions,journal,progress-archive}.md`, `progress.md`
-- Verified by: `gh pr view 13` -> `MERGED` (`2027-01-01T20:23:58Z`), `gh pr list --state open` -> `0`; `git merge --ff-only origin/main` -> `a250f4e..f0b2b5f`; `gh run list --workflow daily-pipeline.yml` -> `1` manual run (`53187585411`), `0/3` scheduled; `node --version` -> `v20.20.2`, `npm --version` -> `10.8.2`.
-- Problems / open: Local `origin/main` lagged until `git fetch origin`; `AGENTS.md` line 3 still reads `Current phase: backend, data, AI` (flagged in audit, not modified without owner direction). Proceeding to `F0.1`.
-
-### T5.5 Gate G3 Owner Approval & Formal Closure of Backend & Modeling Phase (`PR #13`) (2027-01-01)
-- Done: Fast-forwarded `develop` to `origin/main` (`3567882`, `PR #12` merged with green CI), audited all Backend & Modeling deliverables (`T0.1`–`T5.3`, `T5.5`, `src/tpw/*`, `scripts/*`, `tests/*`, `reports/*`, `docs/openapi.json`, `.github/workflows/*`) with zero missing items, recorded owner's explicit **Gate G3 (`T5.5`)** approval and formal Backend & Modeling closure (`ADR-021`), archived `T2.1`–`T2.4` log entries to `docs/progress-archive.md`, and opened docs-only `PR #13` (`develop -> main`, merged `f0b2b5f`). Zero code or frontend files touched.
-- Files: `docs/decisions.md`, `tasks.md`, `progress.md`, `docs/progress-archive.md`, `docs/journal.md`
-- Verified by: `git merge --ff-only origin/main` -> `3567882`; `gh run list --workflow daily-pipeline.yml` -> live manual run `53187585411` `success` (`2m 18s`), `0/3` scheduled runs yet; `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -q` -> `174` passed (`[100%]`, `47` upstream warnings, exit `0`); `git diff --stat 3567882..HEAD` -> docs-only (`5` files, `0` code/frontend changes).
-- Problems / open: Merged as `PR #13` (`f0b2b5f`). Replaced by Frontend phase (`ADR-022`).
-
-### T5.3 Arabic Final Evaluation Report & Independent Pre-G3 Review (`PR9` / `PR #12`) (2027-01-01)
-- Done: Verified live exact script parity (`run_eval.py`, `run_g1_eval.py`, `run_g2_rules_eval.py` against temp copy of `data/tpw.db` -> `EXACT`), wrote Arabic final evaluation & limitations report `reports/final_evaluation_ar.md`, ran fresh independent Pre-G3 leakage & claims reviewer (`0 CRITICAL`, `3 MAJOR`, `8 MINOR`, core causality/leakage/metrics/scope `VERIFIED_OK`), addressed all findings (UTC date normalization, `/api/v1/rain` default `today_utc` cap, `math.isfinite` rain guard, qualified `NORMAL`/preview boundaries in report/`README.md`/`ADR-020`, + 2 regression tests), and opened `PR #12` (`develop -> main`).
-- Files: `reports/final_evaluation_ar.md`, `src/tpw/api/services.py`, `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `README.md`, `docs/{decisions,journal}.md`, `progress.md`
-- Verified by: Live eval script diff -> `EVAL_PARITY=EXACT`, `G1_PARITY=EXACT`, `G2_PARITY=EXACT`; `.venv/bin/ruff check .` -> `All checks passed!`; OpenAPI parity -> `openapi_identical: True`; `0` changes to locked `src/tpw/model/`, `src/tpw/process/`, `src/tpw/rules/`; `.venv/bin/pytest --no-header -rA --tb=short` -> `174 passed, 47 warnings in 135.89s`.
-- Problems / open: Merged (`3567882`).
-
-### T5.2 Clean-Clone Reproduction of Data Sample, Evaluation, & API (`PR9`) (2027-01-01)
-- Done: Updated `README.md` with explicit step-by-step clean-clone setup, real April 2026 sample reproduction (`ingest_rain.py` -> `reproduce_baseline.py` -> `ingest_sentinel2.py` -> `build_features.py` -> `run_eval.py` -> `precompute_cache.py` -> `uvicorn`), and full-archive note; executed the entire workflow end-to-end inside a fresh `git clone` at `/tmp/tpw_clean_clone_t52` (zero local data/caches/env) and cleaned up `/tmp/tpw_clean_clone_t52`.
-- Files: `README.md`, `progress.md`, `docs/journal.md`
-- Verified by: Clean clone `/tmp/tpw_clean_clone_t52` -> `pip install -e ".[dev]"`, `alembic upgrade head` (`0001`..`0005`), `ruff check .` clean, `pytest -v tests/test_config.py tests/test_db.py` (`23 passed in 8.82s`), `ingest_rain.py` (`41/41` ERA5 days, `0` gaps), `reproduce_baseline.py` (`5/5` scenes, `3` valid, `2` B0 alerts), `ingest_sentinel2.py` (`5/5` updated, transient S3 502 recovered via GDAL retries), `build_features.py` (`5` `f3_v1`, `3` valid, `3` `b0_prep`), `run_eval.py` (`B0` `2026-04-05`, `B1` `2026-04-01`), `precompute_cache.py`, live `uvicorn` `HTTP 200` on `/health`, `/status` (`STALE`), `/observations`, `/rain`, `/eta`, `/geometry/river`, `/replay/april-2026`.
-- Problems / open: Bypassed sandbox HTTP proxy for localhost (`--noproxy '*'` / `trust_env=False`).
-
-### T5.1 End-to-End Failure Tests (`PR9`, zero false `NORMAL`) (2027-01-01)
-- Done: Added dedicated 18-test failure suite `tests/test_failure_modes.py` verifying all 5 `tasks.md` T5.1 failure modes across HTTP ingestion, screening, F3, locked M1, F6–F9 rules, `run_daily_pipeline`, DB tables, precomputed snapshots, and `/api/v1` API. Hardened `src/tpw/pipeline/daily.py` so all-`None` Open-Meteo payloads raise `rain_*_empty` instead of passing silently.
-- Files: `src/tpw/pipeline/daily.py`, `tests/test_failure_modes.py`, `progress.md`, `docs/journal.md`
-- Verified by: `.venv/bin/ruff check .` -> `All checks passed!`; `.venv/bin/pytest -v tests/test_failure_modes.py` -> `18 passed`; full `.venv/bin/pytest --no-header -rA --tb=short` -> `172 passed, 46 warnings in 168.42s`. Zero false `NORMAL` in any failure scenario.
-- Problems / open: Closed.
-
-### T4.1 Closure — Live Manual Run Verification on `main` & Branch Sync (2027-01-01)
-- Done: Synced `develop` via `git merge --ff-only origin/main` (`2c35742`, PR #11 merged), verified GitHub Actions live manual run `53187585411` (`Daily Monitoring Pipeline` on `main`, `2m 18s`, `conclusion=success`) against live Neon PostgreSQL, marked `T4.1` `DONE`, and recorded `T5.4` as `IN PROGRESS` (`0/3` scheduled runs yet).
-- Files: `progress.md`, `docs/journal.md`
-- Verified by: `gh run view 53187585411 --log` -> Alembic `0004 -> 0005` applied on Neon, `rain_range=2026-12-03..2027-01-01` `30/30` (`total_gaps=0`), `scenes_found=8` (`new=6`, `valid=1`, `invalid_screened=5`, `failed=0`), `assessment_written=1` (`state=NORMAL`), `previews_written=1`/`pruned=1`, password redacted (`***`).
-- Problems / open: `T5.4` needs 3 consecutive unattended scheduled runs on `main`.
-
-*Older entries (`T0.1`–`T3.3`) archived in `docs/progress-archive.md` per `AGENTS.md` §8.*
+*Older entries (`T0.1`–`T5.5`, `F0`–`F1.3`) archived in `docs/progress-archive.md` per `AGENTS.md` §8.*
 
 ## Gates
 | Gate | Decision | Date |

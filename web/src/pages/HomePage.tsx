@@ -1,10 +1,14 @@
+import { lazy, Suspense } from 'react';
 import { apiClient } from '../api/client';
 import { ErrorPanel, LoadingPanel } from '../components/ApiStatePanels';
 import { HomeArrivalWindows } from '../components/HomeArrivalWindows';
 import { HomeStatusColumn } from '../components/HomeStatusColumn';
-import { RiverMap } from '../components/RiverMap';
 import { useApiResource } from '../hooks/useApiResource';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+
+const LazyRiverMap = lazy(() =>
+  import('../components/RiverMap').then((m) => ({ default: m.RiverMap })),
+);
 
 export function HomePage() {
   const isOnline = useOnlineStatus();
@@ -44,13 +48,21 @@ export function HomePage() {
         ) : null}
       </section>
 
-      <RiverMap
-        sceneId={status === 'success' ? (data?.latest_valid_scene_id ?? null) : null}
-        sceneAcquiredAt={status === 'success' ? (data?.latest_valid_acquired_at ?? null) : null}
-        statusLoading={status === 'loading'}
-        statusError={status === 'error'}
-        isStaleScene={status === 'success' ? Boolean(data?.is_stale) : false}
-      />
+      <Suspense
+        fallback={
+          <section aria-label="الخريطة الفضائية" className="home-map-col">
+            <LoadingPanel label="جارٍ تهيئة الخريطة الفضائية..." />
+          </section>
+        }
+      >
+        <LazyRiverMap
+          sceneId={status === 'success' ? (data?.latest_valid_scene_id ?? null) : null}
+          sceneAcquiredAt={status === 'success' ? (data?.latest_valid_acquired_at ?? null) : null}
+          statusLoading={status === 'loading'}
+          statusError={status === 'error'}
+          isStaleScene={status === 'success' ? Boolean(data?.is_stale) : false}
+        />
+      </Suspense>
     </div>
   );
 }

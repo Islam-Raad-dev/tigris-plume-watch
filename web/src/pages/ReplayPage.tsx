@@ -1,13 +1,16 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
 import { AdvisoryBlock } from '../components/AdvisoryBlock';
 import { ErrorPanel, LoadingPanel } from '../components/ApiStatePanels';
 import { HomeArrivalWindows } from '../components/HomeArrivalWindows';
 import { Icon } from '../components/Icon';
-import { RiverMap } from '../components/RiverMap';
 import { SceneDateAge } from '../components/SceneDateAge';
 import { StateBadge } from '../components/StateBadge';
+
+const LazyRiverMap = lazy(() =>
+  import('../components/RiverMap').then((m) => ({ default: m.RiverMap })),
+);
 import { useApiResource } from '../hooks/useApiResource';
 import {
   formatIsoDate,
@@ -602,12 +605,14 @@ export function ReplayPage() {
                             </button>
 
                             {isPreviewOpen ? (
-                              <RiverMap
-                                variant="embedded"
-                                sceneId={previewSceneId}
-                                sceneAcquiredAt={day.latest_valid_acquired_at}
-                                isStaleScene={day.is_stale}
-                              />
+                              <Suspense fallback={<LoadingPanel label="جارٍ تهيئة الخريطة الفضائية..." />}>
+                                <LazyRiverMap
+                                  variant="embedded"
+                                  sceneId={previewSceneId}
+                                  sceneAcquiredAt={day.latest_valid_acquired_at}
+                                  isStaleScene={day.is_stale}
+                                />
+                              </Suspense>
                             ) : null}
                           </div>
                         ) : null}
