@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F5.4 (Gate FG APPROVED — Frontend Phase CLOSED) | Status: WAITING FOR MERGE: PR #21
-- Last done step: Synced `develop` to merged `PR #20` (`07f1df2`); recorded owner's explicit **Gate FG APPROVAL** (`ADR-027`, accepting `ENV-01` WebKit host limitation and `PERF-01` lossless native 10 m PNG retention per `ADR-017` as known limitations) in `docs/decisions.md`, `docs/journal.md`, `docs/FRONTEND_TASKS.md`, `docs/tasks.md`, and `progress.md`; formally closed the Frontend phase (`F0`–`F5`) with zero deployment.
-- Next exact step (with command): Wait for owner to merge `PR #21` (`develop -> main`), then sync (`git switch develop && git fetch origin && git merge --ff-only origin/main`) and wait for explicit owner go-ahead before **Final Deployment** (`ADR-019` Render pricing/billing check, postponed `T3.3` public deploy, static `web/dist/` deploy, and `main -> release` PR).
-- Uncommitted or running: None (`WAITING FOR MERGE: PR #21`).
-- Waiting on owner: Review & merge `PR #21` (Gate FG approval & Frontend phase closure). Do not deploy until instructed.
+- Task: T3.3 (Render Free Backend Deployment — Step 1 Repository) | Status: WAITING FOR MERGE: PR #22
+- Last done step: Synced `develop` via fast-forward to merged `PR #21` (`0f85863`, which includes Gate FG approval commit `e63d37a`); added `web/public/_redirects` (`/* /index.html 200`); verified backend (`ruff` + `174` `pytest`) and web (`check:api-types`, `lint`, `typecheck`, `65` Vitest, production `build` with `web/dist/_redirects`) checks pass; ready to open `PR #22` (`develop -> main`).
+- Next exact step (with command): Wait for owner to merge `PR #22` (`develop -> main`), verify CI is green on `main`, then open PR `main -> release` and stop for owner merge before Step 2 (Render Blueprint deploy).
+- Uncommitted or running: None (`WAITING FOR MERGE: PR #22`).
+- Waiting on owner: Review & merge `PR #22` (`develop -> main`).
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02; CLOSED 2027-01-02 per `ADR-027`)
 | Task | Status | Date | Commit | PR |
@@ -32,7 +32,7 @@
 | F5.1 | DONE | 2027-01-02 | `37457c3` | F5 (`PR #20`, merged `07f1df2`) |
 | F5.2 | DONE | 2027-01-02 | `769a883` | F5 (`PR #20`, merged `07f1df2`) |
 | F5.3 | DONE | 2027-01-02 | `13dc747` | F5 (`PR #20`, merged `07f1df2`) |
-| F5.4 | DONE (Gate FG APPROVED) | 2027-01-02 | `56e4117` (+`ADR-027` in `PR #21`) | F5 (`PR #20` merged `07f1df2`; Gate FG closure `PR #21`) |
+| F5.4 | DONE (Gate FG APPROVED) | 2027-01-02 | `56e4117` (+`e63d37a` `ADR-027`) | F5 (`PR #20` merged `07f1df2`; `PR #21` merged `0f85863`) |
 
 ## Backend Board (Backend & Modeling Closed per `ADR-021`, `PR #13` merged `f0b2b5f`)
 | Task | Status | Date | Commit | PR |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### T3.3 Step 1 Repo Prep (`web/public/_redirects` & `PR #22`) (2027-01-02)
+- Done: Synced `develop` via fast-forward to merged `PR #21` (`0f85863`, containing Gate FG approval commit `e63d37a`), added `web/public/_redirects` (`/* /index.html 200`) for future SPA fallback routing without touching Netlify or backend code, verified all backend and web checks pass, and prepared `PR #22` (`develop -> main`) ahead of `main -> release` for Render Free backend deployment.
+- Files: `web/public/_redirects`, `progress.md`
+- Verified by: `.venv/bin/ruff check --config backend/pyproject.toml backend` -> `All checks passed!`; `.venv/bin/pytest -c backend/pyproject.toml backend/tests -q` -> `174` passed `[100%]` (exit `0`); `web` `npm run check:api-types` OK, `npm run lint` clean, `npm run typecheck` clean, `npm run test` -> `14 passed (14)`, `65 passed (65)`, `npm run build` -> exit `0` (`dist/_redirects` verified `/* /index.html 200`).
+- Problems / open: `WAITING FOR MERGE: PR #22`. Next after merge + green CI on `main`: open `main -> release` PR and verify `release` contains `backend/Dockerfile` and `render.yaml`.
+
 ### F5.4 Gate FG Owner Approval (`ADR-027`) & Frontend Phase Closure (`PR #21`) (2027-01-02)
 - Done: Synced `develop` to merged `PR #20` (`07f1df2`); recorded owner's explicit **Gate FG APPROVAL** (`ADR-027`, accepting `ENV-01` WebKit host `libavif16` limitation and `PERF-01` native 10 m lossless PNG retention per `ADR-017` as known limitations), checked off `F5.4`, closed the Frontend phase (`F0`–`F5`), and opened `PR #21` (`develop -> main`) without deploying.
 - Files: `docs/{decisions,journal,FRONTEND_TASKS,tasks}.md`, `progress.md`
@@ -178,4 +184,4 @@
 | G1 | ADOPTED `M1` by owner (`ADR-011`): meets all `ADR-009` criteria and yields fewer non-event episodes than plain darkness thresholds at the same alert count on `2018-2025` (design set); does not detect more `wide` scenes or show clearly better precision; identical to plain thresholds on `2026` | 2026-12-27 |
 | G2 | ADOPTED Option A by owner (`ADR-013`) & PRD F8 Arabic templates + `>=80% / <=2d` rain-availability rule APPROVED by owner (`ADR-014`): ungated image alerts (`M1 + pw>=0.50`) with independent rain `WATCH`; `7` alert periods outside Apr 2026, `5` valid Apr 2026 `CHECK_NOW`, `15/19` `wide`, `0/21` invalid | 2026-12-27 |
 | G3 | APPROVED by owner (`T5.5`, `ADR-021`, `PR #13` merged `f0b2b5f`): `reports/final_evaluation_ar.md` reviewed, Backend & Modeling phase formally closed; Frontend phase started `2027-01-02` (`ADR-022`, `FRONTEND_PRD.md`, `FRONTEND_TASKS.md`); Final Deployment (`T3.3`) remains postponed to last step (`ADR-019`) and `T5.4` accumulates in parallel on `main` | 2027-01-01 |
-| FG | APPROVED by owner (`F5.4`, `ADR-027`, `PR #20` merged `07f1df2`; recorded in `PR #21`): owner ran 5-minute manual test, accepted `ENV-01` (WebKit not run on host) and `PERF-01` (keep lossless native 10 m PNG per `ADR-017`) as known limitations; Frontend phase (`F0`–`F5`) formally closed; Final Deployment (`T3.3` + `web/dist/`) awaits separate owner go-ahead | 2027-01-02 |
+| FG | APPROVED by owner (`F5.4`, `ADR-027`, `PR #20` merged `07f1df2`; `PR #21` merged `0f85863`): owner ran 5-minute manual test, accepted `ENV-01` (WebKit not run on host) and `PERF-01` (keep lossless native 10 m PNG per `ADR-017`) as known limitations; Frontend phase (`F0`–`F5`) formally closed; Final Deployment (`T3.3` backend on Render Free started 2027-01-02; Netlify static `web/dist/` deferred to later task) | 2027-01-02 |
