@@ -128,3 +128,24 @@ export function formatRainMm(mm: number | null | undefined): string {
 export function formatHoursRange(minHours: number, maxHours: number): string {
   return `${minHours.toFixed(1)}–${maxHours.toFixed(1)}`;
 }
+
+const RAIN_UNAVAILABLE_REASONS_AR: Record<string, string> = {
+  NO_RAIN_DATA: 'لا تتوفر قراءات أمطار مسجّلة لحوض حمرين في هذه الفترة.',
+  RAIN_DATA_OUTDATED: 'أحدث قراءة أمطار لحوض حمرين قديمة (أقدم من يومين).',
+  RAIN_DATA_MOSTLY_MISSING: 'نسبة الأيام المفقودة في نافذة أمطار حمرين تتجاوز 20%.',
+  RAIN_DATA_OUTDATED_AND_MISSING: 'قراءات أمطار حمرين غير محدّثة وغير مكتملة حالياً.',
+};
+
+/**
+ * Translates backend `rain_status.data_unavailable_reason` codes into plain Arabic.
+ */
+export function formatRainUnavailableReasonAr(reason: string | null | undefined): string {
+  if (!reason) {
+    return 'بيانات أمطار حمرين غير متوفرة أو غير مكتملة حالياً.';
+  }
+  return (
+    RAIN_UNAVAILABLE_REASONS_AR[reason] ??
+    'بيانات أمطار حمرين غير متوفرة أو غير مكتملة حالياً.'
+  );
+}
+

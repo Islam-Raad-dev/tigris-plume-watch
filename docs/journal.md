@@ -1090,3 +1090,58 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Verified GitHub Actions `daily-pipeline.yml` status (`T5.4`): `2` manual (`workflow_dispatch`) runs on `main` succeeded (`53187585411` on `2027-01-01T19:25:26Z` and `53222960045` on `2027-01-02T00:28:13Z`), and **`0/3` scheduled (`schedule`) runs** have fired yet (first scheduled run due `2027-01-02 15:17 UTC`).
   - Verified `0` changes to `backend/` and `docs/openapi.json` SHA-256 unchanged (`73e2b2f0fa3b66f1d88bac3189be7f8781168bd083c23ff8c13336f921789bc0`).
 - **Decisions & reasons:** None new beyond `ADR-014`/`ADR-015`/`ADR-022`–`ADR-024` (isolating embedded ISO timestamps inside `<bdi dir="ltr">` directly implements `FRONTEND_PRD.md` §6 and `design/DESIGN.md` while keeping approved Arabic prose 100% verbatim).
+
+---
+
+### F2.1 — Home Status Column for All Four States, Old Image, & Rain Unavailable (2027-01-02)
+- **What was done:**
+  - Verified `PR #16` (Phase F1) merged on `main` (`e60a789`, `2027-01-02T01:00:35Z`) and fast-forwarded `develop` via `git merge --ff-only origin/main`.
+  - Implemented `web/src/components/HomeStatusColumn.tsx`, `formatRainUnavailableReasonAr` in `web/src/utils/format.ts`, and flat border-accented `.home-notice` styles in `web/src/styles/global.css`, wired into `HomePage.tsx` with `useOnlineStatus` and `fetchedAt`.
+  - Covered every `FRONTEND_PRD.md` §4–§5 and `FE-01`–`FE-05`/`FE-11` Home status requirement: all 4 operational states (`CHECK_NOW`, `WATCH`, `NORMAL` with mandatory `"هذا لا يعني أن الماء آمن."`, `STALE` with last valid date & `NO_VALID_IMAGE_EVER`), combined `WATCH + STALE` secondary old-image warning (`IMAGE_STALE_DURING_WATCH`), rain data unavailable (`NO_RAIN_DATA`/`RAIN_DATA_OUTDATED`/`RAIN_DATA_MOSTLY_MISSING`/`RAIN_DATA_OUTDATED_AND_MISSING`) for both non-active (`غير متوفرة`, never `0.0 ملم`) and sticky-active (recorded peak + incomplete caveat), rejected latest satellite pass reason, operational freshness (`as_of_date`, `last_updated_at`), and offline cached-timestamp notice.
+  - Added clearly documented `TEST DATA ONLY` status fixtures (`web/src/test/fixtures/statusFixtures.ts` distinguishing verbatim real local API responses, real April 2026 replay adaptations, and synthetic schema-valid edge-case scenarios) and `8` unit tests in `web/src/__tests__/homeStatus.test.tsx`.
+- **Problems & errors (and how solved):**
+  - Initial `homeStatus.test.tsx` run failed `2/8` assertions with `getMultipleElementsFoundError` on `2026-04-05 11:00` and `2026-12-23 11:00` because both `SceneDateAge` and `AdvisoryBlock` properly isolate embedded ISO timestamps inside `<bdi dir="ltr">` -> updated those two queries to `getAllByText(...).length >= 1` and re-verified all `32/32` tests passing.
+- **Anomalies / unusual findings:** None.
+- **Decisions & reasons:** None new beyond `ADR-013`/`ADR-014`/`ADR-015`/`ADR-023` (implemented backend state machine, rain availability, and unchanged farmer advisory rules directly in `web/`).
+
+---
+
+### F2.2 — Home Arrival Window Logic (`CHECK_NOW` Non-Expired Only) (2027-01-02)
+- **What was done:**
+  - Implemented pure resolver `resolveHomeArrivalWindows` and defensive date-level expiry guard `isArrivalStationExpired` (`web/src/utils/arrivalWindows.ts`) matching `ADR-014` (`end_bgd.date() < as_of_date`) and `FRONTEND_PRD.md` §5 (`ADR-015 #5`, `Q-05`).
+  - Built `web/src/components/HomeArrivalWindows.tsx` and wired it into `HomePage.tsx` inside `HomeStatusColumn`: displays downstream stations (`الصويرة` through `الكوت`) with approximate hour ranges, LTR-isolated Baghdad arrival windows, and verbatim backend `disclaimer_ar` strictly when `state === "CHECK_NOW"` and windows are not expired; hides all station rows and displays `expired_notice_ar` once expired; returns `null` for `WATCH`, `NORMAL`, and `STALE`.
+  - Added `4` unit tests (`web/src/__tests__/homeArrivalWindows.test.tsx`) proving active `CHECK_NOW`, all-expired `CHECK_NOW`, partial expiry + defensive filtering, and zero arrival windows across `WATCH`/`NORMAL`/`STALE` (even if an unexpected `eta` payload is attached).
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** None.
+- **Decisions & reasons:** None new beyond `ADR-014` and `ADR-015 #5`.
+
+---
+
+### F2.3 — Interactive Leaflet River Map, Failure State, All-State Screenshots, & Phase F2 PR (`PR #17`) (2027-01-02)
+- **What was done:**
+  - Built `web/src/components/RiverMap.tsx` using Leaflet (`1.9.4`, `leaflet/dist/leaflet.css` bundled in `web/src/main.tsx`) over backend native 10 m true-color Sentinel-2 PNG previews (`GET /api/v1/observations/{scene_id}/preview`) positioned with georeferenced `leaflet_bounds` (`EPSG:4326`) and overlaid with static pre-2026 river corridor polygons (`GET /api/v1/geometry/river`, `plume_outline_included: false`).
+  - Enforced every `FRONTEND_PRD.md` §8 and `ADR-015`/`ADR-017` constraint: zero third-party tile layers (`L.tileLayer` never called), zero plume outline, zero rain map layer toggle, lazy preview fetch only for the currently viewed `sceneId` (zero preview requests when `sceneId === null`), visible scene date pill (`<bdi dir="ltr">` Baghdad time), accessible `>= 44px` controls (`+`, `-`, `إعادة الضبط`, `ممر النهر` toggle), full keyboard navigation (`Arrow*` pan, `+`/`-` zoom, `0`/`Home`/`r` reset + `aria-live` announcements), and retryable failure states for preview metadata errors, PNG load errors, unavailable legacy scenes, and geometry errors without breaking the status column.
+  - Added `5` unit tests (`web/src/__tests__/riverMap.test.tsx`) plus network-free stubs in `app.smoke.test.tsx`, `navigation.test.tsx`, and `homeStatus.test.tsx`.
+  - Captured and visually inspected `20` screenshots (`390px` and `1440px` across all `10` states: live local API `STALE`, real April 2026 `CHECK_NOW` active/expired, `WATCH`, `NORMAL`, synthetic `WATCH + STALE` & `NORMAL` rain unavailable, simulated loading/slow-wake, API error, and map preview failure) with explicit data provenance.
+- **Problems & errors (and how solved):**
+  - TypeScript rejected `L.LatLngBoundsTuple` against `@types/leaflet` -> replaced with `L.LatLngBoundsLiteral` (`tsc -b --noEmit` clean).
+  - First round of `1440px` screenshot inspection revealed that taller status columns (`CHECK_NOW` arrival windows, `STALE` notices) stretched the desktop map column past `100vh` and integer `zoomSnap: 1` left wide empty margins around the satellite frame -> made desktop `.home-map-col` `position: sticky; top: 0; height: 100vh` and set `zoomSnap: 0.25, zoomDelta: 0.5` on `L.map`, keeping the full map, toolbar, and legend cleanly framed inside the viewport at `1440px` and filling the frame cleanly with the 10 m satellite imagery.
+  - Initial `loading` screenshot script let Chrome wait out an `8s` sleep and snap the resolved response -> upgraded the scratch capture script to use Chrome DevTools Protocol (`Page.captureScreenshot` with `/api/v1/status` still open in-flight), capturing the real neutral loading skeleton state cleanly.
+- **Anomalies / unusual findings:**
+  - Verified `daily-pipeline.yml` (`T5.4`) status: `2` manual (`workflow_dispatch`) runs on `main` passed (`53187585411`, `53222960045`); **`0/3` unattended scheduled runs** so far (first scheduled run due `2027-01-02 15:17 UTC`).
+  - Zero changes in `backend/` or `docs/openapi.json`; `11` native 10 m previews already precomputed inside local `data/tpw.db` rendered instantaneously locally.
+- **Decisions & reasons:** None new beyond `ADR-015`–`ADR-017` and `ADR-022`–`ADR-024`.
+
+---
+
+### PR #17 Review Fix — `RiverMap` Preview PNG Retry Forces Fresh Request (`F2.3`) (2027-01-02)
+- **What was done:**
+  - Reproduced owner's PR #17 review finding: when `GET /api/v1/observations/{scene_id}/preview` failed (`HTTP 503`), clicking the map Retry button remounted `L.imageOverlay` with the exact same URL, letting the browser reuse the failed load instead of issuing a fresh request.
+  - Added TDD regression test in `web/src/__tests__/riverMap.test.tsx` FIRST and confirmed it failed against the unfixed code (`Expected ".../preview?retry=1"`, `Received ".../preview"`).
+  - Updated `apiClient.getPreviewImageUrl(sceneId, retryAttempt?)` (`web/src/api/client.ts`) to append `?retry=<n>` when `retryAttempt > 0` (leaving initial load URL unchanged and requiring zero backend changes and zero custom headers), scoped retry counter per `sceneId` in `web/src/components/RiverMap.tsx`, removed the failed `L.imageOverlay` inside `handleError` so no broken `<img>` icon lingers in the map canvas, and removed `riverGeometry` from the image-overlay effect dependency list to avoid redundant reloads.
+  - Verified in a real Chromium browser (headless Chrome + CDP against production `web/dist/` and live local `uvicorn` on `data/tpw.db`): initial `GET /api/v1/observations/S2A_38SMB_20261223_1_L2A/preview` returned `503` showing the alert + Retry button; after recovery, clicking Retry sent a new `GET /api/v1/observations/S2A_38SMB_20261223_1_L2A/preview?retry=1` returning `200 image/png` (`929,133` bytes), cleared the alert, and rendered the `609×718` satellite image cleanly.
+- **Problems & errors (and how solved):**
+  - During the browser visual check of the `503` failure screenshot, noticed the failed `<img>` overlay left a browser broken-image icon over the map canvas -> removed the failed overlay inside `handleError` and re-verified cleanly.
+  - Typing `imageOverlayFactory` in `riverMap.test.tsx` hit `TS2493` / unused-param lint before switching to a typed `vi.fn<(url: string, ...) => ...>()` generic, resolving both `tsc` and `eslint --max-warnings=0`.
+- **Anomalies / unusual findings:** Unmodified FastAPI backend cleanly accepts the extra `?retry=1` query parameter on `GET /api/v1/observations/{scene_id}/preview` and returns the full native 10 m PNG (`200 image/png`, `929,133` bytes).
+- **Decisions & reasons:** None new (bug fix on `PR #17` strictly within `web/`, zero backend/OpenAPI changes).

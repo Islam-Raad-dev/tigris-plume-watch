@@ -80,6 +80,12 @@ describe('Typed API client contract (Q-04 zero custom headers & Q-03 inclusive p
     expect(client.getPreviewImageUrl('S2C_38SMB_20260405_0_L2A')).toBe(
       'http://127.0.0.1:8000/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview',
     );
+    expect(client.getPreviewImageUrl('S2C_38SMB_20260405_0_L2A', 0)).toBe(
+      'http://127.0.0.1:8000/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview',
+    );
+    expect(client.getPreviewImageUrl('S2C_38SMB_20260405_0_L2A', 2)).toBe(
+      'http://127.0.0.1:8000/api/v1/observations/S2C_38SMB_20260405_0_L2A/preview?retry=2',
+    );
     expect((await client.getRiverGeometry()).plume_outline_included).toBe(false);
     expect((await client.getRainHistory({ from: '2026-04-01', to: '2026-04-10' })).days.length).toBe(
       10,

@@ -13,9 +13,9 @@ Rules: work on `develop`; one commit per task; one PR to `main` per phase; stop 
 - [x] F1.4 Shared components: state badge (icon + text), advisory block, scene date and age, formatting for dates and numbers. **Done when:** unit tests cover all four states.
 
 ## Phase F2: Home and map (PR 3)
-- [ ] F2.1 Status column for all four states, old image, rain unavailable. **Done when:** tests pass for each.
-- [ ] F2.2 Arrival window logic on Home. **Done when:** tests prove it shows only in Check now and not expired.
-- [ ] F2.3 Interactive map (PRD section 8) with failure state. **Done when:** zoom, pan, reset and keyboard work on desktop and mobile.
+- [x] F2.1 Status column for all four states, old image, rain unavailable. **Done when:** tests pass for each.
+- [x] F2.2 Arrival window logic on Home. **Done when:** tests prove it shows only in Check now and not expired.
+- [x] F2.3 Interactive map (PRD section 8) with failure state. **Done when:** zoom, pan, reset and keyboard work on desktop and mobile.
 
 ## Phase F3: Remaining screens (PR 4)
 - [ ] F3.1 Evidence: latest scene, date list, quality reasons.

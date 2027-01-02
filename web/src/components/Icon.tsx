@@ -17,7 +17,11 @@ export type IconName =
   | 'wifi_off'
   | 'satellite'
   | 'arrow_home'
-  | 'rain';
+  | 'rain'
+  | 'plus'
+  | 'minus'
+  | 'reset'
+  | 'layers';
 
 interface IconProps {
   name: IconName;
@@ -193,6 +197,32 @@ function renderPaths(name: IconName) {
           <line x1="8" y1="18" x2="7" y2="21" />
           <line x1="12" y1="18" x2="11" y2="21" />
           <line x1="16" y1="18" x2="15" y2="21" />
+        </>
+      );
+    case 'plus':
+      return (
+        <>
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </>
+      );
+    case 'minus':
+      return <line x1="5" y1="12" x2="19" y2="12" />;
+    case 'reset':
+      return (
+        <>
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </>
+      );
+    case 'layers':
+      return (
+        <>
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 12 12 17 22 12" />
+          <polyline points="2 17 12 22 22 17" />
         </>
       );
   }

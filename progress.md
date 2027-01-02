@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: Phase F1 (`F1.1`–`F1.4`) | Status: WAITING FOR MERGE: PR #16
-- Last done step: Completed all Phase F1 tasks (`F1.1`–`F1.4`, `4` commits on `develop`): `web/` scaffold + separate Node 20 `web-lint-and-test` CI job (`ADR-024`), `design/DESIGN.md` CSS custom properties + self-hosted `IBM Plex Sans Arabic` (`arabic`+`latin` `400–700`, `0` external CDNs) + RTL desktop right-rail & mobile collapsible nav (`FE-10`) + Arabic `404` (`FE-12`), OpenAPI TypeScript codegen + CI drift check + zero-custom-header API client (`Q-04`) + inclusive-`to`/`scene_id`-dedupe pagination (`Q-03`) + loading/slow-wake/error/retry/offline handling (`FE-01`/`FE-02`/`FE-11`, no SW caching) + `13` real local API fixtures (`data/tpw.db`), and shared `StateBadge` (all 4 states icon+text), `AdvisoryBlock` (unchanged backend advisory under `"الإرشاد الموجه للمربي"`, `<bdi dir="ltr">` BiDi ISO date isolation, `"هذا لا يعني أن الماء آمن."` on `NORMAL`), `SceneDateAge`, and Western-digit Baghdad formatters; verified live screenshots at `390px` & `1440px` against local `uvicorn` (`data/tpw.db`) with `0` backend changes; opening `PR #16` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #16` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F2 (`F2.1`–`F2.3`: full Home status column for all 4 states/old image/rain unavailable, Home `CHECK_NOW` non-expired arrival windows, and interactive Leaflet map over native 10 m previews).
-- Uncommitted or running: Clean working tree once `F1.4` commits; `PR #16` open (`develop -> main`); **do not push to `develop` while PR #16 is open** and **do not start Phase F2 yet**.
-- Waiting on owner: Review `390px`/`1440px` screenshots & merge `PR #16` (`develop -> main`) to unblock Phase F2.
+- Task: Phase F2 (`F2.1`–`F2.3`) | Status: WAITING FOR MERGE: PR #17
+- Last done step: Fixed PR #17 review bug on `develop`: `RiverMap` preview PNG retry now uses a per-attempt `retry` query parameter (`apiClient.getPreviewImageUrl(sceneId, retryAttempt)` -> `?retry=1`, `?retry=2`, resetting cleanly when `sceneId` changes), removes the failed overlay element on image error, and avoids redundant remounts on `riverGeometry` updates; added TDD regression test (`riverMap.test.tsx`, failed before fix, passed after) and verified real Chrome recovery (`HTTP 503` -> click Retry -> `HTTP 200 image/png` `?retry=1` `609×718` `929,133 B`) with `0` backend changes; pushed fix commit to `PR #17` (`develop -> main`).
+- Next exact step (with command): Wait for owner to review and merge `PR #17` (`develop -> main`). After merge: `git switch develop && git fetch origin && git merge --ff-only origin/main`, then begin Phase F3 (`F3.1`–`F3.4`).
+- Uncommitted or running: Clean working tree once fix commit lands; `PR #17` open (`develop -> main`); **do not push further to `develop` while PR #17 is open** and **do not start Phase F3 yet**.
+- Waiting on owner: Review map preview retry fix & merge `PR #17` (`develop -> main`) to unblock Phase F3.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -12,13 +12,13 @@
 | F0.1 | DONE | 2027-01-02 | `e834f7f` | F0 (`PR #14`, merged `4f7e1fe`) |
 | F0.2 | DONE | 2027-01-02 | `3f370dc` | F0 (`PR #14`, merged `4f7e1fe`) |
 | Mono | DONE | 2027-01-02 | `9f6bad8` | Monorepo restructure (`PR #15`, merged `d2170a6`) |
-| F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 (`PR #16`) |
-| F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`) |
-| F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`) |
-| F1.4 | DONE | 2027-01-02 | `PR #16` | F1 (`PR #16`) |
-| F2.1 | TODO | - | - | F2 |
-| F2.2 | TODO | - | - | F2 |
-| F2.3 | TODO | - | - | F2 |
+| F1.1 | DONE | 2027-01-02 | `bef7fbd` | F1 (`PR #16`, merged `e60a789`) |
+| F1.2 | DONE | 2027-01-02 | `c5015bd` | F1 (`PR #16`, merged `e60a789`) |
+| F1.3 | DONE | 2027-01-02 | `9c55d2b` | F1 (`PR #16`, merged `e60a789`) |
+| F1.4 | DONE | 2027-01-02 | `8d123c4` | F1 (`PR #16`, merged `e60a789`) |
+| F2.1 | DONE | 2027-01-02 | `40a9027` | F2 (`PR #17`) |
+| F2.2 | DONE | 2027-01-02 | `259ddb2` | F2 (`PR #17`) |
+| F2.3 | DONE | 2027-01-02 | `PR #17` | F2 (`PR #17`) |
 | F3.1 | TODO | - | - | F3 |
 | F3.2 | TODO | - | - | F3 |
 | F3.3 | TODO | - | - | F3 |
@@ -50,6 +50,30 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### PR #17 Review Fix — RiverMap Preview PNG Retry Request (`F2.3`) (2027-01-02)
+- Done: Fixed owner-reported bug where clicking Retry after an `HTTP 503` preview PNG failure remounted `L.imageOverlay` with the identical URL and sent no fresh request: added optional `retryAttempt` query param (`?retry=1`, `?retry=2`, ...) to `apiClient.getPreviewImageUrl`, scoped retry state per `sceneId` in `RiverMap.tsx`, removed failed overlay on `error`, decoupled image overlay effect from `riverGeometry`, and added TDD regression tests (`riverMap.test.tsx`, `client.contract.test.ts`).
+- Files: `web/src/api/client.ts`, `web/src/components/RiverMap.tsx`, `web/src/__tests__/{riverMap.test.tsx,client.contract.test.ts}`, `docs/journal.md`, `progress.md`
+- Verified by: Pre-fix `npx vitest run src/__tests__/riverMap.test.tsx` -> `1 failed` (`expected ?retry=1, received identical URL`); post-fix `check:api-types` OK, `lint` clean, `typecheck` clean, `npm run test` -> `10 passed (10)`, `42 passed (42)`, `npm run build` OK; real Chrome CDP test (`HTTP 503` -> click Retry -> `GET /preview?retry=1` -> `HTTP 200 image/png` `929,133 B`, `609×718`, alert cleared) -> `PASSED`; `git diff --stat origin/main..HEAD -- backend/` -> empty.
+- Problems / open: `WAITING FOR MERGE: PR #17`.
+
+### F2.3 Interactive Leaflet River Map, Failure State, All-State Screenshots, & Phase F2 PR (`PR #17`) (2027-01-02)
+- Done: Built interactive `RiverMap` component (`web/src/components/RiverMap.tsx`) over backend native 10 m true-color preview PNGs + static `/api/v1/geometry/river` polygons (`zoom`, `pan`, `reset`, corridor toggle, full keyboard arrows/`+`/`-`/`0`, scene date pill, lazy view-only fetch, zero third-party tiles, zero plume outline, zero rain layer toggle, retryable metadata & image failure states), wired into `HomePage`, added `5` unit tests (`riverMap.test.tsx`), and captured/inspected `390px` & `1440px` screenshots across all `10` states.
+- Files: `web/src/components/{RiverMap,Icon}.tsx`, `web/src/pages/HomePage.tsx`, `web/src/main.tsx`, `web/src/styles/global.css`, `web/src/__tests__/{riverMap,app.smoke,navigation,homeStatus}.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` -> in sync; `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `10 passed (10)`, `41 passed (41)`; `npm run build` -> exit `0`; `0` third-party tiles; backend `ruff check` -> `All checks passed!`; `git diff --stat -- backend/` -> empty; `20` screenshots (`10` states × `390px`/`1440px`) visually inspected.
+- Problems / open: Fixed `@types/leaflet` `LatLngBoundsTuple` -> `LatLngBoundsLiteral`; screenshot inspection caught tall desktop status columns stretching the map below 900px and integer `zoomSnap: 1` leaving large margins -> set desktop `.home-map-col` sticky `100vh` and `zoomSnap: 0.25, zoomDelta: 0.5`, then re-verified tests/build/screenshots. `WAITING FOR MERGE: PR #17`.
+
+### F2.2 Home Arrival Window Logic (`CHECK_NOW` Non-Expired Only) (2027-01-02)
+- Done: Added pure `resolveHomeArrivalWindows` & `isArrivalStationExpired` (`web/src/utils/arrivalWindows.ts`), `HomeArrivalWindows` component (`web/src/components/HomeArrivalWindows.tsx`), flat border-separated arrival list CSS, wired into `HomePage`, and added `4` unit tests (`homeArrivalWindows.test.tsx`) proving arrival windows appear ONLY in `CHECK_NOW` and ONLY while not expired (hiding stations with `expired_notice_ar` once expired and returning empty in `WATCH`/`NORMAL`/`STALE` even with an attached `eta`).
+- Files: `web/src/utils/arrivalWindows.ts`, `web/src/components/HomeArrivalWindows.tsx`, `web/src/pages/HomePage.tsx`, `web/src/styles/global.css`, `web/src/__tests__/homeArrivalWindows.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `9 passed (9)`, `36 passed (36)`; `npm run build` -> exit `0`.
+- Problems / open: None. Proceeding to `F2.3`.
+
+### F2.1 Home Status Column (All 4 States, Old Image, Rain Unavailable, Offline) (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`e60a789`, `PR #16` merged); implemented `HomeStatusColumn` + `formatRainUnavailableReasonAr` handling `CHECK_NOW`, `WATCH`, `NORMAL` (mandatory `"هذا لا يعني أن الماء آمن."`), `STALE` (last valid date + `NO_VALID_IMAGE_EVER`), combined `WATCH + STALE` old-image warning (`FE-04`), rain unavailable non-active (`غير متوفرة`, never `0.0 ملم`) & sticky-active with caveat (`FE-03`), rejected latest pass, operational freshness (`as_of_date`, `last_updated_at`), and offline cached-timestamp note (`FE-11`); added `statusFixtures.ts` and `homeStatus.test.tsx`.
+- Files: `web/src/components/HomeStatusColumn.tsx`, `web/src/pages/HomePage.tsx`, `web/src/utils/format.ts`, `web/src/styles/global.css`, `web/src/test/fixtures/statusFixtures.ts`, `web/src/__tests__/homeStatus.test.tsx`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run lint` (`--max-warnings=0`) -> clean; `npm run typecheck` -> clean; `npm run test` -> `8 passed (8)`, `32 passed (32)`; `npm run build` -> exit `0`.
+- Problems / open: First `homeStatus.test.tsx` run hit `getMultipleElementsFoundError` on `<bdi>2026-12-23 11:00</bdi>` because both `SceneDateAge` and `AdvisoryBlock` isolate ISO timestamps in `<bdi dir="ltr">` -> updated assertions to `getAllByText` and re-ran cleanly. Proceeding to `F2.2`.
+
 ### F1.4 Shared Components, Formatters, Live Screenshots (`390px`/`1440px`), & Phase F1 PR (`PR #16`) (2027-01-02)
 - Done: Added `utils/format.ts` (Asia/Baghdad UTC+3 formatting, Western digits `0-9`, backend-matched Arabic age rules, null-safe percent/rainfall never formatting `null` as `0.0`), `utils/statePresentation.ts`, `StateBadge` (icon+text for all 4 states), `AdvisoryBlock` (unchanged backend text under `"الإرشاد الموجه للمربي"`, `<bdi dir="ltr">` BiDi ISO date isolation, mandatory `"هذا لا يعني أن الماء آمن."` on `NORMAL`), `SceneDateAge`, wired live `/api/v1/status` preview on `HomePage`, tightened ESLint to `--max-warnings=0`, verified all 4 states in unit tests, and captured/inspected live `390px` & `1440px` screenshots against local `uvicorn` (`data/tpw.db`).
 - Files: `web/src/utils/{format,statePresentation}.ts`, `web/src/components/{StateBadge,AdvisoryBlock,SceneDateAge}.tsx`, `web/src/pages/HomePage.tsx`, `web/src/styles/global.css`, `web/package.json`, `web/src/__tests__/{format.test.ts,sharedComponents.test.tsx,app.smoke.test.tsx,navigation.test.tsx}`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

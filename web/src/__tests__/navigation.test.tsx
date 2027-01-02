@@ -17,6 +17,8 @@ function renderAt(path: string) {
 describe('RTL navigation shell, routes, mobile menu (FE-10), and 404 (FE-12)', () => {
   beforeEach(() => {
     vi.spyOn(apiClient, 'getStatus').mockResolvedValue(realApiFixtures.statusLiveStale);
+    vi.spyOn(apiClient, 'getRiverGeometry').mockResolvedValue(realApiFixtures.riverGeometry);
+    vi.spyOn(apiClient, 'getPreviewMetadata').mockResolvedValue(realApiFixtures.previewMetaApr05);
   });
 
   afterEach(() => {

@@ -6,6 +6,7 @@ import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
 import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
 import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
 import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
+import 'leaflet/dist/leaflet.css';
 import './styles/tokens.css';
 import './styles/global.css';
 
