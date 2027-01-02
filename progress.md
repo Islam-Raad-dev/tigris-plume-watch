@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: T3.3 (Render Free Backend Deployment — Step 1 Repository) | Status: WAITING FOR MERGE: PR #22
-- Last done step: Synced `develop` via fast-forward to merged `PR #21` (`0f85863`, which includes Gate FG approval commit `e63d37a`); added `web/public/_redirects` (`/* /index.html 200`); verified backend (`ruff` + `174` `pytest`) and web (`check:api-types`, `lint`, `typecheck`, `65` Vitest, production `build` with `web/dist/_redirects`) checks pass; ready to open `PR #22` (`develop -> main`).
-- Next exact step (with command): Wait for owner to merge `PR #22` (`develop -> main`), verify CI is green on `main`, then open PR `main -> release` and stop for owner merge before Step 2 (Render Blueprint deploy).
-- Uncommitted or running: None (`WAITING FOR MERGE: PR #22`).
-- Waiting on owner: Review & merge `PR #22` (`develop -> main`).
+- Task: T3.3 (Backend Live on Render Free — DONE) | Status: WAITING FOR MERGE: PR #24
+- Last done step: Merged `PR #22` (`fd1729a`, `7/7` CI green) and `PR #23` (`main -> release`, `7ae3b5f`); verified Render Free/Hobby billing docs & `$0` Build Pipeline spend limit; deployed `tigris-plume-watch-api` via Blueprint from `release` to `https://tigris-plume-watch-api.onrender.com` (`Free`, `Frankfurt`, `Docker`, `/api/v1/health`, `TPW_CORS_ORIGINS` empty, connected to Neon with zero DB changes); verified all `9` OpenAPI endpoints `HTTP 200` with live Neon data, closed CORS, read-only `POST` `405`, and `0` log/OOM errors; recorded `ADR-028` and opened docs-only `PR #24` (`develop -> main`; do NOT merge to `release`).
+- Next exact step (with command): Wait for owner to merge `PR #24` (`develop -> main`), then sync (`git switch develop && git fetch origin && git merge --ff-only origin/main`). Next tasks: Netlify static frontend deploy (`web/dist/`) + setting `TPW_CORS_ORIGINS` on Render (separate task), Neon DB password rotation hygiene, and `T5.4` (`0/3` unattended scheduled runs observed yet on `main`).
+- Uncommitted or running: None (`WAITING FOR MERGE: PR #24`).
+- Waiting on owner: Review & merge `PR #24` (`develop -> main`; do NOT merge to `release` for docs-only).
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02; CLOSED 2027-01-02 per `ADR-027`)
 | Task | Status | Date | Commit | PR |
@@ -38,7 +38,7 @@
 | Task | Status | Date | Commit | PR |
 |---|---|---|---|---|
 | T0.1–T3.2 | DONE | 2026-12-26..28 | `8cc8265`..`c3ca8ef` | PR #1–#8 |
-| T3.3 | IN PROGRESS | 2026-12-28 | `acd571b` / `e3c1838` | PR8a (`PR #9`, `#10` merged; public Render deploy postponed to Final Deployment per `ADR-019`) |
+| T3.3 | DONE | 2027-01-02 | `7ae3b5f` (`ADR-028`) | PR8a (`PR #9`/`#10`, `PR #22`/`#23` merged; live at `https://tigris-plume-watch-api.onrender.com`; docs `PR #24`) |
 | T4.1 | DONE | 2027-01-01 | `2c35742` | PR8b (`PR #11` merged; manual run `53187585411` on `main` succeeded in `2m 18s`) |
 | T5.1–T5.3 | DONE | 2027-01-01 | `d53fa9f`..`0ee0574` | PR9 (`PR #12`, merged `3567882`) |
 | T5.4 | IN PROGRESS | 2027-01-01 | - | Parallel on `main` (`0/3` unattended scheduled runs so far; first due `2027-01-02 15:17 UTC`) |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### T3.3 Live Backend Deployment on Render Free + Neon Verification (`PR #23`, `ADR-028`, `PR #24`) (2027-01-02)
+- Done: Promoted `main -> release` (`PR #23`, `7ae3b5f`, confirmed `backend/Dockerfile` + `render.yaml`), checked Render official Free/Hobby billing & `$0` Build Pipeline spend limit, created Blueprint `tigris-plume-watch` -> `tigris-plume-watch-api` (`https://tigris-plume-watch-api.onrender.com`, `Free`, `Frankfurt`, `Docker`, `/api/v1/health`, `TPW_CORS_ORIGINS` empty, Neon connected with zero DB mutations), verified all `9` OpenAPI endpoints live, recorded `ADR-028`, and opened docs-only `PR #24` (`develop -> main`; do not merge to `release`).
+- Files: `progress.md`, `docs/{tasks,journal,decisions}.md`
+- Verified by: Live HTTP verification -> `9/9` endpoints `HTTP 200` (`health` `370.8`/`190.5 ms`, `status` `252.5`/`259.9 ms` `NORMAL` `2027-01-02`, `replay/april-2026` `243.0`/`182.6 ms` `30` days, `observations` `1,007` scenes/`862` valid, two 10 m PNG previews `943,492 B` & `892,106 B` `PRECOMPUTED -> HIT`, `rain` `3,289` days/`14.2 mm`, `eta` `5` stations, `geometry/river` `3` features); CORS closed (`ACAO: None`); `POST /api/v1/status` -> `405`; Render deploy `1m 38s`, Logs/Events `0` errors / `0` OOM / `0` restarts, Bandwidth `1 MB / 5 GB`.
+- Problems / open: Render prompted for card twice (`Add Card` + `Payment Information Required`) and required GitHub `Configure account`; no Render bandwidth spend limit exists (`$0.15/GB` above `5 GB/mo`); Render Free hides live RAM/CPU graphs; 15-min idle spin-down wake & uncached S3 preview render not directly measured; Neon DB password rotation recommended after chat paste; `T5.4` still `0/3` scheduled runs (`2` manual); `WAITING FOR MERGE: PR #24`.
+
 ### T3.3 Step 1 Repo Prep (`web/public/_redirects` & `PR #22`) (2027-01-02)
 - Done: Synced `develop` via fast-forward to merged `PR #21` (`0f85863`, containing Gate FG approval commit `e63d37a`), added `web/public/_redirects` (`/* /index.html 200`) for future SPA fallback routing without touching Netlify or backend code, verified all backend and web checks pass, and prepared `PR #22` (`develop -> main`) ahead of `main -> release` for Render Free backend deployment.
 - Files: `web/public/_redirects`, `progress.md`
