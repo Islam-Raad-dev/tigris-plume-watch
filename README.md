@@ -18,7 +18,7 @@ It does not predict fish deaths, measure toxicity or oxygen, or replace water te
 
 ## Repository layout (monorepo, `ADR-023`)
 - `backend/` — Python 3.11+ pipeline, models, rules, read-only `/api/v1` FastAPI app, tests, scripts, `pyproject.toml`, `alembic.ini`, `Dockerfile` ([backend/README.md](backend/README.md))
-- `web/` — specialist web frontend (created in Phase F1; replaces `"frontend/"`)
+- `web/` — Arabic RTL specialist web frontend (React + Vite + TypeScript + Leaflet; [web/README.md](web/README.md))
 - `docs/` — PRDs, task boards, architecture decisions (`docs/decisions.md`), engineering journal (`docs/journal.md`), API needs, and `docs/openapi.json`
 - `design/` — canonical design system (`design/DESIGN.md`) and Stitch screen exports (`design/screens/`)
 - `reports/` — evaluation, hosting, and QA reports
@@ -115,6 +115,8 @@ docker build -f backend/Dockerfile -t tigris-plume-watch-backend backend
 - [Frontend tasks](docs/FRONTEND_TASKS.md)
 - [Design system](design/DESIGN.md)
 - [Backend README](backend/README.md)
+- [Web frontend README](web/README.md)
+- [Frontend QA report](reports/frontend_qa.md)
 - [Agent rules](AGENTS.md)
 - [Progress](progress.md)
 - [Architecture decisions](docs/decisions.md)

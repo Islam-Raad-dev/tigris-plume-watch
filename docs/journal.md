@@ -1339,3 +1339,14 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - Expanding `a11y.spec.ts` and `responsive.spec.ts` to Firefox caught `3` harness-only portability differences: (1) `17` sequential `axe` scans in Firefox exceeded the default `45s` timeout -> added `test.slow()`; (2) `page.reload()` kept `#main-content` in the URL hash, causing Firefox to restore focus inside `#main-content` before checking initial Tab order -> navigated cleanly with `page.goto('/')`; (3) Firefox includes the `2.5px` SVG stroke width inside `path.getBoundingClientRect()`, extending `-2.5px` outside `imgRect.left` vs a `2px` tolerance -> increased stroke tolerance to `4px`. Re-running all `42` Playwright tests passed **`42 passed (5.1m)`** with `0` violations and `0` console/page errors.
 - **Anomalies / unusual findings:** None beyond the existing `ENV-01` (WebKit host `libavif16`) and `PERF-01` (`907.7 KB` PNG on 4G mobile) items.
 - **Decisions & reasons:** None new (full regression & handover verification pass; zero changes to `backend/` or `docs/openapi.json`).
+
+
+---
+
+### F5.2 Frontend Documentation (`web/README.md` & Root README Links) (2027-01-02)
+- **What was done:**
+  - Created `web/README.md` documenting prerequisites, local dev via Vite `/api` proxy and direct `TPW_CORS_ORIGINS` modes, local production preview, environment variables (`VITE_API_BASE_URL`, `VITE_DEV_PROXY_TARGET`, `PW_PREVIEW_PORT`, `F4_SCREENSHOT_DIR` with explicit zero-secrets guardrail), locked `GET`-only CORS contract (`ADR-018`/`Q-04`), OpenAPI type checks, Vitest, ESLint, TypeScript, Playwright (Chromium, Firefox, and WebKit `libavif16` host note), and static-hosting deploy notes (`web/dist/`, mandatory SPA fallback rewrite, Render Free `30–60 s` cold-wake, `ADR-019` pricing check, no Service Worker API caching, and native 10 m PNG transfer note — with zero deployment performed).
+  - Updated root `README.md` to reference `web/README.md` and `reports/frontend_qa.md`.
+- **Problems & errors (and how solved):** None.
+- **Anomalies / unusual findings:** None recorded.
+- **Decisions & reasons:** None new (documentation handover only; zero code changes, zero deployments).
