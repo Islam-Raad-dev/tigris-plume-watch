@@ -42,6 +42,7 @@ test.describe('F4.2 Accessibility Verification (axe, keyboard, focus order, 200%
   test('passes axe WCAG 2.2 AA with 0 serious/critical violations on every screen and state', async ({
     page,
   }) => {
+    test.slow();
     const errors = attachErrorCollector(page, { ignoreHttpErrorLogs: true });
     const seriousFindings: AxeFinding[] = [];
     const nonCriticalFindings: AxeFinding[] = [];
@@ -185,8 +186,8 @@ test.describe('F4.2 Accessibility Verification (axe, keyboard, focus order, 200%
       )
       .toBe(true);
 
-    // Reload and verify logical focus order across brand + 5 primary nav links + visible focus ring
-    await page.reload();
+    // Navigate cleanly to `/` (clearing `#main-content` hash) and verify logical focus order across brand + 5 primary nav links
+    await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: 'لا توجد صورة حديثة' })).toBeVisible();
 
     const expectedNavSequence = [

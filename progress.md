@@ -1,10 +1,10 @@
 # Progress
 ## Resume here
-- Task: F4.6 (Phase F4 complete) | Status: WAITING FOR MERGE: PR #19
-- Last done step: Completed all `6` Phase F4 verification tasks (`F4.1`–`F4.6`), fixed `6` small frontend bugs (`BUG-01`–`BUG-06`, each proven red -> green), finalized `reports/frontend_qa.md` and `phase_f4_screenshots.md`, verified `21/21` Playwright Chromium + `12/12` Firefox + `65/65` Vitest + Lighthouse + `F4.6` live API vs UI data check (`0` backend/OpenAPI changes), and opened `PR #19` (`develop -> main`).
-- Next exact step (with command): Wait for owner to review and merge `PR #19`, then `git switch develop && git fetch origin && git merge --ff-only origin/main` and start Phase F5 (`F5.1`–`F5.4`, Gate FG).
-- Uncommitted or running: None (`WAITING FOR MERGE: PR #19`).
-- Waiting on owner: Review & merge `PR #19` (`Phase F4: Verification`), review open `ENV-01` (WebKit host `libavif16`) & `PERF-01` (`907.7 KB` native PNG mobile slow-4G note), and confirm start of Phase F5.
+- Task: F5.2 | Status: READY
+- Last done step: Completed `F5.1` — confirmed `0` open fixable frontend bugs (`BUG-01`–`BUG-06` all fixed), ported `a11y.spec.ts` and `responsive.spec.ts` cleanly for Firefox, and re-ran the full frontend + backend suite (`65/65` Vitest, `42/42` Playwright across Chromium & Firefox, `174/174` backend pytest locally, `0` npm audit vulnerabilities, Ruff/ESLint/tsc clean).
+- Next exact step (with command): Write `web/README.md` (`F5.2`) covering run, test, build, environment variables, CORS needs, and deploy notes (without deploying), and link from root `README.md` if needed.
+- Uncommitted or running: Committing `F5.1` on `develop`.
+- Waiting on owner: Nothing; executing Phase F5 (`F5.2`–`F5.4`) on `develop` -> open `PR #20` + Gate FG checklist then stop.
 
 ## Frontend Board (`docs/FRONTEND_TASKS.md`, started 2027-01-02)
 | Task | Status | Date | Commit | PR |
@@ -23,13 +23,13 @@
 | F3.2 | DONE | 2027-01-02 | `71e1221` | F3 (`PR #18`, merged `480091b`) |
 | F3.3 | DONE | 2027-01-02 | `09a5aa9` | F3 (`PR #18`, merged `480091b`) |
 | F3.4 | DONE | 2027-01-02 | `6c36a0d` | F3 (`PR #18`, merged `480091b`) |
-| F4.1 | DONE | 2027-01-02 | `ee93479` | F4 |
-| F4.2 | DONE | 2027-01-02 | `8ee27f2` | F4 |
-| F4.3 | DONE | 2027-01-02 | `8b89b52` | F4 |
-| F4.4 | DONE | 2027-01-02 | `c06bbf2` | F4 |
-| F4.5 | DONE | 2027-01-02 | `3f27d3c` | F4 |
-| F4.6 | DONE | 2027-01-02 | pending | F4 (`PR #19`) |
-| F5.1 | TODO | - | - | F5 |
+| F4.1 | DONE | 2027-01-02 | `ee93479` | F4 (`PR #19`, merged `e1f990d`) |
+| F4.2 | DONE | 2027-01-02 | `8ee27f2` | F4 (`PR #19`, merged `e1f990d`) |
+| F4.3 | DONE | 2027-01-02 | `8b89b52` | F4 (`PR #19`, merged `e1f990d`) |
+| F4.4 | DONE | 2027-01-02 | `c06bbf2` | F4 (`PR #19`, merged `e1f990d`) |
+| F4.5 | DONE | 2027-01-02 | `3f27d3c` | F4 (`PR #19`, merged `e1f990d`) |
+| F4.6 | DONE | 2027-01-02 | `377e219` | F4 (`PR #19`, merged `e1f990d`) |
+| F5.1 | DONE | 2027-01-02 | pending | F5 |
 | F5.2 | TODO | - | - | F5 |
 | F5.3 | TODO | - | - | F5 |
 | F5.4 | TODO | - | - | F5 (Gate FG) |
@@ -50,6 +50,12 @@
 - **Skills & subagents available (relevant)**: `verification-before-completion`, `test-driven-development`, `systematic-debugging`, `a11y-debugging`, `chrome-devtools`, `context7-mcp`, `code-review`, `requesting-code-review`; `research` subagent (read-only audit/review).
 
 ## Log (newest first, max 6 lines per task)
+### F5.1 Full Suite Re-Run (`42/42` Chromium+Firefox Playwright, `65/65` Vitest, `174/174` Backend Pytest) (2027-01-02)
+- Done: Synced `develop` to `origin/main` (`e1f990d`, `PR #19` merged), verified zero open code bugs (`BUG-01`–`BUG-06` already resolved in F4), expanded Firefox Playwright execution from `12` to all `21` tests (`a11y`, `dataCheck`, `e2e`, `perfHealth`, `responsive`) after fixing `3` Firefox harness quirks (`test.slow()`, `page.goto('/')` clearing `#main-content` hash, `4px` SVG stroke tolerance), re-ran the full frontend AND full local `174`-test backend suite, and updated `reports/frontend_qa.md` §8.
+- Files: `web/e2e/{a11y,responsive}.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`
+- Verified by: `npm run check:api-types` OK; `npm run lint` clean; `npm run typecheck` clean; `npm run test` -> `14 passed (14)`, `65 passed (65)`; `npm run build` exit `0` (`0` warnings); `npm audit --omit=optional` -> `found 0 vulnerabilities`; Playwright Chromium + Firefox -> **`42 passed (5.1m)`** (`21/21` Chromium + `21/21` Firefox); backend `ruff check` -> `All checks passed!`; full local backend `pytest` -> **`174 passed`** (`[100%]`); `git diff --stat origin/main..HEAD -- backend/ docs/openapi.json` -> empty.
+- Problems / open: Only non-code open items remain (`ENV-01` host missing `libavif16` for WebKit, `PERF-01` `907.7 KB` native PNG on mobile slow-4G). Proceeding to `F5.2`.
+
 ### F4.6 Live API vs UI Data Check, Final `reports/frontend_qa.md`, & Phase F4 PR (`PR #19`) (2027-01-02)
 - Done: Added `web/e2e/dataCheck.spec.ts` (zero mocks; compares live local `uvicorn` JSON on `data/tpw.db` verbatim against rendered UI on `/replay`, `/evidence`, `/`, and `/eta` for `2026-04-04`, `2026-04-05`, `2026-04-14`, `2026-04-22`, `2026-04-30`, and latest scene `2026-12-23`), completed `reports/frontend_qa.md` with exact commands, real results, pass/fail, and honest `not run` entries, ran final consolidated verification suite, and opened `PR #19` (`develop -> main`).
 - Files: `web/e2e/dataCheck.spec.ts`, `reports/frontend_qa.md`, `docs/{FRONTEND_TASKS,journal}.md`, `progress.md`

@@ -249,10 +249,11 @@ test.describe('F4.3 Responsive Verification (360/390/768/1024/1440 px), Screensh
           (r) =>
             r.width > 5 &&
             r.height > 5 &&
-            r.left >= imgRect.left - 2 &&
-            r.right <= imgRect.right + 2 &&
-            r.top >= imgRect.top - 2 &&
-            r.bottom <= imgRect.bottom + 2,
+            // Allow 4px tolerance for SVG stroke-width (2.5px) + subpixel rounding in Firefox/Chromium
+            r.left >= imgRect.left - 4 &&
+            r.right <= imgRect.right + 4 &&
+            r.top >= imgRect.top - 4 &&
+            r.bottom <= imgRect.bottom + 4,
         );
         return {
           ok: allInside,

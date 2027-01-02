@@ -1326,3 +1326,16 @@ The owner uses `docs/journal.md` to prepare the project presentation (`AGENTS.md
   - `gh run list --workflow daily-pipeline.yml --limit 5` shows `2` passing manual (`workflow_dispatch`) runs (`53187585411`, `53222960045`) and **`0/3` unattended scheduled runs** yet (first scheduled trigger `2027-01-02 15:17 UTC`).
   - Zero changes to `backend/` or `docs/openapi.json`; zero deployments; zero design changes made.
 - **Decisions & reasons:** None new (`ADR-025` already recorded in `F4.1`; awaiting owner review & merge of `PR #19` before Phase F5).
+
+
+---
+
+### F5.1 Full Suite Re-Run (`42/42` Chromium+Firefox Playwright, `65/65` Vitest, `174/174` Backend Pytest) (2027-01-02)
+- **What was done:**
+  - Fast-forwarded `develop` to `origin/main` (`e1f990d`, `PR #19` merged `2027-01-02T07:37:17Z`).
+  - Audited `reports/frontend_qa.md` §0 confirming all `6` discovered code bugs (`BUG-01`–`BUG-06`) are fixed and green, with only environment/architecture items open (`ENV-01` WebKit host missing `libavif16`, `PERF-01` `907.7 KB` native PNG on simulated slow-4G mobile).
+  - Expanded Playwright cross-browser execution to run **all `5` spec files (`21` tests each = `42` total)** on BOTH Chromium and Firefox, fixed `3` Firefox-specific harness issues in `web/e2e/a11y.spec.ts` and `web/e2e/responsive.spec.ts`, ran the complete `174`-test backend `pytest` suite locally (closing `F4.6`'s `"not run locally"` note), ran `npm audit --omit=optional`, and updated `reports/frontend_qa.md` §8.
+- **Problems & errors (and how solved):**
+  - Expanding `a11y.spec.ts` and `responsive.spec.ts` to Firefox caught `3` harness-only portability differences: (1) `17` sequential `axe` scans in Firefox exceeded the default `45s` timeout -> added `test.slow()`; (2) `page.reload()` kept `#main-content` in the URL hash, causing Firefox to restore focus inside `#main-content` before checking initial Tab order -> navigated cleanly with `page.goto('/')`; (3) Firefox includes the `2.5px` SVG stroke width inside `path.getBoundingClientRect()`, extending `-2.5px` outside `imgRect.left` vs a `2px` tolerance -> increased stroke tolerance to `4px`. Re-running all `42` Playwright tests passed **`42 passed (5.1m)`** with `0` violations and `0` console/page errors.
+- **Anomalies / unusual findings:** None beyond the existing `ENV-01` (WebKit host `libavif16`) and `PERF-01` (`907.7 KB` PNG on 4G mobile) items.
+- **Decisions & reasons:** None new (full regression & handover verification pass; zero changes to `backend/` or `docs/openapi.json`).
